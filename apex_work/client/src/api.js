@@ -44,5 +44,9 @@ export async function api(path, { method = "GET", body } = {}) {
     });
   return Object.hasOwn(payload, "data") ? payload.data : payload;
 }
-export const errorText = (error) =>
-  error instanceof Error ? error.message : "Something went wrong";
+export const errorText = (error) => {
+  if (Array.isArray(error?.details) && error.details.length) {
+    return error.details.map(item => `${item.field || "Request"}: ${item.message}`).join("; ");
+  }
+  return error instanceof Error ? error.message : "Something went wrong";
+};

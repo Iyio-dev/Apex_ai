@@ -6,7 +6,7 @@ import { api, errorText } from "../../api";
 import { SUBJECTS, cx, Field, Input, Textarea, Select, Button, Alert, Stat } from "./adminUI";
 import { useAdminController } from "./useAdminController";
 export default function Admin() {
-  const { allowed, syllabuses, questions, questionTotal, tab, setTab, syllabusForm, setSyllabusForm, questionForm, setQuestionForm, editingSyllabus, editingQuestion, search, setSearch, loading, saving, error, setError, success, setSuccess, load, topics, filteredSyllabuses, filteredQuestions, resetSyllabus, resetQuestion, editSyllabus, saveSyllabus, deleteSyllabus, editQuestion, saveQuestion, deleteQuestion, updateTopic, addTopic, removeTopic, addSubtopic, updateSubtopic, removeSubtopic } = useAdminController();
+  const { allowed, syllabuses, questions, questionTotal, tab, setTab, syllabusForm, setSyllabusForm, questionForm, setQuestionForm, editingSyllabus, editingQuestion, search, setSearch, loading, saving, error, setError, success, setSuccess, load, topics, filteredSyllabuses, filteredQuestions, resetSyllabus, resetQuestion, editSyllabus, editCoverage, saveCoverage, saveSyllabus, deleteSyllabus, editQuestion, saveQuestion, deleteQuestion, updateTopic, addTopic, removeTopic, addSubtopic, updateSubtopic, removeSubtopic } = useAdminController();
   if (loading && allowed === null) return <ApexLoader message="Checking editor access" />;
   if (allowed === false) return <div className="panel max-w-2xl">
     <ShieldCheck className="mb-3 text-rose-600" size={28}/>
@@ -17,6 +17,7 @@ export default function Admin() {
   </div>;
 
   const syllabusEditor = tab === "syllabus-editor";
+  const coverageEditor = tab === "coverage-editor";
   const questionEditor = tab === "question-editor";
   return <div className="space-y-6">
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -39,7 +40,7 @@ export default function Admin() {
         ["syllabus","Syllabuses",BookOpen],["questions","Question bank",ClipboardList]
       ].map(([id,label,Icon]) => <button key={id} onClick={()=>{setTab(id);setError("");setSuccess("");}}
         className={cx("inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold",
-          (tab===id || (id==="syllabus"&&syllabusEditor) || (id==="questions"&&questionEditor)) ? "bg-indigo-600 text-white" : "bg-white text-slate-600 hover:bg-slate-100")}>
+          (tab===id || (id==="syllabus"&&(syllabusEditor||coverageEditor)) || (id==="questions"&&questionEditor)) ? "bg-indigo-600 text-white" : "bg-white text-slate-600 hover:bg-slate-100")}>
         <Icon size={16}/>{label}
       </button>)}
     </div>
@@ -54,11 +55,28 @@ export default function Admin() {
         {filteredSyllabuses.map(s => <div key={s._id} className="rounded-2xl border border-slate-200 p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div><div className="font-semibold text-slate-900">{s.subject}</div><div className="text-xs text-slate-500">{s.programme} · {s.topics?.length || 0} topics · {(s.topics||[]).reduce((n,t)=>n+(t.subtopics||[]).length,0)} subtopics</div>{s.description&&<p className="mt-2 text-sm text-slate-600">{s.description}</p>}</div>
-            <div className="flex gap-2"><Button secondary onClick={()=>editSyllabus(s)}><Pencil size={15}/> Edit</Button><Button danger onClick={()=>deleteSyllabus(s)}><Trash2 size={15}/> Delete</Button></div>
+            <div className="flex flex-wrap gap-2"><Button secondary onClick={()=>editCoverage(s)}><CheckCircle2 size={15}/> Manage coverage</Button><Button secondary onClick={()=>editSyllabus(s)}><Pencil size={15}/> Edit</Button><Button danger onClick={()=>deleteSyllabus(s)}><Trash2 size={15}/> Delete</Button></div>
           </div>
           {!!s.topics?.length && <div className="mt-3 flex flex-wrap gap-2">{s.topics.slice(0,8).map(t=><span key={t._id} className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs text-slate-600">{t.name}</span>)}{s.topics.length>8&&<span className="text-xs text-slate-500">+{s.topics.length-8} more</span>}</div>}
         </div>)}
       </div> : <div className="rounded-xl bg-slate-50 p-8 text-center text-sm text-slate-500">No syllabus records found. Add your first subject syllabus.</div>}
+    </section>}
+
+    {coverageEditor && <section className="panel">
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <div><h2 className="text-lg font-bold">Manage coverage: {syllabusForm.subject}</h2><p className="muted">Select only topics your lecturers have covered. Saving changes only lecturer coverage, not the syllabus content.</p></div>
+        <Button secondary type="button" disabled={saving} onClick={()=>{resetSyllabus();setTab("syllabus");}}>Close</Button>
+      </div>
+      <form onSubmit={saveCoverage} className="space-y-4">
+        <p className="text-sm font-medium">{syllabusForm.topics.filter(t=>t.lectureCovered).length} of {syllabusForm.topics.length} topics covered</p>
+        <fieldset disabled={saving} className="space-y-2">
+          {syllabusForm.topics.map((t,i)=><label key={t._id} className="flex items-center gap-3 rounded-xl border border-slate-200 p-3">
+            <input type="checkbox" checked={!!t.lectureCovered} onChange={e=>updateTopic(i,{lectureCovered:e.target.checked})}/>
+            <span><span className="block font-medium">{t.name}</span><span className="text-xs text-slate-500">{t.courseCode || "Uncategorized"} {t.courseTitle || ""}</span></span>
+          </label>)}
+        </fieldset>
+        <div className="flex justify-end gap-2"><Button secondary type="button" disabled={saving} onClick={()=>{resetSyllabus();setTab("syllabus");}}>Cancel</Button><Button disabled={saving || !syllabusForm.topics.length}><Save size={16}/>{saving?"Saving…":"Save coverage"}</Button></div>
+      </form>
     </section>}
 
     {syllabusEditor && <section className="panel">

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, errorText } from "../../api";
+import { coverageChanges, coverageOnly } from "./coverageChanges";
 import { emptySyllabus, emptyQuestion } from "./adminUI";
 export function useAdminController() {
   const [allowed, setAllowed] = useState(null);
@@ -9,6 +10,7 @@ export function useAdminController() {
   const [tab, setTab] = useState("syllabus");
   const [syllabusForm, setSyllabusForm] = useState(emptySyllabus);
   const [questionForm, setQuestionForm] = useState(emptyQuestion);
+  const [originalSyllabus, setOriginalSyllabus] = useState(null);
   const [editingSyllabus, setEditingSyllabus] = useState(null);
   const [editingQuestion, setEditingQuestion] = useState(null);
   const [search, setSearch] = useState("");
@@ -46,23 +48,44 @@ export function useAdminController() {
     `${q.text} ${q.subject} ${q.difficulty}`.toLowerCase().includes(search.toLowerCase())
   );
 
-  const resetSyllabus = () => { setSyllabusForm(emptySyllabus()); setEditingSyllabus(null); };
+  const resetSyllabus = () => { setSyllabusForm(emptySyllabus()); setEditingSyllabus(null); setOriginalSyllabus(null); };
   const resetQuestion = () => { setQuestionForm(emptyQuestion()); setEditingQuestion(null); };
 
   const editSyllabus = (item) => {
-    setSyllabusForm({
+    const form = {
       programme: item.programme, subject: item.subject, description: item.description || "",
       topics: (item.topics || []).map(t => ({
         _id: t._id, name: t.name, description: t.description || "", courseCode: t.courseCode || "", courseTitle:t.courseTitle||"",
         difficulty: t.difficulty || "medium", estimatedHours: Number(t.estimatedHours ?? 2), lectureCovered: !!t.lectureCovered, predictedNext: !!t.predictedNext, objectives: t.objectives || [], requiredSkills:t.requiredSkills||[], questionTypes:t.questionTypes||[],
         subtopics: (t.subtopics || []).map(st => ({ _id: st._id, name: st.name, description: st.description || "", objectives:st.objectives||[] }))
       }))
-    });
+    };
+    setSyllabusForm(form); setOriginalSyllabus(form);
     setEditingSyllabus(item._id); setTab("syllabus-editor"); setError(""); setSuccess("");
+  };
+  const editCoverage = item => {
+    editSyllabus(item);
+    setTab("coverage-editor");
+  };
+  const persistCoverage = async () => {
+    const changes = coverageChanges(originalSyllabus, syllabusForm);
+    if (!changes.length) { setSuccess("No coverage changes to save."); return; }
+    await api(`/academic/syllabuses/${editingSyllabus}/coverage`, { method: "PATCH", body: { changes } });
+    await load(); resetSyllabus(); setTab("syllabus");
+    setSuccess(`Coverage updated for ${changes.length} topic(s).`);
+  };
+  const saveCoverage = async e => {
+    e.preventDefault(); setSaving(true); setError(""); setSuccess("");
+    try { await persistCoverage(); }
+    catch (e) { setError(errorText(e)); }
+    finally { setSaving(false); }
   };
   const saveSyllabus = async (e) => {
     e.preventDefault(); setSaving(true); setError(""); setSuccess("");
     try {
+      if (editingSyllabus && originalSyllabus && coverageOnly(originalSyllabus, syllabusForm)) {
+        await persistCoverage(); return;
+      }
       if (!editingSyllabus && syllabuses.some(item =>
         item.programme.toLowerCase() === syllabusForm.programme.trim().toLowerCase() &&
         item.subject === syllabusForm.subject
@@ -136,5 +159,5 @@ export function useAdminController() {
   const updateSubtopic = (ti, si, patch) => updateTopic(ti, {subtopics: syllabusForm.topics[ti].subtopics.map((st,i) => i === si ? {...st,...patch} : st)});
   const removeSubtopic = (ti, si) => updateTopic(ti, {subtopics: syllabusForm.topics[ti].subtopics.filter((_,i) => i !== si)});
 
-  return { allowed, syllabuses, questions, questionTotal, tab, setTab, syllabusForm, setSyllabusForm, questionForm, setQuestionForm, editingSyllabus, editingQuestion, search, setSearch, loading, saving, error, setError, success, setSuccess, load, topics, filteredSyllabuses, filteredQuestions, resetSyllabus, resetQuestion, editSyllabus, saveSyllabus, deleteSyllabus, editQuestion, saveQuestion, deleteQuestion, updateTopic, addTopic, removeTopic, addSubtopic, updateSubtopic, removeSubtopic };
+  return { allowed, syllabuses, questions, questionTotal, tab, setTab, syllabusForm, setSyllabusForm, questionForm, setQuestionForm, editingSyllabus, editingQuestion, search, setSearch, loading, saving, error, setError, success, setSuccess, load, topics, filteredSyllabuses, filteredQuestions, resetSyllabus, resetQuestion, editSyllabus, editCoverage, saveCoverage, saveSyllabus, deleteSyllabus, editQuestion, saveQuestion, deleteQuestion, updateTopic, addTopic, removeTopic, addSubtopic, updateSubtopic, removeSubtopic };
 }
