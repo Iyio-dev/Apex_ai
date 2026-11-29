@@ -10,7 +10,10 @@
     "test": "node --test",
     "check": "node --check src/app.js && node --check src/routes/academicRoutes.js && node --check src/services/academicService.js && node --check src/services/aiService.js",
     "syllabus:dry-run": "node scripts/importSyllabusArchive.js",
-    "syllabus:import": "node scripts/importSyllabusArchive.js --apply"
+    "syllabus:import": "node scripts/importSyllabusArchive.js --apply",
+    "seed:validate": "node scripts/seed.js",
+    "seed:apply": "node scripts/seed.js --apply",
+    "editor:provision": "node scripts/provisionEditor.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

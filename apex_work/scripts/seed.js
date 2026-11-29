@@ -1,447 +1,88 @@
+import mongoose from 'mongoose';
+import dotenv from 'dotenv';
 import fs from 'node:fs/promises';
+import Syllabus from '../src/models/Syllabus.js';
 
-const args = new Set(process.argv.slice(2));
-const apply = args.has('--apply');
-const allowProvisional = args.has('--allow-provisional');
-const modelCheck = args.has('--model-check');
+dotenv.config();
+const apply = process.argv.includes('--apply');
 
-const normalize = value =>
-  String(value ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
-
-const hasText = value =>
-  typeof value === 'string' && value.trim().length > 0;
-
-const unique = values => [...new Set(values)];
-
-const protectedSubject = record =>
-  ['mathematics', 'physics', 'chemistry'].includes(
-    normalize(record.subject)
-  );
-
-const primary = record =>
-  record.description.startsWith('PRIMARY DOCUMENT REVIEW');
-
-const provisional = record =>
-  record.description.startsWith('PROVISIONAL');
-
-function requireObjectives(items, label) {
-  if (
-    !Array.isArray(items) ||
-    !items.length ||
-    !items.every(hasText)
-  ) {
-    throw new Error(`Missing or invalid objectives: ${label}`);
-  }
-}
-
-function validate(records) {
-  if (!Array.isArray(records) || !records.length) {
-    throw new Error('Expected a nonempty syllabus array.');
-  }
-
-  const subjects = new Set();
-  let topics = 0;
-  let subtopics = 0;
-
-  for (const record of records) {
-    if (
-      record.programme !== 'JUPEB' ||
-      !hasText(record.subject) ||
-      !hasText(record.description) ||
-      !(protectedSubject(record) ||
-        primary(record) ||
-        provisional(record))
-    ) {
-      throw new Error('Invalid programme, subject or source status.');
-    }
-
-    const key = normalize(record.subject);
-
-    if (subjects.has(key)) {
-      throw new Error(`Duplicate subject: ${record.subject}`);
-    }
-
-    subjects.add(key);
-
-    if (protectedSubject(record)) {
-      topics += record.topics.length;
-
-      subtopics += record.topics.reduce(
-        (sum, topic) => sum + (topic.subtopics?.length ?? 0),
-        0
-      );
-
-      continue;
-    }
-
-    const groups = new Set();
-    const seen = new Set();
-
-    if (!Array.isArray(record.topics) || !record.topics.length) {
-      throw new Error(`Empty subject: ${record.subject}`);
-    }
-
-    for (const topic of record.topics) {
-      const group = /^\w+\s+00([1-4])(?:[AB])?$/.exec(
-        topic.courseCode
-      );
-
-      const label =
-        `${record.subject} / ${topic.courseCode} / ${topic.name}`;
-
-      if (
-        !group ||
-        !hasText(topic.name) ||
-        !hasText(topic.courseTitle) ||
-        !hasText(topic.description) ||
-        !hasText(topic.difficulty) ||
-        !Number.isFinite(topic.estimatedHours) ||
-        topic.estimatedHours <= 0
-      ) {
-        throw new Error(`Invalid topic: ${label}`);
-      }
-
-      groups.add(group[1]);
-
-      const topicKey =
-        `${normalize(topic.courseCode)}:${normalize(topic.name)}`;
-
-      if (seen.has(topicKey)) {
-        throw new Error(`Duplicate topic: ${label}`);
-      }
-
-      seen.add(topicKey);
-      requireObjectives(topic.objectives, label);
-
-      if (
-        !Array.isArray(topic.subtopics) ||
-        !topic.subtopics.length
-      ) {
-        throw new Error(`No subtopics: ${label}`);
-      }
-
-      const subSeen = new Set();
-
-      for (const subtopic of topic.subtopics) {
-        if (
-          !hasText(subtopic.name) ||
-          !hasText(subtopic.description)
-        ) {
-          throw new Error(`Invalid subtopic: ${label}`);
-        }
-
-        const subKey = normalize(subtopic.name);
-
-        if (subSeen.has(subKey)) {
-          throw new Error(
-            `Duplicate subtopic: ${label} / ${subtopic.name}`
-          );
-        }
-
-        subSeen.add(subKey);
-
-        requireObjectives(
-          subtopic.objectives,
-          `${label} / ${subtopic.name}`
-        );
-
-        subtopics++;
-      }
-
-      topics++;
-    }
-
-    if (groups.size !== 4) {
-      throw new Error(
-        `Missing course group 001–004: ${record.subject}`
-      );
-    }
-  }
-
-  console.log(
-    `Validated ${subjects.size} subjects, ` +
-    `${topics} topics, ${subtopics} subtopics.`
-  );
-}
-
-function merge(existing, incoming) {
-  let added = 0;
-  let updated = 0;
-  let conflicts = 0;
-
-  const matched = new Set();
-
-  for (const topic of incoming.topics) {
-    const named = existing.topics.filter(
-      old => normalize(old.name) === normalize(topic.name)
-    );
-
-    const exact = named.filter(
-      old =>
-        normalize(old.courseCode) ===
-        normalize(topic.courseCode)
-    );
-
-    const legacy = named.filter(
-      old => !hasText(old.courseCode)
-    );
-
-    const incomingNames = incoming.topics.filter(
-      other => normalize(other.name) === normalize(topic.name)
-    );
-
-    if (
-      exact.length > 1 ||
-      (
-        !exact.length &&
-        legacy.length &&
-        (legacy.length > 1 || incomingNames.length > 1)
-      ) ||
-      (
-        !exact.length &&
-        !legacy.length &&
-        named.length &&
-        incomingNames.length === 1
-      )
-    ) {
-      conflicts++;
-
-      console.warn(
-        `Unresolved topic: ${incoming.subject} / ` +
-        `${topic.courseCode} / ${topic.name}.`
-      );
-
-      continue;
-    }
-
-    const old = exact[0] || legacy[0];
-
-    if (!old) {
-      existing.topics.push(topic);
-
-      matched.add(
-        String(existing.topics[existing.topics.length - 1]._id)
-      );
-
-      added++;
-      continue;
-    }
-
-    matched.add(String(old._id));
-
-    old.courseCode = topic.courseCode;
-    old.courseTitle = topic.courseTitle;
-    old.description = topic.description;
-    old.objectives = unique(topic.objectives);
-
-    for (const subtopic of topic.subtopics) {
-      const matches = old.subtopics.filter(
-        item =>
-          normalize(item.name) === normalize(subtopic.name)
-      );
-
-      if (matches.length > 1) {
-        conflicts++;
-
-        console.warn(
-          `Duplicate existing subtopic: ` +
-          `${topic.name} / ${subtopic.name}`
-        );
-
-        continue;
-      }
-
-      if (!matches.length) {
-        old.subtopics.push(subtopic);
-      } else {
-        matches[0].description = subtopic.description;
-        matches[0].objectives = unique(subtopic.objectives);
-      }
-    }
-
-    updated++;
-  }
-
-  const unmatched = existing.topics
-    .filter(topic => !matched.has(String(topic._id)))
-    .map(
-      topic =>
-        `${topic.courseCode || '(no code)'} / ${topic.name}`
-    );
-
-  if (!conflicts && !unmatched.length) {
-    existing.description = incoming.description;
-  }
-
-  if (unmatched.length) {
-    console.warn(
-      `Retained legacy topics in ${incoming.subject}: ` +
-      unmatched.join('; ')
-    );
-  }
-
-  return {
-    added,
-    updated,
-    conflicts,
-    retained: unmatched.length
-  };
-}
-
-async function main() {
-  const records = JSON.parse(
-    await fs.readFile(
-      new URL('./seed.json', import.meta.url),
-      'utf8'
-    )
-  );
-
-  validate(records);
-
-  const selected = records.filter(
-    record =>
-      !protectedSubject(record) &&
-      (
-        primary(record) ||
-        (allowProvisional && provisional(record))
-      )
-  );
-
-  console.log(
-    `Protected subjects: ` +
-    records.filter(protectedSubject).length
-  );
-
-  console.log(
-    `Selected subjects: ${selected.map(r => r.subject).join(', ')}`
-  );
-
-  if (allowProvisional) {
-    console.warn(
-      'Provisional syllabuses are not officially verified. ' +
-      'Use only an isolated review database.'
-    );
-  }
-
-  if (!apply && !modelCheck) {
-    console.log('Offline validation complete. No database changes.');
-    return;
-  }
-
-  if (!selected.length) {
-    console.log('No eligible subjects for import.');
-    console.log('Mathematics, Physics and Chemistry are protected.');
-    return;
-  }
-
-  const { default: Syllabus } = await import(
-    '../src/models/Syllabus.js'
-  );
-
-  for (const record of selected) {
-    const doc = new Syllabus(record);
-
-    await doc.validate();
-
-    if (
-      doc.topics.length !== record.topics.length ||
-      doc.topics.some(
-        topic =>
-          !topic.courseCode ||
-          !topic.objectives?.length ||
-          !topic.subtopics?.length ||
-          topic.subtopics.some(sub => !sub.objectives?.length)
-      )
-    ) {
-      throw new Error(
-        `Syllabus model discarded curriculum fields: ${record.subject}`
-      );
-    }
-  }
-
-  console.log('Syllabus model validation passed.');
-
-  if (!apply) return;
-
-  const { default: dotenv } = await import('dotenv');
-  const { default: mongoose } = await import('mongoose');
-
-  dotenv.config();
-
-  if (!process.env.MONGODB_URI) {
-    throw new Error('MONGODB_URI is missing from .env');
-  }
-
+async function seed() {
   try {
+    const records = JSON.parse(await fs.readFile(new URL('./seed.json', import.meta.url), 'utf8'));
+    if (!Array.isArray(records) || !records.length) throw new Error('Expected a nonempty array in seed.json');
+    const seen = new Set();
+    for (const record of records) {
+      const doc = new Syllabus(record);
+      await doc.validate();
+      const key = `${doc.programme}:${doc.subject}`.toLowerCase();
+      if (seen.has(key)) throw new Error(`Duplicate subject: ${doc.subject}`);
+      seen.add(key);
+      if (!doc.topics.length || doc.topics.some(t => !t.courseCode || !t.objectives?.length || t.subtopics.some(s => !s.objectives?.length))) {
+        throw new Error(`Missing curriculum fields for ${doc.subject}. Install the updated Syllabus model.`);
+      }
+    }
+    console.log(`Validated ${records.length} subjects.`);
+    if (!apply) {
+      console.log('No database changes. Run with --apply to import.');
+      return;
+    }
+    if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI is missing from .env');
     await mongoose.connect(process.env.MONGODB_URI);
-
-    console.log(`Connected to: ${mongoose.connection.name}`);
-
+    console.log(`Connected to database: ${mongoose.connection.name}`);
     await Syllabus.init();
-
-    let unresolved = 0;
-    const plans = [];
-
-    for (const record of selected) {
-      const found = (
-        await Syllabus.find({
-          subject: record.subject
-        }).collation({
-          locale: 'en',
-          strength: 2
-        })
-      ).filter(
-        subject => /\bjupeb\b/i.test(String(subject.programme))
-      );
-
-      if (found.length > 1) {
-        throw new Error(
-          `Multiple JUPEB documents for ${record.subject}.`
-        );
+    let inserted = 0, skipped = 0, unresolved = 0;
+    for (const record of records) {
+      const filter = { programme: record.programme, subject: record.subject };
+      const existing = (await Syllabus.find({subject:record.subject}).collation({locale:"en",strength:2})).find(s=>/\bjupeb\b/i.test(s.programme));
+      if (existing) {
+        // Preserve existing IDs, lecturer flags, and all unmatched topics/subtopics.
+        const key = value => String(value).trim().toLowerCase();
+        for (const incoming of record.topics) {
+          const matches = existing.topics.filter(t => key(t.name) === key(incoming.name));
+          const exact = matches.filter(t => key(t.courseCode || '') === key(incoming.courseCode));
+          const legacy = matches.filter(t => !t.courseCode);
+          // Only infer a legacy course from unique matching subtopic evidence.
+          const candidates = legacy.filter(t => {
+            const names = new Set((t.subtopics || []).map(s => key(s.name)));
+            const possible = record.topics.filter(r => key(r.name) === key(t.name) && (r.subtopics || []).some(s => names.has(key(s.name))));
+            return possible.length === 1 && key(possible[0].courseCode) === key(incoming.courseCode);
+          });
+          const repeated = record.topics.filter(t => key(t.name) === key(incoming.name)).length > 1;
+          if (exact.length > 1 || (!exact.length && legacy.length && (repeated || legacy.length > 1) && candidates.length !== 1)) {
+            unresolved++;
+            console.warn(`Skipped ambiguous topic: ${record.subject} / ${incoming.courseCode} / ${incoming.name}; existing IDs preserved`);
+            continue;
+          }
+          const topic = exact[0] || candidates[0] || (!repeated && legacy.length === 1 ? legacy[0] : undefined);
+          if (!topic) { existing.topics.push(incoming); continue; }
+          if (!topic.courseCode) topic.courseCode = incoming.courseCode;
+          if (!topic.courseTitle) topic.courseTitle = incoming.courseTitle;
+          if (!topic.objectives.length) topic.objectives = incoming.objectives;
+          for (const sub of incoming.subtopics) {
+            const old = topic.subtopics.find(s => key(s.name) === key(sub.name));
+            if (!old) topic.subtopics.push(sub);
+            else if (!old.objectives.length) old.objectives = sub.objectives;
+          }
+        }
+        await existing.save();
+        skipped++; console.log(`Merged: ${record.subject}`); continue;
       }
-
-      if (!found.length) {
-        plans.push({
-          record,
-          doc: new Syllabus(record),
-          stats: null
-        });
-      } else {
-        const stats = merge(found[0], record);
-
-        unresolved += stats.conflicts + stats.retained;
-
-        plans.push({
-          record,
-          doc: found[0],
-          stats
-        });
+      try {
+        await Syllabus.create(record);
+        inserted++;
+        console.log(`Inserted: ${record.subject}`);
+      } catch (error) {
+        if (error.code !== 11000) throw error;
+        skipped++;
+        console.log(`Skipped duplicate: ${record.subject}`);
       }
     }
-
-    for (const plan of plans) {
-      await plan.doc.validate();
-    }
-
-    for (const plan of plans) {
-      await plan.doc.save();
-
-      console.log(
-        `${plan.stats ? 'Merged' : 'Inserted'}: ` +
-        `${plan.record.subject}`,
-        plan.stats ?? ''
-      );
-    }
-
-    console.log(`Unresolved legacy items: ${unresolved}`);
-
-    if (unresolved) process.exitCode = 2;
+    console.log(`Finished: ${inserted} inserted, ${skipped} existing/merged, ${unresolved} unresolved topics.`);
+  } catch (error) {
+    console.error('Seed failed:', error.message);
+    process.exitCode = 1;
   } finally {
     await mongoose.disconnect();
   }
 }
-
-main().catch(error => {
-  console.error('Seed failed:', error.message);
-  process.exitCode = 1;
-});
+seed();

@@ -1,5 +1,7 @@
 
 import Groq from "groq-sdk";
+import {completeJSON} from "./groqPolicy.js";
+import {rateLimitError} from "../utils/aiFailure.js";
 import { z } from "zod";
 import AppError from "../utils/AppError.js";
 
@@ -29,7 +31,7 @@ function getGroqClient() {
     groqClient = new Groq({
       apiKey,
       timeout: 30000,
-      maxRetries: 2,
+      maxRetries: 0,
     });
   }
 
@@ -75,7 +77,7 @@ Rules:
 - Do not include additional fields.
 - Do not wrap the JSON inside another object.
 - Do not invent student data.
-- Keep recommendations practical and relevant to JUPEB.
+- Keep recommendations practical and relevant to JUPEB. Limit each list to 3 short entries, and currentPosition to 2 sentences.
 `;
 }
 
@@ -103,10 +105,7 @@ export const analyzeAcademicProfile = async (data) => {
   let completion;
 
   try {
-    completion = await groq.chat.completions.create({
-      model: process.env.GROQ_MODEL || "openai/gpt-oss-20b",
-
-      messages: [
+    completion = await completeJSON(groq,"analysis",process.env.GROQ_MODEL || "openai/gpt-oss-20b",2500,[
         {
           role: "system",
           content: `
@@ -133,17 +132,7 @@ Do not invent facts.
           role: "user",
           content: buildPrompt(data),
         },
-      ],
-
-      temperature: 0.2,
-      max_completion_tokens: 2500,
-
-      response_format: {
-        type: "json_object",
-      },
-
-      include_reasoning: false,
-    });
+      ]);
   } catch (error) {
     console.error("Groq API request failed", {
       status: error.status,
@@ -151,11 +140,7 @@ Do not invent facts.
     });
 
     if (error.status === 429) {
-      throw new AppError(
-        "AI usage limit reached. Please try again later.",
-        503,
-        "AI_RATE_LIMITED"
-      );
+      throw rateLimitError(error);
     }
 
     if (error.status === 401 || error.status === 403) {

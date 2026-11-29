@@ -1,6 +1,7 @@
 import AppError from './AppError.js';
 
 export function rateLimitError(error) {
+  if (error instanceof AppError && error.retryAfterSeconds) return error;
   const headers = error.headers;
   const raw = headers?.get?.('retry-after') ?? headers?.['retry-after'];
   let seconds = 30;
