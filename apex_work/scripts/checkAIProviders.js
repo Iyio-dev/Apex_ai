@@ -2,6 +2,7 @@
 import 'dotenv/config';
 import {configuredProviders,createAIRouter} from '../src/services/aiRouter.js';
 import {schemas} from '../src/services/groqPolicy.js';
+import {questionMathFormat,assessmentTokenBudget,assessmentQuality} from '../src/services/questionMathFormat.js';
 const available=configuredProviders({...process.env,AI_PROVIDER_ORDER:'groq,cloudflare'});
 function matches(value,schema){
  if(schema.enum&&!schema.enum.includes(value))return false;
@@ -14,7 +15,7 @@ function matches(value,schema){
 const checks=[
  ['analysis','Return currentPosition (string), difficulties, weakAreas, priorities, missingInformation (arrays of strings).',v=>v.currentPosition.length>0],
  ['overview','Return summary and arrays start, stop, reduce, reinforce. Each array must contain one object with action, reason, firstStep, evidence (strings).',v=>['start','stop','reduce','reinforce'].every(k=>v[k].length===1)],
- ['questions','Return questions containing exactly one algebra MCQ for topicId synthetic-algebra, with text, four distinct string options, correctIndex (0-3), explanation and objective.',v=>v.questions.length===1&&v.questions.every(q=>q.topicId==='synthetic-algebra'&&q.options.length===4&&new Set(q.options).size===4&&q.correctIndex>=0&&q.correctIndex<=3)],
+ ['questions',`Generate exactly five original algebra multiple-choice questions, covering different applications and difficulty levels. The root object must have ONLY the key questions, an array of exactly five objects. The object must have these seven keys: topicId, text, options, correctIndex, explanation, objective. Set topicId to the literal string synthetic-algebra. Set options to exactly four nonempty distinct strings, correctIndex to an integer from 0 to 3, text to a question of at least 8 characters, explanation and objective to nonempty strings. Example of the required structure (create different questions): {"questions":[{"topicId":"synthetic-algebra","text":"Solve 2x + 1 = 7 for x.","options":["2","3","4","5"],"correctIndex":1,"explanation":"Subtract 1, then divide by 2.","objective":"Solve linear equations."}]}. ${assessmentQuality} ${questionMathFormat}`,v=>v.questions.length===5&&new Set(v.questions.map(q=>q.text.trim().toLowerCase())).size===5&&v.questions.every(q=>q.topicId==='synthetic-algebra'&&q.text.trim().length>=8&&q.options.length===4&&q.options.every(o=>o.trim())&&new Set(q.options.map(o=>o.trim().toLowerCase())).size===4&&q.correctIndex>=0&&q.correctIndex<=3&&q.explanation.trim()&&q.objective.trim())],
  ['plan','Return title and sessions with one session for topicId synthetic-algebra, day 0, minutes 30, priority medium, reason, and objectives (array of strings).',v=>v.sessions.length===1&&v.sessions[0].topicId==='synthetic-algebra'&&v.sessions[0].day===0&&v.sessions[0].minutes===30]
 ];
 for(const name of ['groq','cloudflare']){
@@ -23,7 +24,23 @@ for(const name of ['groq','cloudflare']){
  const router=createAIRouter({env:{...process.env,AI_PROVIDER_ORDER:name,AI_APPROVED_PROVIDERS:name}});
  for(const [feature,prompt,check] of checks){
   try{
-   await router.complete(feature,1500,[{role:'system',content:`Return only JSON. ${prompt} No extra properties.`},{role:'user',content:'Synthetic test: a fictional learner is studying algebra. No actual personal data.'}],v=>matches(v,schemas[feature])&&check(v));
+   await router.complete(feature,feature==='questions'?assessmentTokenBudget(5):3000,[{role:'system',content:`Return only JSON. ${prompt} No extra properties.`},{role:'user',content:'Synthetic test: a fictional learner is studying algebra. No actual personal data.'}],v=>{
+    const schemaOK=matches(v,schemas[feature]);
+    const valid=schemaOK&&Boolean(check(v));
+    if(!valid){
+     const q=Array.isArray(v.questions)?v.questions[0]:null;
+     // Log field names and checks only, not prompts or response contents.
+     console.warn('Synthetic validation details', {feature, schemaOK, ...(feature==='questions'?{
+      questionCount:Array.isArray(v.questions)?v.questions.length:null,
+      missingFields:q&&typeof q==='object'?schemas.questions.properties.questions.items.required.filter(k=>!Object.hasOwn(q,k)):undefined,
+      topicIdMatches:q?.topicId==='synthetic-algebra',
+      optionCount:Array.isArray(q?.options)?q.options.length:null,
+      optionsDistinct:Array.isArray(q?.options)&&q.options.every(o=>typeof o==='string')&&new Set(q.options.map(o=>o.trim().toLowerCase())).size===4,
+      correctIndexValid:Number.isInteger(q?.correctIndex)&&q.correctIndex>=0&&q.correctIndex<=3
+     }:{})});
+    }
+    return valid;
+   });
    console.log(`${name} / ${feature}: PASS`);
   }catch(e){console.error(`${name} / ${feature}: FAIL (${e.code||'AI_ERROR'})`);process.exitCode=1;}
  }

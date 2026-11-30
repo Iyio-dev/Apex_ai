@@ -27,3 +27,5 @@ test('rate limit supports delta seconds and HTTP dates, with a default for absen
   assert.equal(e.statusCode,429);assert.equal(e.retryAfterSeconds,seconds);
  }
 });
+
+test('rejects missing or blank explanations instead of inventing generic feedback',()=>{const accepted=[];const reasons=collectQuestions(JSON.stringify([{...question(1),explanation:undefined},{...question(2),explanation:'   '}]),2,undefined,accepted);assert.equal(accepted.length,0);assert.equal(reasons.invalidFields,2);});

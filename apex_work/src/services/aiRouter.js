@@ -3,7 +3,7 @@ import {rateLimitError} from '../utils/aiFailure.js';
 import {schemas,requestOptions} from './groqPolicy.js';
 
 const names=['groq','cloudflare'];
-const invalid=()=>new AppError('AI response failed validation.',502,'AI_INVALID_RESPONSE');
+const invalid=(reason='validation_failed')=>Object.assign(new AppError('AI response failed validation.',502,'AI_INVALID_RESPONSE'),{validationReason:reason});
 const operational=(message,status,code)=>Object.assign(new AppError(message,status,code),{status});
 const positive=(raw,fallback,min,max)=>Math.max(min,Math.min(max,Number(raw)||fallback));
 const configured=value=>typeof value==='string'&&value.trim()&&!value.startsWith('replace-with-');
@@ -30,7 +30,7 @@ function bodyFor(provider,feature,maxTokens,messages,relaxed=false){
  }
  // Only send parameters supported by the specific provider. The application
  // validates the output even when the upstream model has no JSON mode.
- const body={model,messages,stream:false,max_tokens:maxTokens,temperature:0.2};
+ const body={model,messages,stream:false,max_tokens:Math.min(maxTokens,4096),temperature:0.2};
  // JSON mode is supported by the default Cloudflare model; other model
  // overrides use prompt-guided JSON with the same application validation.
  return {...body,...(!relaxed&&model==='@cf/meta/llama-3.3-70b-instruct-fp8-fast'?{response_format:{type:'json_object'}}:{}),options:{rejectIfBusy:true}};
@@ -39,7 +39,7 @@ function sanitizedCode(value){return typeof value==='string'&&/^[a-zA-Z0-9_.-]{1
 async function send(fetcher,p,body,timeout){
  const response=await fetcher(p.url,{method:'POST',headers:{Authorization:`Bearer ${p.key}`,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(timeout),redirect:'error'});
  let result;
- try{result=await response.json();}catch{if(response.ok)throw invalid();}
+ try{result=await response.json();}catch{if(response.ok)throw invalid('invalid_http_json');}
  if(!response.ok||result?.error){
   const error=new Error('AI upstream rejected request');
   error.status=response.ok?(Number(result?.error?.code)||502):response.status;
@@ -51,10 +51,15 @@ async function send(fetcher,p,body,timeout){
 }
 function validateResult(result,validate){
  const choice=result?.choices?.[0];
- if(!choice||['length','content_filter','tool_calls','error'].includes(choice.finish_reason)||typeof choice.message?.content!=='string')throw invalid();
+ if(!choice)throw invalid('missing_choice');
+ if(['length','content_filter','tool_calls','error'].includes(choice.finish_reason))throw invalid(`finish_${choice.finish_reason}`);
+ if(typeof choice.message?.content!=='string'||!choice.message.content.trim())throw invalid('missing_content');
  const cleaned=choice.message.content.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/i,'');
  let parsed, verdict;
- try{parsed=JSON.parse(cleaned);if(!parsed||typeof parsed!=='object')throw invalid();verdict=validate?validate(parsed,cleaned):true;if(verdict!==true&&!(Number.isInteger(verdict)&&verdict>0))throw invalid();}catch{throw invalid();}
+ try{parsed=JSON.parse(cleaned);}catch{throw invalid('invalid_json');}
+ if(!parsed||typeof parsed!=='object')throw invalid('invalid_root');
+ try{verdict=validate?validate(parsed,cleaned):true;}catch{throw invalid('validator_exception');}
+ if(verdict!==true&&!(Number.isInteger(verdict)&&verdict>0))throw invalid('validator_rejected');
  return {result:{...result,choices:[{...choice,message:{...choice.message,content:cleaned}},...result.choices.slice(1)]},verdict};
 }
 
@@ -72,7 +77,7 @@ export function createAIRouter({env=process.env,fetcher=globalThis.fetch,now=Dat
   const eligible=providers.filter(p=>approved.has(p.name));
   if(!eligible.length)throw operational('No approved AI provider is configured.',503,'AI_NOT_CONFIGURED');
   const budget=positive(env.AI_TOTAL_TIMEOUT_MS,60000,1000,90000);
-  const perCall=positive(env.AI_REQUEST_TIMEOUT_MS,15000,500,60000);
+  const perCall=feature==='questions'?positive(env.AI_QUESTION_TIMEOUT_MS,35000,500,60000):positive(env.AI_REQUEST_TIMEOUT_MS,15000,500,60000);
   const maxActive=positive(env.AI_PROVIDER_CONCURRENCY,2,1,8);
   const deadline=now()+budget;
   const delays=[];let attempted=0;let nonRateFailure=false;let invalidFailure=false;let bestPartial;
@@ -96,14 +101,14 @@ export function createAIRouter({env=process.env,fetcher=globalThis.fetch,now=Dat
      result=await send(fetcher,p,bodyFor(p,feature,maxTokens,messages,true),Math.min(perCall,deadline-now()));
     }
     const valid=validateResult(result,validate);
-    if(valid.verdict!==true){if(!bestPartial||valid.verdict>bestPartial.verdict)bestPartial=valid;throw invalid();}
+    if(valid.verdict!==true){if(!bestPartial||valid.verdict>bestPartial.verdict)bestPartial=valid;throw invalid('partial_batch');}
     s.failures=0;s.until=0;s.rateLimited=false;
     logger.info?.('AI provider success',{feature,provider:p.name,model:p.model,elapsedMs:now()-start});
     return valid.result;
    }catch(e){
     const status=e.status??e.statusCode;
     const code=sanitizedCode(e.providerCode)||sanitizedCode(e.code)||'AI_UPSTREAM_FAILURE';
-    logger.warn?.('AI provider failure',{feature,provider:p.name,model:p.model,status,code,elapsedMs:now()-start});
+    logger.warn?.('AI provider failure',{feature,provider:p.name,model:p.model,status,code,...(e.validationReason?{validationReason:e.validationReason}:{}),elapsedMs:now()-start});
     if(status===429){const delay=rateLimitError(e).retryAfterSeconds;s.until=now()+delay*1000;s.rateLimited=true;delays.push(delay);}
     else{
      s.rateLimited=false;nonRateFailure=true;invalidFailure ||= e.code==='AI_INVALID_RESPONSE';s.failures++;

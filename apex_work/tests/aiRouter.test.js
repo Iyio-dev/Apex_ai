@@ -33,3 +33,22 @@ test('Cloudflare first can fall back to Groq',async()=>{const calls=[];await com
 for(const feature of ['analysis','overview','questions','plan']){
  test(`${feature} supports both providers independently and failover`,async()=>{for(const provider of ['groq','cloudflare']){await run(async url=>{assert.match(url,new RegExp(provider));return ok();},{AI_PROVIDER_ORDER:provider}).complete(feature,100,messages,v=>v.valid===true);}let calls=0;await run(async()=>++calls===1?bad(429):ok()).complete(feature,100,messages,v=>v.valid===true);assert.equal(calls,2);});
 }
+
+test('invalid response diagnostics distinguish truncation, JSON and validator rejection without exposing content',async()=>{
+ const cases=[
+  [Response.json({choices:[{finish_reason:'length',message:{content:'private sample'}}]}),'finish_length'],
+  [Response.json({choices:[{message:{content:'private sample'}}]}),'invalid_json'],
+  [ok({valid:false}),'validator_rejected']
+ ];
+ for(const [response,reason] of cases){
+  const logs=[];
+  const r=createAIRouter({env:{...env,AI_PROVIDER_ORDER:'groq'},fetcher:async()=>response,logger:{warn:(_,meta)=>logs.push(meta)}});
+  await assert.rejects(complete(r),{code:'AI_INVALID_RESPONSE'});
+  assert.equal(logs[0].validationReason,reason);
+  assert.doesNotMatch(JSON.stringify(logs),/private sample|test-groq/);
+ }
+});
+
+import {assessmentTokenBudget,assessmentQuality} from '../src/services/questionMathFormat.js';
+test('assessment budget increases with batch size and remains bounded',()=>{assert.equal(assessmentTokenBudget(3),4560);assert.equal(assessmentTokenBudget(5),6000);assert.equal(assessmentTokenBudget(10),6000);assert.match(assessmentQuality,/multi-step reasoning/);});
+test('assessment uses generous Groq budget and bounded Cloudflare output',async()=>{let calls=0;await run(async(url,opts)=>{const b=JSON.parse(opts.body);if(++calls===1){assert.equal(b.max_completion_tokens,6000);assert.equal(b.reasoning_effort,'medium');return bad(429);}assert.equal(b.max_tokens,4096);assert.equal(b.reasoning_effort,undefined);return ok();}).complete('questions',assessmentTokenBudget(5),messages,v=>v.valid===true);assert.equal(calls,2);});

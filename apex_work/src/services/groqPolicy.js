@@ -18,7 +18,7 @@ const strictModels=new Set(['openai/gpt-oss-20b','openai/gpt-oss-120b','qwen/qwe
 export function requestOptions(name,model,maxTokens){
  if(!schemas[name])throw new Error('Unknown AI response schema');
  return {model,temperature:0.2,stream:false,max_completion_tokens:maxTokens,
-  ...(strictModels.has(model)?{reasoning_effort:'low',response_format:{type:'json_schema',json_schema:{name:`apex_${name}`,strict:true,schema:schemas[name]}}}:{response_format:{type:'json_object'}})};
+  ...(strictModels.has(model)?{reasoning_effort:'medium',response_format:{type:'json_schema',json_schema:{name:`apex_${name}`,strict:true,schema:schemas[name]}}}:{response_format:{type:'json_object'}})};
 }
 export function providerCode(error){return error?.error?.error?.code??error?.error?.code??error?.code;}
 export function canRepair(error){

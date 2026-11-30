@@ -80,7 +80,7 @@ export const analyzeAcademicProfile = async (data) => {
   let completion;
 
   try {
-    completion = await completeAI("analysis",2500,[
+    completion = await completeAI("analysis",4000,[
         {
           role: "system",
           content: `
