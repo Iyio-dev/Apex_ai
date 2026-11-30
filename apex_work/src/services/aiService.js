@@ -1,6 +1,6 @@
+import {completeAI} from "./aiRouter.js";
 
-import Groq from "groq-sdk";
-import {completeJSON} from "./groqPolicy.js";
+
 import {rateLimitError} from "../utils/aiFailure.js";
 import { z } from "zod";
 import AppError from "../utils/AppError.js";
@@ -13,30 +13,6 @@ const analysisSchema = z.object({
   priorities: z.array(z.string()),
   missingInformation: z.array(z.string()),
 }).strict();
-
-let groqClient;
-
-function getGroqClient() {
-  const apiKey = process.env.GROQ_API_KEY;
-
-  if (!apiKey) {
-    throw new AppError(
-      "Groq API key is not configured.",
-      503,
-      "AI_NOT_CONFIGURED"
-    );
-  }
-
-  if (!groqClient) {
-    groqClient = new Groq({
-      apiKey,
-      timeout: 30000,
-      maxRetries: 0,
-    });
-  }
-
-  return groqClient;
-}
 
 function buildPrompt(data) {
   return `
@@ -86,7 +62,7 @@ function logInvalidResponse(parsed, issues) {
     return;
   }
 
-  console.error("Groq response validation failed", {
+  console.error("AI response validation failed", {
     keys:
       parsed && typeof parsed === "object"
         ? Object.keys(parsed)
@@ -100,12 +76,11 @@ function logInvalidResponse(parsed, issues) {
 }
 
 export const analyzeAcademicProfile = async (data) => {
-  const groq = getGroqClient();
 
   let completion;
 
   try {
-    completion = await completeJSON(groq,"analysis",process.env.GROQ_MODEL || "openai/gpt-oss-20b",2500,[
+    completion = await completeAI("analysis",2500,[
         {
           role: "system",
           content: `
@@ -132,13 +107,14 @@ Do not invent facts.
           role: "user",
           content: buildPrompt(data),
         },
-      ]);
+      ], parsed=>analysisSchema.safeParse(parsed).success);
   } catch (error) {
-    console.error("Groq API request failed", {
+    console.error("AI API request failed", {
       status: error.status,
 
     });
 
+    if (error.code === "AI_NOT_CONFIGURED") throw error;
     if (error.status === 429) {
       throw rateLimitError(error);
     }

@@ -13,7 +13,9 @@
     "syllabus:import": "node scripts/importSyllabusArchive.js --apply",
     "seed:validate": "node scripts/seed.js",
     "seed:apply": "node scripts/seed.js --apply",
-    "editor:provision": "node scripts/provisionEditor.js"
+    "editor:provision": "node scripts/provisionEditor.js",
+    "ai:check": "node scripts/checkAIProviders.js",
+    "test:ai": "node --test tests/aiRouter.test.js tests/groqPolicy.test.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

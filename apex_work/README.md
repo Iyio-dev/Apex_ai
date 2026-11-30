@@ -14,7 +14,7 @@ APEX is a JUPEB study dashboard for Mathematics, Physics, Chemistry, and Biology
 
 ## Run locally
 
-Requirements: Node.js 22 or newer, npm, MongoDB, and a Groq API key for AI features.
+Requirements: Node.js 22 or newer, npm, MongoDB, and at least one approved AI provider key for AI features.
 
 1. Copy `.env.example` to `.env` and set the values for your local database and AI provider.
 2. From this folder, run `npm ci` and then `npm start` to start the API on port 5000.
@@ -58,14 +58,31 @@ Run `npm run seed:validate` from the backend root, then back up MongoDB and run 
 ### Provision editor access
 Register the account, confirm ownership, and set CONTENT_EDITOR_EMAILS and MONGODB_URI in a trusted backend environment. Preview with `npm run editor:provision -- you@example.com admin`, then apply with `npm run editor:provision -- you@example.com admin --apply`. Sign in again. Public registration always creates student accounts.
 
-## AI reliability update
+## Groq + Cloudflare AI reliability update
 
-The five AI generation services now share `src/services/groqPolicy.js`. GPT-OSS 20B/120B use strict JSON Schema and low reasoning effort; application validation remains in place. Other models not listed in the policy use JSON-object mode. Keep `GROQ_MODEL=openai/gpt-oss-20b` for the configuration matching the observed incident.
+All five generation services share `src/services/aiRouter.js`: academic analysis, academic overview, daily assessment, objective/revision practice, and AI study plans. The router uses Groq first and Cloudflare second by default (configurable), skips missing credentials, temporarily skips busy or failing providers, respects Retry-After, and tries the next eligible provider on upstream failures or invalid academic output. Groq strict JSON validation failures get one JSON-object repair attempt. Cloudflare uses JSON mode on the default model and can retry once without JSON mode after a 400; both responses must pass application validation. Existing Zod checks, covered-topic filtering, selected subjects, grading, and study schedule rules remain unchanged. Valid partial question batches can be retained if no provider returns a full batch.
 
-- Daily assessments still contain five questions; objective practice still contains ten, generated in batches of at most five. Valid questions are retained within a generation attempt and duplicate questions rejected. A recoverable failed batch uses fewer questions. Provider authentication, unsupported request parameters and rate limits are not blindly retried.
-- Long study plans are generated in weekly sections, then checked by the existing schedule engine. If generation fails, the existing rule-based fallback remains available. Longer plans may use more calls and take longer; monitor free-tier usage.
-- Only bounded syllabus context is sent to Groq; full syllabus records and covered-topic rules are unchanged. Compaction may omit some detailed objectives from the prompt.
-- A bounded, process-local queue serializes calls; provider 429 responses establish a model-specific cooldown, preserving Retry-After. A busy queue can return an application-level 429. Daily requests for the same student/day share an in-flight promise. The queue and cooldown are not distributed across multiple instances and reset on restart.
-- Provider logs contain feature, error code and token budget, not prompts or student data. Do not log raw failed generations in production.
+### Render configuration
 
-Before deploying, run `npm ci`, `npm test`, and `npm run check`. The new dependency-free policy tests can also run with `node --test tests/groqPolicy.test.js`. Confirm actual Groq results for a five-question daily assessment, ten-question practice, AI Overview, and 7/30-day plans with a staging account. Check both Groq usage and Render logs; no new environment variables, database migration, or syllabus reseeding is needed. The update does not guarantee zero provider errors or validate academic correctness of every generated answer.
+Open the existing Render backend service, select **Environment**, and add the following variables. Existing MongoDB, JWT, origin and frontend configuration should remain unchanged. No database migration or syllabus reseed is necessary for this update.
+
+| Variable | Value or source |
+|---|---|
+| `GROQ_API_KEY` | https://console.groq.com/keys |
+| `CLOUDFLARE_API_TOKEN` | https://dash.cloudflare.com/ — Workers AI permission |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account ID |
+| `AI_PROVIDER_ORDER` | `groq,cloudflare` |
+| `AI_APPROVED_PROVIDERS` | `groq,cloudflare` only after eligibility and privacy/terms review; otherwise restrict to approved providers |
+
+The model defaults and timeout settings are listed in `.env.example`. Set model overrides if your account does not support the defaults. Groq and Cloudflare billing/quota rules are controlled by their respective accounts, not the application. Do not enable paid billing if you require free-only usage. Never paste actual API keys in Git, Vercel, or chat. Rotate exposed credentials.
+
+**Student privacy:** Before enabling any backup for real student requests, review provider terms (including retention, data use, age restrictions and cross-border processing), your privacy notice, and applicable student-data requirements. Student free-text and academic records may be personal even without names; do not approve an unsuitable provider. Synthetic smoke testing does not require approving a provider for student use. Review existing Groq use too. Set `AI_APPROVED_PROVIDERS` to the comma-separated names that are actually approved. Merely adding a key does not approve a provider. Other provider names are ignored, even if old environment variables remain configured.
+
+### Verification and operation
+
+1. Run `npm ci`, `npm run check`, `npm test` and `node scripts/check-secrets.mjs`.
+2. With credentials in a local `.env` (or secure staging environment), run `npm run ai:check`. Both providers are tested independently across four AI response types using synthetic academic data; missing credentials are reported as NOT CONFIGURED. This command makes real API requests and may consume quota.
+3. In staging, test daily assessment (5 questions), objective practice (10), revision (5), academic overview (four sections), academic analysis, and 7/30-day study plans. Confirm only selected/covered topics are returned and no answer is exposed before submission. Simulate upstream failures and verify fallback. Do not deploy to student-facing production until these tests pass.
+4. Inspect Render logs for `AI provider success` and `AI provider failure`. The router logs only feature, provider, model, timing, status and sanitized error code, not prompts, outputs, or keys.
+
+Circuit breaker state and concurrency are process-local and reset on restart. A call has a bounded timeout; multi-batch and monthly operations can still take longer than a single request. Hosting proxy timeouts and free-tier quotas may still affect availability. The router does not guarantee academic correctness or uninterrupted service. No live provider call or full dependency-based integration test is claimed by the supplied package.

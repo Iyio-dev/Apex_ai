@@ -22,7 +22,7 @@ export function Analysis(){
   <Header title="AI academic overview" subtitle="Personalized Start, Stop, Reduce and Reinforce guidance grounded in your academic records."/>
   <Notice error={error}/>
   <section className="panel space-y-4">
-   <p className="muted">APEX reviews your academic profile, topic progress, assessments and study plans. Answer five questions to add the context that your records cannot show. Your academic context and answers are sent to the configured Groq AI provider when you generate an overview. Avoid including sensitive personal details.</p>
+   <p className="muted">APEX reviews your academic profile, topic progress, assessments and study plans. Answer five questions to add the context that your records cannot show. Your academic context and answers are sent to an approved AI provider (Groq or Cloudflare Workers AI) when you generate an overview. Avoid including sensitive personal details.</p>
    {question&&<div className="space-y-3">
     <p className="font-semibold">Question {step+1} of {questions.length}</p>
     <label htmlFor="overview-answer" className="block font-medium">{question.question}</label>
