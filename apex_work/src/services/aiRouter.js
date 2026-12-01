@@ -101,7 +101,13 @@ export function createAIRouter({env=process.env,fetcher=globalThis.fetch,now=Dat
      result=await send(fetcher,p,bodyFor(p,feature,maxTokens,messages,true),Math.min(perCall,deadline-now()));
     }
     const valid=validateResult(result,validate);
-    if(valid.verdict!==true){if(!bestPartial||valid.verdict>bestPartial.verdict)bestPartial=valid;throw invalid('partial_batch');}
+    if(valid.verdict!==true){
+     if(!bestPartial||valid.verdict>bestPartial.verdict)bestPartial=valid;
+     // Valid partial batches are usable output, not evidence of a provider outage.
+     logger.warn?.('AI partial batch',{feature,provider:p.name,model:p.model,accepted:valid.verdict});
+     s.failures=0;s.until=0;s.rateLimited=false;
+     continue;
+    }
     s.failures=0;s.until=0;s.rateLimited=false;
     logger.info?.('AI provider success',{feature,provider:p.name,model:p.model,elapsedMs:now()-start});
     return valid.result;
@@ -111,7 +117,11 @@ export function createAIRouter({env=process.env,fetcher=globalThis.fetch,now=Dat
     logger.warn?.('AI provider failure',{feature,provider:p.name,model:p.model,status,code,...(e.validationReason?{validationReason:e.validationReason}:{}),elapsedMs:now()-start});
     if(status===429){const delay=rateLimitError(e).retryAfterSeconds;s.until=now()+delay*1000;s.rateLimited=true;delays.push(delay);}
     else{
-     s.rateLimited=false;nonRateFailure=true;invalidFailure ||= e.code==='AI_INVALID_RESPONSE';s.failures++;
+     s.rateLimited=false;nonRateFailure=true;invalidFailure ||= e.code==='AI_INVALID_RESPONSE';
+     // Validation failures are specific to a prompt/response, not provider health.
+     // Do not block other features or the next smaller question batch.
+     if(e.code==='AI_INVALID_RESPONSE'||(status===400&&e.providerCode==='json_validate_failed'))continue;
+     s.failures++;
      if([401,403,404,402,410].includes(status))s.until=now()+300000;
      else if(s.failures>=2)s.until=now()+30000;
     }

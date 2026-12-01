@@ -18,6 +18,8 @@ export function Plans() {
     [message, setMessage] = useState(""),
     [err, setErr] = useState(""),
     [editing, setEditing] = useState(""), [customizing,setCustomizing]=useState(""),[draft,setDraft]=useState({});
+  const {data:latestScores,refresh:refreshScores}=useLoad("/academic/practice/latest");
+  const latestByTopic=new Map((latestScores||[]).map(x=>[String(x.topicId),x]));
   const plans = data?.results || [];
   const run = async (fn) => {
     setBusy(true);
@@ -39,7 +41,7 @@ export function Plans() {
         title="Study plans"
         subtitle="Create a realistic schedule and log what you actually studied."
         action={
-          <div className="flex gap-2 items-center">
+          <div className="flex flex-wrap gap-2 items-center">
             <select
               className="field w-auto"
               value={days}
@@ -84,7 +86,7 @@ export function Plans() {
       ) : (
         plans.map((p) => (
           <section key={p._id} className="panel mb-5">
-            <div className="flex justify-between items-center gap-3 mb-4">
+            <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
               <div>
                 <h3 className="font-bold text-lg">{p.name}</h3>
                 <p className="muted">
@@ -119,7 +121,7 @@ export function Plans() {
                       min · {a.priority} priority
                     </p>
                   </div>
-                  <div className="mt-2 space-y-2">{(a.personalObjectives||[]).length>0&&<div className="text-sm"><strong>Your actionable study steps</strong><ul className="list-disc pl-5">{a.personalObjectives.map((x,i)=><li key={i}>{x}</li>)}</ul></div>}<ActivityObjectives topicId={a.topic}/><PracticePanel planId={p._id} activityId={a._id}/></div>
+                  <div className="mt-2 space-y-2">{(a.personalObjectives||[]).length>0&&<div className="text-sm"><strong>Your actionable study steps</strong><ul className="list-disc pl-5">{a.personalObjectives.map((x,i)=><li key={i}>{x}</li>)}</ul></div>}<ActivityObjectives topicId={a.topic}/><PracticePanel planId={p._id} activityId={a._id} topicId={a.topic} latestScore={latestByTopic.get(String(a.topic))} onSubmitted={refreshScores}/></div>
                   <div className="flex flex-wrap gap-2">
                     <select
                       aria-label="Activity status"

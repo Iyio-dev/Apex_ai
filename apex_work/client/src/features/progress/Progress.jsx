@@ -1,82 +1,14 @@
-import React from "react";
-import { BookOpen, CheckCircle2, Clock3, GraduationCap, Brain } from "lucide-react";
-import { ApexLoader } from "../../components/ui/ApexLoader";
-import { useLoad } from "../../hooks/useLoad";
-import { Header } from "../../components/ui/Header";
-import { Metric } from "../../components/ui/Metric";
-import { Notice } from "../../components/ui/Notice";
-import { prettyDate } from "../../lib/format";
-export function Progress() {
-  const { data, error, loading } = useLoad("/academic/statistics");
-  return (
-    <>
-      <Header
-        title="Learning progress"
-        subtitle="Simple, transparent indicators based on your study records."
-      />
-      <Notice error={error} />
-      {loading ? (
-        <ApexLoader message="Loading your progress" />
-      ) : (
-        data && (
-          <>
-            <div className="grid sm:grid-cols-2 xl:grid-cols-5 gap-4 mb-6">
-              <Metric
-                label="Lecturer coverage"
-                value={`${data.syllabus.percent}%`}
-                detail={`${data.syllabus.covered} of ${data.syllabus.total} course topics`}
-                Icon={BookOpen}
-              />
-              <Metric label="Topics you track" value={`${data.learning?.tracked ?? 0}/${data.learning?.total ?? data.syllabus.total}`} detail="Topics with a saved understanding rating" Icon={GraduationCap} />
-              <Metric label="Confident topics" value={data.learning?.mastered ?? 0} detail="Rated 4 or 5 out of 5" Icon={Brain} />
-              <Metric
-                label="Completed activities"
-                value={`${data.activities.completed}/${data.activities.planned ?? data.activities.total}`}
-                detail={`${data.activities.skipped ?? 0} skipped · ${data.activities.partial ?? 0} partial`}
-                Icon={CheckCircle2}
-              />
-              <Metric
-                label="Time invested"
-                value={`${((data.studyMinutes || 0) / 60).toFixed(1)}h`}
-                detail="Logged study time"
-                Icon={Clock3}
-              />
-            </div>
-            <section className="panel mb-5">
-              <h3 className="font-bold mb-4">Lecturer-marked coverage</h3>
-              <div className="h-3 rounded-full bg-slate-100 overflow-hidden">
-                <div
-                  className="h-full bg-indigo-600 rounded-full"
-                  style={{ width: `${data.syllabus.percent}%` }}
-                />
-              </div>
-              <p className="muted mt-3">
-                This is course coverage marked by the content editor. Your topic ratings are counted separately above.
-              </p>
-            </section>
-            <section className="panel">
-              <h3 className="font-bold mb-4">Recent assessments</h3>
-              {data.recentScores?.length ? (
-                <div className="space-y-3">
-                  {data.recentScores.map((r, i) => (
-                    <div
-                      className="flex items-center justify-between border-b pb-3"
-                      key={i}
-                    >
-                      <span>{prettyDate(r.submittedAt || r.day)}</span>
-                      <strong>
-                        {r.score}/{r.total}
-                      </strong>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="muted">No submitted assessments yet.</p>
-              )}
-            </section>
-          </>
-        )
-      )}
-    </>
-  );
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { BookOpen, GraduationCap, Brain, ArrowRight, Target } from 'lucide-react';
+import { ApexLoader } from '../../components/ui/ApexLoader';
+import { useLoad } from '../../hooks/useLoad';
+import { Header } from '../../components/ui/Header';
+import { Metric } from '../../components/ui/Metric';
+import { prettyDate } from '../../lib/format';
+const percent=(n,d)=>d>0?Math.max(0,Math.min(100,Math.round(n/d*100))):0;
+function ProgressBar({label,value,detail}){return <div className="progress-item"><div className="flex justify-between gap-2 font-semibold text-sm"><span>{label}</span><span>{value}%</span></div><div className="workspace-progress" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}><span style={{width:`${value}%`}}/></div><p className="muted">{detail}</p></div>}
+export function Progress(){
+ const {data,error,loading,refresh}=useLoad('/academic/statistics');
+ return <><Header title="Your learning progress" subtitle="See how your study effort is turning into academic progress."/>{error&&<div className="workspace-error" role="alert">{error} <button onClick={refresh} className="underline font-semibold">Try again</button></div>}{loading?<ApexLoader message="Loading your progress"/>:data&&<div className="dashboard-flow"><div className="dashboard-metrics"><Metric label="Lecturer coverage" value={`${data.syllabus.percent}%`} detail={`${data.syllabus.covered} of ${data.syllabus.total} course topics`} Icon={BookOpen}/><Metric label="Topics you track" value={`${data.learning?.tracked??0}/${data.learning?.total??data.syllabus.total}`} detail="Topics with saved ratings" Icon={GraduationCap}/><Metric label="Confident topics" value={data.learning?.mastered??0} detail="Rated 4 or 5 out of 5" Icon={Brain}/><Metric label="Latest daily score" value={data.recentScores?.[0]?`${data.recentScores[0].score}/${data.recentScores[0].total}`:'—'} detail="Most recent completed daily assessment" Icon={Target}/></div><div className="dashboard-columns"><section className="panel"><h3 className="font-bold text-lg">Learning milestones</h3><p className="muted mb-5">Course coverage is separate from personal understanding.</p><ProgressBar label="Lecturer coverage" value={percent(data.syllabus.covered,data.syllabus.total)} detail={`${data.syllabus.covered} covered topics`}/><ProgressBar label="Study sessions completed" value={percent(data.activities.completed,data.activities.planned??data.activities.total)} detail={`${data.activities.completed} sessions marked complete`}/><ProgressBar label="Confidence across tracked topics" value={percent(data.learning?.mastered??0,data.learning?.tracked??0)} detail={`${data.learning?.mastered??0} topics rated 4 or 5 out of 5`}/><Link className="workspace-link" to="/syllabus">Review your topics <ArrowRight size={15}/></Link></section><section className="panel"><h3 className="font-bold text-lg">Recent daily assessment scores</h3><p className="muted mb-4">Your actual submitted results, most recent first.</p>{data.recentScores?.length?data.recentScores.map((r,i)=><ProgressBar key={`${r.day}-${i}`} label={`${prettyDate(r.submittedAt||r.day)} · ${r.score}/${r.total}`} value={percent(r.score,r.total)} detail="Correct answers"/>):<div className="workspace-empty"><Target size={28}/><p className="font-semibold">No assessments submitted yet</p><p className="muted">Your first score will appear when you complete daily practice.</p></div>}<Link className="btn mt-4 w-full" to="/assessment">Open assessment history <ArrowRight size={16} className="ml-2"/></Link></section></div><Link className="workspace-link" to="/activity">See your activity timeline <ArrowRight size={16}/></Link></div>}</>;
 }

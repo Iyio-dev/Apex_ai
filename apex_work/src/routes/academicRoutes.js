@@ -1,5 +1,6 @@
 import {getOverviewContext,latestOverview,generateOverview,answersSchema} from "../services/academicOverviewService.js";
 import {planningContext,createPersonalizedPlan} from "../services/personalizedPlanService.js";
+import {listActivity} from "../services/activityService.js";
 import {Router} from "express";
 import auth from "../middleware/authMiddleware.js";
 import editor from "../middleware/contentEditorMiddleware.js";
@@ -8,8 +9,8 @@ import {handle,analyze} from "../controllers/academicController.js";
 import * as s from "../services/academicService.js";
 import * as v from "../validators/academicValidators.js";
 import {z} from "zod";
-import {createPractice,submitPractice,practiceHistory} from "../services/aiPracticeService.js";
-import { aiLimiter, generationLimiter, assessmentLimiter, writeLimiter } from "../middleware/rateLimiters.js";
+import {createPractice,submitPractice,practiceHistory,continuePractice,practiceScores,latestPracticeScores} from "../services/aiPracticeService.js";
+import { aiLimiter, generationLimiter, assessmentLimiter, writeLimiter, coverageLimiter } from "../middleware/rateLimiters.js";
 const r=Router();r.use(auth);r.use((req,res,next)=>{
  if (["POST","PUT","PATCH","DELETE"].includes(req.method) && !["/analysis","/overview/generate","/plans/generate","/plans/ai-generate","/assessments/daily"].includes(req.path)) return writeLimiter(req,res,next);
  next();
@@ -30,9 +31,13 @@ r.get("/plans/:id",handle(req=>s.visiblePlan(u(req),req.params.id)));r.patch("/p
 r.post("/plans/:id/activities",validate(v.activitySchema),handle(req=>s.addActivity(u(req),req.params.id,req.body),201));r.patch("/plans/:id/activities/:activityId",validate(v.activityPatchSchema),handle(req=>s.changeActivity(u(req),req.params.id,req.params.activityId,req.body)));r.delete("/plans/:id/activities/:activityId",handle(req=>s.removeActivity(u(req),req.params.id,req.params.activityId)));
 r.post("/plans/:id/activities/:activityId/reschedule",validate(z.object({date:z.coerce.date()})),handle(req=>s.reschedule(u(req),req.params.id,req.params.activityId,req.body.date)));
 r.get("/questions",handle(req=>s.questions(paging(req),u(req),isEditor(req))));r.post("/questions",editor,validate(v.questionSchema),handle(async req=>{const q=await s.createQuestion(req.body);return {_id:q._id,subject:q.subject,topic:q.topic,text:q.text,options:q.options,difficulty:q.difficulty}},201));r.get("/questions/:id/editor",editor,handle(async req=>{const q=await s.question(req.params.id);return {_id:q._id,subject:q.subject,topic:q.topic,text:q.text,options:q.options,correctAnswer:q.correctAnswer,explanation:q.explanation,difficulty:q.difficulty}}));r.get("/questions/:id",handle(async req=>{const q=await s.question(req.params.id,u(req),isEditor(req));return {_id:q._id,subject:q.subject,topic:q.topic,text:q.text,options:q.options,difficulty:q.difficulty}}));r.patch("/questions/:id",editor,validate(v.questionSchema.partial()),handle(async req=>{const q=await s.updateQuestion(req.params.id,req.body);return {_id:q._id,subject:q.subject,topic:q.topic,text:q.text,options:q.options,difficulty:q.difficulty}}));r.delete("/questions/:id",editor,handle(req=>s.deleteQuestion(req.params.id)));
-r.get("/assessments/daily",generationLimiter,handle(req=>s.daily(u(req),undefined,req.id)));r.post("/assessments/daily",assessmentLimiter,validate(v.submissionSchema),handle(req=>s.submit(u(req),req.body)));r.get("/assessments/results",handle(req=>s.results(u(req),paging(req))));
+r.get("/assessments/daily",generationLimiter,handle(req=>s.daily(u(req),undefined,req.id)));r.post("/assessments/daily",assessmentLimiter,validate(v.submissionSchema),handle(req=>s.submit(u(req),req.body)));r.get("/assessments/results",handle(req=>s.results(u(req),paging(req))));r.get("/assessments/results/:day",handle(req=>s.dailyHistoryDetail(u(req),req.params.day)));
 r.post("/practice/generate",generationLimiter,validate(z.object({planId:z.string(),activityId:z.string().optional(),mode:z.enum(["objective","revision"])}).strict().refine(x=>x.mode!=="objective"||!!x.activityId)),handle(req=>createPractice(u(req),req.body,req.id),201));
-r.post("/practice/:id/submit",assessmentLimiter,validate(z.object({answers:z.array(z.number().int().min(0).max(3)).refine(a=>a.length===5||a.length===10,"Expected five or ten answers")}).strict()),handle(req=>submitPractice(u(req),req.params.id,req.body.answers)));
+r.post("/practice/:id/continue",coverageLimiter,handle(req=>continuePractice(u(req),req.params.id)));
+r.post("/practice/:id/submit",assessmentLimiter,validate(z.object({answers:z.array(z.number().int().min(0).max(3)).min(1)}).strict()),handle(req=>submitPractice(u(req),req.params.id,req.body.answers)));
+r.get("/practice/latest",handle(req=>latestPracticeScores(u(req))));
+r.get("/practice/scores",handle(req=>practiceScores(u(req),{...paging(req),topicId:req.query.topicId,planId:req.query.planId,activityId:req.query.activityId,mode:req.query.mode})));
 r.get("/practice/history/:planId",handle(req=>practiceHistory(u(req),req.params.planId)));
+r.get("/activity",handle(req=>listActivity(u(req),{...paging(req),category:req.query.category})));
 r.get("/statistics",handle(req=>s.stats(u(req))));r.get("/dashboard",handle(req=>s.dashboard(u(req))));
 export default r;

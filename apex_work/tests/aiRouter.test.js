@@ -52,3 +52,35 @@ test('invalid response diagnostics distinguish truncation, JSON and validator re
 import {assessmentTokenBudget,assessmentQuality} from '../src/services/questionMathFormat.js';
 test('assessment budget increases with batch size and remains bounded',()=>{assert.equal(assessmentTokenBudget(3),4560);assert.equal(assessmentTokenBudget(5),6000);assert.equal(assessmentTokenBudget(10),6000);assert.match(assessmentQuality,/multi-step reasoning/);});
 test('assessment uses generous Groq budget and bounded Cloudflare output',async()=>{let calls=0;await run(async(url,opts)=>{const b=JSON.parse(opts.body);if(++calls===1){assert.equal(b.max_completion_tokens,6000);assert.equal(b.reasoning_effort,'medium');return bad(429);}assert.equal(b.max_tokens,4096);assert.equal(b.reasoning_effort,undefined);return ok();}).complete('questions',assessmentTokenBudget(5),messages,v=>v.valid===true);assert.equal(calls,2);});
+
+test('partial question batches do not trip provider cooldown',async()=>{
+ let calls=0;
+ const router=run(async()=>ok({count:++calls<3?1:3}),{AI_PROVIDER_ORDER:'groq'});
+ for(let i=0;i<3;i++){
+  const result=await router.complete('questions',100,messages,v=>v.count===3?true:v.count);
+  assert.equal(JSON.parse(result.choices[0].message.content).count,i<2?1:3);
+ }
+ assert.equal(calls,3);
+});
+test('repeated invalid question output does not disable healthy planning',async()=>{
+ let calls=0;
+ const router=run(async()=>ok({valid:++calls>2}),{AI_PROVIDER_ORDER:'groq'});
+ for(let i=0;i<2;i++)await assert.rejects(router.complete('questions',100,messages,v=>v.valid),{code:'AI_INVALID_RESPONSE'});
+ await router.complete('plan',100,messages,v=>v.valid);
+ assert.equal(calls,3);
+});
+test('ten mock study-plan assessments each deliver two validated five-question batches',async()=>{
+ let next=0;
+ const router=run(async()=>ok({questions:Array.from({length:5},()=>{
+  const i=++next;return {topicId:'synthetic-algebra',text:`What is ${i} + 1?`,options:[`${i}`,`${i+1}`,`${i+2}`,`${i+3}`],correctIndex:1,explanation:`Add one to ${i}.`,objective:'Addition'};
+ })}),{AI_PROVIDER_ORDER:'groq'});
+ for(let runNumber=0;runNumber<10;runNumber++){
+  const accepted=[];
+  for(let batch=0;batch<2;batch++){
+   const result=await router.complete('questions',6000,messages,v=>Array.isArray(v.questions)&&v.questions.length===5&&v.questions.every(q=>q.topicId==='synthetic-algebra'&&q.options.length===4&&new Set(q.options).size===4&&Number.isInteger(q.correctIndex)&&q.correctIndex>=0&&q.correctIndex<4&&q.explanation&&q.objective));
+   accepted.push(...JSON.parse(result.choices[0].message.content).questions);
+  }
+  assert.equal(accepted.length,10);assert.equal(new Set(accepted.map(q=>q.text)).size,10);
+ }
+ assert.equal(next,100);
+});

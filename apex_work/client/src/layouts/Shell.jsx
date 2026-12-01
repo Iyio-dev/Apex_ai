@@ -1,113 +1,35 @@
-import { Sun, Moon, Monitor, Sparkles, ShieldCheck } from "lucide-react";
-import { useTheme } from "../context/ThemeContext";
-import React, { createContext, useContext, useEffect, useState } from "react";
-import { NavLink, Navigate, Route, Routes, useNavigate } from "react-router-dom";
-import { LayoutDashboard, BookOpen, CalendarDays, ClipboardCheck, ChartNoAxesCombined, UserRound, BrainCircuit, LogOut, Menu, Zap, Plus, ArrowRight, CheckCircle2, Clock3, Target, Trash2, RefreshCw } from "lucide-react";
-import { api, errorText } from "../api";
-import { useAuth } from "../context/AuthContext";
-import { cls } from "../lib/format";
-import { AdminNav } from "../features/admin/AdminNav";
-import { Dashboard } from "../features/dashboard/Dashboard";
-import { Profile } from "../features/profile/Profile";
-import { Syllabus } from "../features/syllabus/Syllabus";
-import { Plans } from "../features/plans/Plans";
-import { Assessment } from "../features/assessment/Assessment";
-import { Progress } from "../features/progress/Progress";
-import { Analysis } from "../features/analysis/Analysis";
-import Admin from "../features/admin/Admin";
-const links = [
-  ["/", "Overview", LayoutDashboard],
-  ["/profile", "Academic profile", UserRound],
-  ["/syllabus", "Syllabus", BookOpen],
-  ["/plans", "Study plans", CalendarDays],
-  ["/assessment", "Daily assessment", ClipboardCheck],
-  ["/progress", "Progress", ChartNoAxesCombined],
-  ["/analysis", "AI analysis", BrainCircuit],
-];
-export function Shell() {
-  const { theme, setTheme } = useTheme();
-  const { user, logout } = useAuth(),
-    [open, setOpen] = useState(false);
-  return (
-    <div className="apex-app min-h-screen md:flex">
-      <aside
-        className={cls(
-          "apex-sidebar md:w-64 md:min-h-screen md:sticky md:top-0 md:h-screen shrink-0",
-          open ? "" : "",
-        )}
-      >
-        <div className="flex items-center justify-between px-6 py-6">
-          <div className="text-2xl font-black text-white tracking-tight">
-            APEX<span className="text-indigo-400">.</span>
-          </div>
-          <button
-            className="md:hidden"
-            onClick={() => setOpen(!open)}
-            aria-label="Toggle navigation"
-          >
-            <Menu />
-          </button>
-        </div>
-        <nav
-          className={cls("px-3 space-y-1", open ? "block" : "hidden md:block")}
-        >
-          {links.map(([to, name, Icon]) => (
-            <NavLink
-              key={to}
-              end={to === "/"}
-              to={to}
-              onClick={() => setOpen(false)}
-              className={({ isActive }) =>
-                cls(
-                  "flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition",
-                  isActive ? "bg-sky-500/25 text-sky-900 dark:text-sky-100 ring-1 ring-sky-300/30" : "hover:bg-sky-400/10",
-                )
-              }
-            >
-              <Icon size={18} />
-              {name}
-            </NavLink>
-          ))}
-          <AdminNav />
-        </nav>
-        <div className="px-6 pt-8 pb-6 md:absolute md:bottom-0 md:w-64">
-          <div className="theme-switch mb-5" role="group" aria-label="Appearance">
-            {[["light",Sun],["dark",Moon],["system",Monitor]].map(([value,Icon]) => <button key={value} title={value} aria-label={`${value} theme`} aria-pressed={theme===value} onClick={()=>setTheme(value)} className={theme===value?"selected":""}><Icon size={17}/></button>)}
-          </div>
-          <p className="text-sm text-white truncate">{user.name}</p>
-          <p className="text-xs truncate">{user.email}</p>
-          <button
-            onClick={logout}
-            className="mt-4 flex gap-2 items-center text-sm hover:text-white"
-          >
-            <LogOut size={16} /> Sign out
-          </button>
-        </div>
-      </aside>
-      <main className="min-w-0 flex-1">
-        <header className="apex-header px-5 md:px-10 py-5 flex items-center justify-between">
-          <div>
-            <p className="text-xs uppercase tracking-widest text-sky-600 dark:text-sky-300 font-bold flex items-center gap-2"><Sparkles size={14}/> APEX Academic Intelligence</p>
-            <h1 className="font-bold text-xl tracking-tight text-slate-900 dark:text-slate-100">Focus smarter. Progress further.</h1>
-          </div>
-          <div className="w-11 h-11 rounded-2xl bg-sky-100 text-sky-700 dark:bg-sky-800 dark:text-sky-100 grid place-items-center font-bold shadow-sm ring-2 ring-white/70">
-            {user.name?.[0]?.toUpperCase()}
-          </div>
-        </header>
-        <div className="p-5 md:p-10 max-w-7xl mx-auto">
-          <Routes>
-            <Route index element={<Dashboard />} />
-            <Route path="profile" element={<Profile />} />
-            <Route path="syllabus" element={<Syllabus />} />
-            <Route path="plans" element={<Plans />} />
-            <Route path="assessment" element={<Assessment />} />
-            <Route path="progress" element={<Progress />} />
-            <Route path="analysis" element={<Analysis />} />
-            <Route path="admin" element={<Admin />} />
-            <Route path="*" element={<Navigate to="/" />} />
-          </Routes>
-        </div>
-      </main>
-    </div>
-  );
+import React, { useEffect, useState } from 'react';
+import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Activity as ActivityIcon, LayoutDashboard, BookOpen, CalendarDays, ClipboardCheck, ChartNoAxesCombined, UserRound, BrainCircuit, LogOut, Menu, Sun, Moon, Monitor, X } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
+import { useAuth } from '../context/AuthContext';
+import { AdminNav } from '../features/admin/AdminNav';
+import { Dashboard } from '../features/dashboard/Dashboard';
+import { Profile } from '../features/profile/Profile';
+import { Syllabus } from '../features/syllabus/Syllabus';
+import { Plans } from '../features/plans/Plans';
+import { Assessment } from '../features/assessment/Assessment';
+import { Progress } from '../features/progress/Progress';
+import { Analysis } from '../features/analysis/Analysis';
+import { Activity } from '../features/activity/Activity';
+import Admin from '../features/admin/Admin';
+const groups=[['WORKSPACE', [['/','Overview',LayoutDashboard],['/activity','Activity',ActivityIcon],['/plans','Study plans',CalendarDays],['/assessment','Daily assessment',ClipboardCheck]]],['LEARNING',[['/syllabus','Syllabus',BookOpen],['/progress','Progress',ChartNoAxesCombined],['/analysis','AI analysis',BrainCircuit],['/profile','Academic profile',UserRound]]]];
+const mobileLinks=[groups[0][1][0],groups[0][1][2],groups[0][1][3],groups[0][1][1]];
+export function Shell(){
+ const {theme,setTheme}=useTheme(),{user,logout}=useAuth();
+ const [open,setOpen]=useState(false);const location=useLocation();
+ useEffect(()=>setOpen(false),[location.pathname]);
+ useEffect(()=>{if(!open)return;const close=e=>{if(e.key==='Escape')setOpen(false)};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close)},[open]);
+ const current=groups.flatMap(x=>x[1]).find(x=>x[0]===location.pathname)?.[1] || 'Workspace';
+ return <div className="apex-app workspace-shell">
+  {open&&<button className="workspace-overlay" aria-label="Close navigation" onClick={()=>setOpen(false)}/>}
+  <aside id="workspace-navigation" className={`apex-sidebar workspace-sidebar ${open?'workspace-sidebar-open':''}`}>
+   <div className="workspace-brand"><span className="workspace-brand-icon"><BrainCircuit size={25}/></span><div><strong>APEX<span>.</span></strong><small>ACADEMIC INTELLIGENCE</small></div><button className="workspace-mobile-close" aria-label="Close navigation" onClick={()=>setOpen(false)}><X size={22}/></button></div>
+   <nav className="workspace-nav" aria-label="Main navigation">{groups.map(([label,items])=><div key={label}><p className="workspace-nav-label">{label}</p>{items.map(([to,name,Icon])=><NavLink key={to} to={to} end={to==='/'} onClick={()=>setOpen(false)} className={({isActive})=>`workspace-nav-link ${isActive?'active':''}`}><Icon size={19}/><span>{name}</span></NavLink>)}</div>)}<AdminNav/></nav>
+   <div className="workspace-account"><div className="theme-switch" role="group" aria-label="Appearance">{[['light',Sun],['dark',Moon],['system',Monitor]].map(([value,Icon])=><button key={value} title={value} aria-label={`${value} theme`} aria-pressed={theme===value} onClick={()=>setTheme(value)} className={theme===value?'selected':''}><Icon size={17}/></button>)}</div><div className="flex items-center gap-3 mt-4"><span className="workspace-avatar">{user.name?.[0]?.toUpperCase()||'A'}</span><div className="min-w-0"><p className="font-semibold truncate text-sm">{user.name}</p><p className="muted truncate">{user.email}</p></div></div><button className="workspace-nav-link mt-2 w-full" onClick={logout}><LogOut size={18}/> Sign out</button></div>
+  </aside>
+  <main className="workspace-main"><header className="apex-header workspace-topbar"><div className="flex items-center gap-3 min-w-0"><button className="workspace-menu" aria-expanded={open} aria-controls="workspace-navigation" aria-label="Open navigation" onClick={()=>setOpen(!open)}><Menu size={23}/></button><div className="min-w-0"><p className="workspace-kicker">YOUR LEARNING SPACE</p><h1 className="font-bold text-lg truncate">{current}</h1></div></div><NavLink to="/profile" className="workspace-avatar" aria-label="Academic profile">{user.name?.[0]?.toUpperCase()||'A'}</NavLink></header>
+  <div className="workspace-content"><Routes><Route index element={<Dashboard/>}/><Route path="activity" element={<Activity/>}/><Route path="profile" element={<Profile/>}/><Route path="syllabus" element={<Syllabus/>}/><Route path="plans" element={<Plans/>}/><Route path="assessment" element={<Assessment/>}/><Route path="progress" element={<Progress/>}/><Route path="analysis" element={<Analysis/>}/><Route path="admin" element={<Admin/>}/><Route path="*" element={<Navigate to="/"/>}/></Routes></div></main>
+  <nav className="workspace-bottom" aria-label="Quick navigation">{mobileLinks.map(([to,name,Icon])=><NavLink key={to} to={to} end={to==='/'}><Icon size={20}/><span>{to==='/assessment'?'Practice':to==='/plans'?'Plans':name}</span></NavLink>)}<button onClick={()=>setOpen(!open)} aria-expanded={open} aria-controls="workspace-navigation"><Menu size={20}/><span>More</span></button></nav>
+ </div>;
 }

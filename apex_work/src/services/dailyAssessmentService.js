@@ -1,3 +1,5 @@
+import {publicDaily,dailyReview} from "./dailyReview.js";
+import {recordDailyCreated} from "./activityService.js";
 import {completeAI} from "./aiRouter.js";
 import {questionMathFormat,assessmentTokenBudget,assessmentQuality} from "./questionMathFormat.js";
 import {providerFailureKind,rateLimitError} from "../utils/aiFailure.js";
@@ -28,7 +30,13 @@ export function selectDailyTopics({profile,syllabuses,progress,plans},limit=5){
  return eligible.slice(0,limit);
  function score(t){return (t.weak?8:0)+(t.inPlan?6:0)+(t.lectureCovered?3:0)+(t.progress?.understanding>0?(6-t.progress.understanding)*2:0);}
 }
-export function publicDaily(a){const questions=a.generatedQuestions||[];return {day:a.day,submitted:!!a.submittedAt,score:a.submittedAt?a.score:undefined,total:questions.length||a.questionIds?.length||0,questions:a.submittedAt?[]:questions.map((q,i)=>({_id:String(i),subject:q.subject,topic:q.topic,text:q.text,options:q.options}))};}
+export { publicDaily, dailyReview } from "./dailyReview.js";
+export async function dailyHistoryDetail(user,day){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(day))throw new AppError("Invalid assessment date",400);
+ const record=await Assessment.findOne({user,day,submittedAt:{$exists:true}});
+ if(!record)throw new AppError("Completed assessment not found",404);
+ return publicDaily(record);
+}
 const dailyInFlight=new Map();
 export async function daily(user,day=dateKey(),requestId){
  const key=`${user}:${day}`;
@@ -39,7 +47,7 @@ export async function daily(user,day=dateKey(),requestId){
 }
 async function generateDaily(user,day,requestId){
  let record=await Assessment.findOne({user,day});
- if(record){if(!scopedAssessment(await studentScope(user),record))throw new AppError("Today’s assessment belongs to a previous subject selection. A new assessment will be available tomorrow.",409);if(!record.generatedQuestions?.length)throw new AppError("An older question-bank assessment exists for today. AI-generated daily assessments begin tomorrow.",409);return publicDaily(record);}
+ if(record){if(record.submittedAt)return publicDaily(record);if(!scopedAssessment(await studentScope(user),record))throw new AppError("Today’s assessment belongs to a previous subject selection. A new assessment will be available tomorrow.",409);if(!record.generatedQuestions?.length)throw new AppError("An older question-bank assessment exists for today. AI-generated daily assessments begin tomorrow.",409);return publicDaily(record);}
  const profile=await AcademicProfile.findOne({user}).lean();
  if(!profile)throw new AppError("Create an academic profile first",400);
  const [syllabuses,progress,plans]=await Promise.all([
@@ -77,9 +85,11 @@ async function generateDaily(user,day,requestId){
   const topic=topics.find(t=>t.topicId===question.topicId);
   return {...question,subject:topic.subject,topic:topic.topic};
  });
- try{record=await Assessment.create({user,day,source:"ai",generatedQuestions:questions});}
+ let created=false;
+ try{record=await Assessment.create({user,day,source:"ai",generatedQuestions:questions});created=true;}
  catch(e){if(e.code!==11000)throw e;record=await Assessment.findOne({user,day});}
  if(!scopedAssessment(await studentScope(user),record))throw new AppError("Subject selection changed. Please try again tomorrow.",409);
+ if(created)await recordDailyCreated(user,requestId);
  return publicDaily(record);
 }
 export async function submit(user,{answers}){
@@ -99,5 +109,5 @@ export async function submit(user,{answers}){
   {new:true,runValidators:true}
  );
  if(!saved)throw new AppError("Already submitted",409);
- return {score,total:5,answers:results.map((a,i)=>({...a,correctAnswer:qs[i].options[qs[i].correctIndex],explanation:qs[i].explanation,topic:qs[i].topic}))};
+ return {score,total:5,answers:dailyReview(saved),review:dailyReview(saved)};
 }

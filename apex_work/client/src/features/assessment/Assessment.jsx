@@ -1,119 +1,32 @@
-import {QuestionText} from "../../components/ui/QuestionText";
-import { toast } from "../../components/ui/ToastHost";
-import { ApexLoader } from "../../components/ui/ApexLoader";
-import React, { useState } from "react";
-import { CheckCircle2 } from "lucide-react";
-import { api, errorText } from "../../api";
-import { cls } from "../../lib/format";
-import { useLoad } from "../../hooks/useLoad";
-import { Header } from "../../components/ui/Header";
-import { Notice } from "../../components/ui/Notice";
-export function Assessment() {
-  const { data, error, loading, refresh } = useLoad(
-      "/academic/assessments/daily",
-    ),
-    [answers, setAnswers] = useState({}),
-    [result, setResult] = useState(null),
-    [busy, setBusy] = useState(false),
-    [err, setErr] = useState("");
-  const qs = data?.questions || [];
-  const submit = async () => {
-    setBusy(true);
-    setErr("");
-    try {
-      const r = await api("/academic/assessments/daily", {
-        method: "POST",
-        body: {
-          answers: qs.map((q) => ({ question: q._id, answer: answers[q._id] })),
-        },
-      });
-      setResult(r);
-      toast("Your assessment has been submitted successfully.");
-      refresh();
-    } catch (e) {
-      setErr(errorText(e));
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <>
-      <Header
-        title="Daily assessment"
-        subtitle={`${qs.length || 5} questions to check your understanding.`}
-      />
-      <Notice error={error || err} />
-      {loading ? (
-        <ApexLoader message="Preparing your personalized questions" />
-      ) : data?.submitted ? (
-        <div className="panel">
-          <CheckCircle2 className="text-emerald-600 mb-3" />
-          <h3 className="text-xl font-bold">Completed for today</h3>
-          <p className="muted mt-2">
-            Your score: {data.score}/{data.total || 5}. Come back tomorrow for another set.
-          </p>
-          {result && <div className="panel mt-5"><h3 className="font-bold">Score: {result.score}/{result.total || data.total || 5}</h3>{result.answers?.map((a,i)=><p key={i} className="mt-3 text-sm">Question {i+1}: {a.correct?"Correct":"Needs revision"}. Correct answer: <QuestionText>{a.correctAnswer}</QuestionText>. <QuestionText>{a.explanation}</QuestionText></p>)}</div>}
-        </div>
-      ) : (
-        <>
-          <div className="space-y-4">
-            {qs.map((q, i) => (
-              <div className="panel" key={q._id}>
-                <p className="text-xs uppercase font-bold tracking-wide text-indigo-600 mb-2">
-                  Question {i + 1} of {qs.length} · {q.subject}
-                </p>
-                <h3 className="font-semibold mb-4"><QuestionText>{q.text}</QuestionText></h3>
-                {q.options?.length ? (
-                  <div className="space-y-2">
-                    {q.options.map((option, j) => (
-                      <label
-                        key={j}
-                        className={cls(
-                          "flex gap-3 items-center border rounded-xl p-3 cursor-pointer",
-                          answers[q._id] === option
-                            ? "border-indigo-500 bg-indigo-50"
-                            : "border-slate-200",
-                        )}
-                      >
-                        <input
-                          type="radio"
-                          name={q._id}
-                          value={option}
-                          checked={answers[q._id] === option}
-                          onChange={() =>
-                            setAnswers({ ...answers, [q._id]: option })
-                          }
-                        />
-                        <QuestionText>{option}</QuestionText>
-                      </label>
-                    ))}
-                  </div>
-                ) : (
-                  <input
-                    className="field"
-                    aria-label={`Answer to question ${i + 1}`}
-                    value={answers[q._id] || ""}
-                    onChange={(e) =>
-                      setAnswers({ ...answers, [q._id]: e.target.value })
-                    }
-                    placeholder="Type your answer"
-                  />
-                )}
-              </div>
-            ))}
-          </div>
-          {qs.length === 5 && (
-            <button
-              className="btn mt-5"
-              disabled={busy || qs.some((q) => !answers[q._id]?.trim())}
-              onClick={submit}
-            >
-              Submit {qs.length} answers
-            </button>
-          )}
+import React,{useEffect,useState} from 'react';
+import {useSearchParams} from 'react-router-dom';
+import { CheckCircle2, History, ChevronDown, ChevronUp, RefreshCw } from 'lucide-react';
+import { QuestionText } from '../../components/ui/QuestionText';
+import { toast } from '../../components/ui/ToastHost';
+import { ApexLoader } from '../../components/ui/ApexLoader';
+import { api,errorText } from '../../api';
+import { useLoad } from '../../hooks/useLoad';
+import { Header } from '../../components/ui/Header';
+import { Notice } from '../../components/ui/Notice';
+import { prettyDate } from '../../lib/format';
+import { PracticeScoreHistory } from '../plans/PracticeScoreHistory';
 
-        </>
-      )}
-    </>
-  );
+export function DailyReview({record}){
+ const review=record?.review||[];
+ return <section className="space-y-3" aria-label="Marked assessment review"><div className="daily-state"><span className="text-xs font-bold uppercase">Completed · {prettyDate(record.day||record.submittedAt)}</span><strong>{record.score}/{record.total}</strong><p>Review the questions, your answers and the worked explanations.</p></div>{!review.length?<p className="muted">This older result has a saved score, but its original questions and explanations are unavailable.</p>:review.map((q,i)=><article className="assessment-review-card" key={q.question??i}><p className="review-status">Question {i+1} · {q.subject} · {q.topic} · {q.correct===true?'Correct':q.correct===false?'Needs revision':'Not recorded'}</p><h4><QuestionText>{q.text}</QuestionText></h4>{q.options?.map((option,j)=><div key={j} className={`review-option ${option===q.correctAnswer?'correct':option===q.answer?'incorrect':''}`}><span>{String.fromCharCode(65+j)}.</span><span className="min-w-0 flex-1"><QuestionText>{option}</QuestionText>{option===q.correctAnswer&&<small className="block font-bold">Correct answer</small>}{option===q.answer&&<small className="block font-bold">Your answer</small>}</span></div>)}<div className="review-explanation"><strong>Explanation</strong><p><QuestionText>{q.explanation||'No explanation was saved for this question.'}</QuestionText></p></div></article>)}</section>;
 }
+function DailyHistory({initialDay}){
+ const [offset,setOffset]=useState(0),[selected,setSelected]=useState(null),[detail,setDetail]=useState(null),[busy,setBusy]=useState(false),[detailError,setDetailError]=useState('');
+ const {data,error,loading,refresh}=useLoad(`/academic/assessments/results?offset=${offset}&limit=10`);
+ async function open(day){if(busy)return;if(selected===day){setSelected(null);setDetail(null);return;}setSelected(day);setDetail(null);setDetailError('');setBusy(true);try{setDetail(await api(`/academic/assessments/results/${day}`));}catch(e){setDetailError(errorText(e));}finally{setBusy(false)}}
+ useEffect(()=>{if(initialDay)open(initialDay);},[initialDay]);
+ return <section className="panel space-y-3"><div className="dashboard-section-title"><div><h3><History className="inline mr-2" size={19}/> Daily assessment archive</h3><p className="muted">Your marked questions remain available for revision.</p></div><button className="btn-secondary" onClick={refresh}>Refresh</button></div><Notice error={error}/>{selected&&!data?.results?.some(r=>r.day===selected)&&<div>{busy?<p className="muted">Loading saved review…</p>:detailError?<p role="alert" className="workspace-error">{detailError}</p>:detail&&<DailyReview record={detail}/>}</div>}{loading?<p className="muted">Loading history…</p>:!data?.results?.length?<p className="muted">No completed daily assessments yet.</p>:data.results.map(r=><div key={r.id}><div className="score-history-row"><div><strong>{prettyDate(r.day)}</strong><p className="muted">Score: {r.score}/{r.total}</p></div><button className="btn-secondary" disabled={busy} aria-expanded={selected===r.day} onClick={()=>open(r.day)}>{selected===r.day?'Close review':'Review'} {selected===r.day?<ChevronUp size={15}/>:<ChevronDown size={15}/>}</button></div>{selected===r.day&&(busy?<p className="muted">Loading saved review…</p>:detailError?<p role="alert" className="workspace-error">{detailError}</p>:detail&&<DailyReview record={detail}/>)}</div>)}{data?.pagination&&<div className="flex gap-2 flex-wrap"><button className="btn-secondary" disabled={busy||loading||offset===0} onClick={()=>{setSelected(null);setDetail(null);setOffset(Math.max(0,offset-10))}}>Previous</button><button className="btn-secondary" disabled={busy||loading||!data.pagination.hasNextPage} onClick={()=>{setSelected(null);setDetail(null);setOffset(offset+10)}}>Next</button></div>}</section>;
+}
+function Today(){
+ const {data,error,loading,refresh}=useLoad('/academic/assessments/daily');
+ const [answers,setAnswers]=useState({}),[result,setResult]=useState(null),[busy,setBusy]=useState(false),[err,setErr]=useState('');
+ const qs=data?.questions||[];
+ async function submit(){if(busy)return;setBusy(true);setErr('');try{const r=await api('/academic/assessments/daily',{method:'POST',body:{answers:qs.map(q=>({question:q._id,answer:answers[q._id]}))}});setResult({...r,day:data.day,submitted:true});toast('Your assessment has been submitted successfully.');refresh();}catch(e){setErr(errorText(e));if(e.status===409)refresh();}finally{setBusy(false)}}
+ return <div className="space-y-4"><Notice error={error||err}/>{result||data?.submitted?<><div className="panel"><CheckCircle2 className="text-emerald-600 mb-2"/><h3 className="font-bold text-xl">Completed for today</h3><p className="muted">Your review is saved. Come back tomorrow for a fresh set.</p></div><DailyReview record={result||data}/></>:loading?<ApexLoader message="Preparing your personalized questions"/>:error?<button className="btn-secondary" onClick={refresh}><RefreshCw size={16}/> Retry daily assessment</button>:<><div className="space-y-3">{qs.map((q,i)=><fieldset className="assessment-review-card space-y-2" key={q._id}><legend className="review-status">Question {i+1} of {qs.length} · {q.subject}</legend><h3 className="font-semibold"><QuestionText>{q.text}</QuestionText></h3>{q.options?.map((option,j)=><label key={j} className="practice-choice"><input type="radio" name={`daily-${q._id}`} checked={answers[q._id]===option} onChange={()=>setAnswers(a=>({...a,[q._id]:option}))}/><QuestionText>{option}</QuestionText></label>)}</fieldset>)}</div>{qs.length===5&&<button className="btn" disabled={busy||qs.some(q=>!answers[q._id]?.trim())} onClick={submit}>{busy?'Marking…':'Submit all 5 answers'}</button>}</>}</div>;
+}
+export function Assessment(){const [params,setParams]=useSearchParams();const requested=params.get('tab');const tab=['daily','practice'].includes(requested)?requested:'today';const setTab=key=>setParams(key==='today'?{}:{tab:key});return <><Header title="Assessments" subtitle="Practice daily and return to your saved results anytime."/><div className="activity-filters mb-4" role="group" aria-label="Assessment views">{[['today','Today’s five questions'],['daily','Daily review history'],['practice','Topic test scores']].map(([key,label])=><button key={key} aria-pressed={tab===key} className={tab===key?'selected':''} onClick={()=>setTab(key)}>{label}</button>)}</div>{tab==='today'?<Today/>:tab==='daily'?<DailyHistory initialDay={params.get('day')}/>:<PracticeScoreHistory/>}</>}

@@ -2,6 +2,7 @@ import {coveredScope, coveredProfileTopics} from "./curriculumScope.js";
 import {findStudentSyllabuses, matchSyllabuses} from "./syllabusLookupService.js";
 import {studentScope,scopedPlan,scopedAssessment,requireTopic} from "./studentScope.js";
 import mongoose from "mongoose";
+import {latestOverview} from "./academicOverviewService.js";
 import AcademicProfile from "../models/AcademicProfile.js";
 import Syllabus from "../models/Syllabus.js";
 import TopicProgress from "../models/TopicProgress.js";
@@ -51,13 +52,13 @@ export const updateQuestion = async (id, data) => { const q = await question(id)
 export const deleteQuestion = async id => { const q = await question(id); await q.deleteOne() };
 const dayKey = (date = new Date()) => dateKey(date);
 // Daily questions are generated for this student; admin question-bank entries are not used.
-export { daily, submit } from "./dailyAssessmentService.js";
+export { daily, submit, dailyHistoryDetail } from "./dailyAssessmentService.js";
 export const results = async (user, options) => {
-  const scope=await studentScope(user);
-  const page = await paginateQuery({ model: Assessment, filter: { user, submittedAt: { $exists: true }, "generatedQuestions.0":{$exists:true}, generatedQuestions:{$not:{$elemMatch:{topicId:{$nin:[...scope.topics.keys()]}}}} }, options });
+  // Historical completed assessments belong to the student, not the current profile selection.
+  const page = await paginateQuery({ model: Assessment, filter: { user, submittedAt: { $exists: true } }, options, sort:{submittedAt:-1,_id:-1} });
   return {
     ...page,
-    results: page.results.filter(a=>scopedAssessment(scope,a)).map(record => ({
+    results: page.results.map(record => ({
       id: record._id,
       day: record.day,
       score: record.score,
@@ -78,10 +79,10 @@ export const stats = async user => {
 };
 export const dashboard = async user => {
  const today = dayKey();
- const [ps, record, progressStats] = await Promise.all([
+ const [ps, record, progressStats, overview] = await Promise.all([
   StudyPlan.find({ user }).sort({ createdAt: -1 }),
   Assessment.findOne({user,day:today}).select("day score submittedAt generatedQuestions questionIds").lean(),
-  stats(user)
+  stats(user),latestOverview(user)
  ]);
  const scope=await studentScope(user);
  const visible=ps.map(p=>scopedPlan(scope,p.toObject()));
@@ -91,6 +92,6 @@ export const dashboard = async user => {
   total: assessmentTotal(record),
   submitted: !!record.submittedAt
  } : null;
- return { currentPlan: visible[0] || null, todaysActivities: visible.flatMap(p => p.activities.filter(a => dayKey(a.date) === today).map(a => ({ ...a, planId: p._id }))), assessment, progress: progressStats };
+ return { currentPlan: visible[0] || null, todaysActivities: visible.flatMap(p => p.activities.filter(a => dayKey(a.date) === today).map(a => ({ ...a, planId: p._id }))), assessment, progress: progressStats, overview:overview?.overview||null };
 };
 export const reschedule = async (user, id, activityId, date) => changeActivity(user, id, activityId, { date, status: "scheduled" });

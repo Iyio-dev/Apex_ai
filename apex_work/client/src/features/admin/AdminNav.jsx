@@ -12,8 +12,8 @@ export function AdminNav() {
   }, []);
   if (!allowed) return null;
   return <NavLink to="/admin" className={({isActive}) =>
-    cx("flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition",
-      isActive ? "bg-indigo-600 text-white" : "text-slate-300 hover:bg-slate-800")
+    cx("workspace-nav-link",
+      isActive ? "active" : "")
   }><ShieldCheck size={18}/> Content admin</NavLink>;
 }
 

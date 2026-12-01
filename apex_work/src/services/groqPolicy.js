@@ -9,7 +9,7 @@ const array = items => ({type:'array',items});
 const object = properties => ({type:'object',properties,required:Object.keys(properties),additionalProperties:false});
 const advice = object({action:string,reason:string,firstStep:string,evidence:string});
 export const schemas = {
- questions:object({questions:array(object({topicId:string,text:string,options:array(string),correctIndex:integer,explanation:string,objective:string}))}),
+ questions:object({questions:array(object({topicId:string,text:string,options:array(string),correctIndex:{type:'integer',enum:[0,1,2,3]},explanation:string,objective:string}))}),
  overview:object({summary:string,start:array(advice),stop:array(advice),reduce:array(advice),reinforce:array(advice)}),
  analysis:object({currentPosition:string,difficulties:array(string),weakAreas:array(string),priorities:array(string),missingInformation:array(string)}),
  plan:object({title:string,sessions:array(object({topicId:string,day:integer,minutes:integer,priority:{type:'string',enum:['low','medium','high']},reason:string,objectives:array(string)}))})

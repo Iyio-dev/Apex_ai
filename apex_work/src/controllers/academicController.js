@@ -1,11 +1,13 @@
 import asyncHandler from "../utils/asyncHandler.js";
 import * as s from "../services/academicService.js";
 import { analyzeAcademicProfile } from "../services/aiService.js";
+import { recordActivity } from "../services/activityService.js";
 import AppError from "../utils/AppError.js";
 
 export const handle = (fn, status = 200) =>
   asyncHandler(async (req, res) => {
     const result = await fn(req, res);
+    await recordActivity(req, result);
     res.status(status).json({ success: true, data: result ?? null });
   });
 export const analyze = handle(async (req) => {

@@ -7,6 +7,7 @@ export const LIMITS = Object.freeze({
   registration: { windowMs: 60 * 60_000, limit: 5 },
   ai: { windowMs: 60 * 60_000, limit: 12 },
   generation: { windowMs: 60 * 60_000, limit: 20 },
+  coverage: { windowMs: 60 * 60_000, limit: 100 },
   assessment: { windowMs: 15 * 60_000, limit: 30 },
   writes: { windowMs: 15 * 60_000, limit: 100 },
 });
@@ -35,5 +36,6 @@ export const registrationLimiter = createLimiter('registration');
 const studentKey = (req) => req.user?._id?.toString() ?? ipKeyGenerator(req.ip);
 export const aiLimiter = createLimiter('ai', { keyGenerator: studentKey });
 export const generationLimiter = createLimiter('generation', { keyGenerator: studentKey });
+export const coverageLimiter = createLimiter('coverage', { keyGenerator: studentKey });
 export const assessmentLimiter = createLimiter('assessment', { keyGenerator: studentKey });
 export const writeLimiter = createLimiter('writes', { keyGenerator: studentKey });
