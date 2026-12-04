@@ -1,0 +1,23 @@
+APEX LEARNING DATA ENGINE — VERIFICATION
+Base: APEX Adaptive Learning Update (2026-12-01)
+Candidate: 2026-12-04
+
+PASS: 7 new dependency-free tests in tests/learningDataCore.test.js.
+  - Flexible subject count and frontend/backend policy parity
+  - Administrator-only middleware
+  - Question corpus projection and literal search escaping
+  - Equivalent approved question fingerprint
+  - In-scope, submitted learning evidence and minimum sample size
+  - Provider fallback telemetry without prompts, responses or credentials
+  - Telemetry write failure isolation
+PASS: npm run check.
+PASS: Node syntax checks for 101 server, test, integration and script files.
+PASS: TypeScript parser syntax checks (not bundling or type-checking) for 36 client JS/JSX files.
+PASS: Credential-pattern scan; no private .env included.
+PARTIAL: npm test reported 112 test-runner results: 106 passing; 6 failing module-load entries. No executed assertion failure was reported. Six test files could not load because Mongoose or Zod was not installed.
+BLOCKED: npm ci (offline cache missing packages; normal install also failed in this runtime).
+BLOCKED: Vite production build (vite executable unavailable).
+NOT RUN: integration/student.mjs and integration/learning-data.mjs; runtime lacks installed MongoDB client dependencies and local MongoDB service.
+NOT RUN: live Groq/Cloudflare generation, actual browser/device testing, production Atlas index creation, deployment and production-scale load testing.
+
+The test fixture uses synthetic data. No production account, database, or website was accessed or modified. Do not deploy to the live student-facing application until the blocked checks pass in staging. See Learning Data Engine.md for rollout and rollback procedures.

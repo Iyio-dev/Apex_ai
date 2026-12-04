@@ -14,7 +14,7 @@ test('isolated student, editor and assessment workflows',async t=>{
   const port=Number(process.env.QA_MONGO_PORT || 27017);
   const db='apex_qa_'+randomUUID().replaceAll('-','');
   process.env.JWT_SECRET=randomBytes(48).toString('hex');
-  delete process.env.GROQ_API_KEY;
+  delete process.env.GROQ_API_KEY; delete process.env.CLOUDFLARE_API_TOKEN;
   await mongoose.connect(`mongodb://127.0.0.1:${port}/${db}`,{serverSelectionTimeoutMS:5000});
   const server=app.listen(0,'127.0.0.1');
   t.after(async()=>{await new Promise(r=>server.close(r));await mongoose.connection.dropDatabase();await mongoose.disconnect();});
@@ -41,7 +41,7 @@ test('isolated student, editor and assessment workflows',async t=>{
     assert.equal(saved._id,topic._id);assert.equal(saved.subtopics[0]._id,topic.subtopics[0]._id);
   });
   await t.test('profile, understanding, coverage, plan persistence and ownership',async()=>{
-    assert.equal((await ac('/profile','PUT',{subjects:['Biology'],weeklyHours:7})).status,200);
+    assert.equal((await ac('/profile','PUT',{subjects:['Biology','Mathematics','Physics'],weeklyHours:7})).status,200);
     assert.equal((await ac('/progress/'+topic._id,'PUT',{understanding:3})).status,200);
     assert.equal((await (await ac('/statistics')).json()).data.syllabus.covered,1);
     const r=await ac('/plans/ai-generate','POST',{days:7,minutesPerDay:30,breakDays:[]});assert.equal(r.status,201);
@@ -49,7 +49,7 @@ test('isolated student, editor and assessment workflows',async t=>{
     assert.equal((await ac('/plans/'+plan._id)).status,200);assert.equal((await ac('/plans/'+plan._id,'GET',undefined,editor)).status,404);
   });
   await t.test('daily assessment is scored once and hides grading fields before submission',async()=>{
-    const questions=Array.from({length:5},(_,i)=>({text:'Synthetic question '+i,subject:'Biology',options:['A','B','C','D'],correctIndex:0,explanation:'Fixture'}));
+    const questions=Array.from({length:5},(_,i)=>({text:'Synthetic question '+i,subject:'Biology',topicId:String(topic._id),topic:'Cells',options:['A','B','C','D'],correctIndex:0,explanation:'Fixture'}));
     await Assessment.create({user:student.id,day:dateKey(),generatedQuestions:questions});
     const {data}=await (await ac('/assessments/daily')).json();
     assert.equal(data.questions.length,5);assert.ok(data.questions.every(q=>!('correctIndex' in q)&&!('explanation' in q)));

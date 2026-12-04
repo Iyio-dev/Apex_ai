@@ -55,7 +55,7 @@ export function Syllabus() {
       ) : records.filter((s) => selected === "All" || s.subject === selected)
           .length === 0 ? (
         <div className="panel">
-          No eligible syllabus content. Confirm your four saved subjects and lecturer coverage with your administrator.
+          No eligible syllabus content. Confirm your saved subjects and lecturer coverage with your administrator.
         </div>
       ) : (
         records

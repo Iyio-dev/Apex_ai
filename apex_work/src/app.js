@@ -9,6 +9,7 @@ import cors from "cors";
 import { configuredOrigins, isTrustedCookieMutation, isTrustedSessionCreation } from "./utils/originSecurity.js";
 import authRoutes from "./routes/authRoutes.js";
 import academicRoutes from "./routes/academicRoutes.js";
+import learningDataRoutes from "./routes/learningDataRoutes.js";
 import notFoundMiddleware from "./middleware/notFoundMiddleware.js";
 import errorMiddleware from "./middleware/errorMiddleware.js";
 
@@ -54,6 +55,7 @@ app.use("/api/v1/auth/login", loginLimiter);
 app.use("/api/v1/auth/register", registrationLimiter);
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/academic", academicRoutes);
+app.use("/api/v1/admin/learning-data", learningDataRoutes);
 
 // Keep these after all application routes.
 app.use(notFoundMiddleware);

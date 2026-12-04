@@ -1,3 +1,4 @@
+import {validSubjectCount,SUBJECT_COUNT_MESSAGE} from "./subjectPolicy.js";
 import {coveredScope, coveredProfileTopics} from "./curriculumScope.js";
 import {findStudentSyllabuses, matchSyllabuses} from "./syllabusLookupService.js";
 import {studentScope,scopedPlan,scopedAssessment,requireTopic} from "./studentScope.js";
@@ -19,7 +20,7 @@ const owned = async (Model, user, id) => { validateObjectId(id); const doc = awa
 export const profile = async user => AcademicProfile.findOne({ user });
 export const saveProfile = async (user, data) => {
  const previous=await profile(user);const selected=data.subjects??previous?.subjects;
- if(!selected||selected.length!==4||new Set(selected).size!==4)bad("Select exactly four distinct subjects");
+ if(!validSubjectCount(selected))bad(SUBJECT_COUNT_MESSAGE);
  const records=await findStudentSyllabuses({programme:data.programme??previous?.programme??"OAU JUPEB",subjects:selected});
  
  const patch={...data,strengths:coveredProfileTopics(records,data.strengths??previous?.strengths??[]),weaknesses:coveredProfileTopics(records,data.weaknesses??previous?.weaknesses??[])};

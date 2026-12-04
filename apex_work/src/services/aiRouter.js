@@ -64,8 +64,10 @@ function validateResult(result,validate){
 }
 
 // State is local to each server process, never persisted with credentials or prompts.
-export function createAIRouter({env=process.env,fetcher=globalThis.fetch,now=Date.now,logger=console}={}){
+export function createAIRouter({env=process.env,fetcher=globalThis.fetch,now=Date.now,logger=console,recordEvent=async()=>{}}={}){
  const state=new Map();
+ const record=async event=>{try{await recordEvent(event);}catch{logger.warn?.("AI telemetry unavailable",{feature:event.feature,provider:event.provider});}};
+ const safeCount=value=>Number.isSafeInteger(value)&&value>=0?value:undefined;
  const getState=p=>{const id=`${p.name}:${p.model}`;if(!state.has(id))state.set(id,{active:0,until:0,failures:0});return state.get(id);};
  async function complete(feature,maxTokens,messages,validate){
   if(!schemas[feature])throw new Error('Unknown AI feature');
@@ -88,6 +90,8 @@ export function createAIRouter({env=process.env,fetcher=globalThis.fetch,now=Dat
    if(deadline-now()<500)break;
    attempted++;s.active++;
    const start=now();
+   let requests=1;
+   const event=(outcome,extra={})=>record({feature,provider:p.name,model:String(p.model).slice(0,160),outcome,durationMs:Math.max(0,now()-start),requests,...extra});
    try{
     let result;
     try{result=await send(fetcher,p,bodyFor(p,feature,maxTokens,messages),Math.min(perCall,deadline-now()));}
@@ -98,9 +102,12 @@ export function createAIRouter({env=process.env,fetcher=globalThis.fetch,now=Dat
      const groqRepair=p.name==='groq'&&e.status===400&&e.providerCode==='json_validate_failed';
      const cloudflareRepair=p.name==='cloudflare'&&e.status===400&&bodyFor(p,feature,maxTokens,messages).response_format;
      if((!groqRepair&&!cloudflareRepair)||deadline-now()<500)throw e;
+     requests++;
      result=await send(fetcher,p,bodyFor(p,feature,maxTokens,messages,true),Math.min(perCall,deadline-now()));
     }
     const valid=validateResult(result,validate);
+    const usage={inputTokens:safeCount(result?.usage?.prompt_tokens),outputTokens:safeCount(result?.usage?.completion_tokens)};
+    await event(valid.verdict===true?"success":"partial",{...usage,accepted:valid.verdict===true?undefined:valid.verdict});
     if(valid.verdict!==true){
      if(!bestPartial||valid.verdict>bestPartial.verdict)bestPartial=valid;
      // Valid partial batches are usable output, not evidence of a provider outage.
@@ -114,6 +121,7 @@ export function createAIRouter({env=process.env,fetcher=globalThis.fetch,now=Dat
    }catch(e){
     const status=e.status??e.statusCode;
     const code=sanitizedCode(e.providerCode)||sanitizedCode(e.code)||'AI_UPSTREAM_FAILURE';
+    await event("failure",{httpStatus:Number.isInteger(status)&&status>=100&&status<=599?status:undefined,errorCode:code,validationReason:sanitizedCode(e.validationReason)});
     logger.warn?.('AI provider failure',{feature,provider:p.name,model:p.model,status,code,...(e.validationReason?{validationReason:e.validationReason}:{}),elapsedMs:now()-start});
     if(status===429){const delay=rateLimitError(e).retryAfterSeconds;s.until=now()+delay*1000;s.rateLimited=true;delays.push(delay);}
     else{
@@ -134,5 +142,5 @@ export function createAIRouter({env=process.env,fetcher=globalThis.fetch,now=Dat
  }
  return {complete};
 }
-const router=createAIRouter();
+const router=createAIRouter({recordEvent:async event=>{const {recordAIEvent}=await import("./learningData/telemetry.js");await recordAIEvent(event);}});
 export const completeAI=(feature,maxTokens,messages,validate)=>router.complete(feature,maxTokens,messages,validate);

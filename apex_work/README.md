@@ -115,3 +115,9 @@ Before promoting to production, use a staging account: create a plan, complete a
 
 ### Verification and deployment
 Deploy backend before frontend. Existing activity, syllabus, assessments, plans, and scores are retained. Use `npm ci` at the root and in `client`, then `npm test` and `npm run build` inside `client` with real installed dependencies. In this delivery the dependency cache is incomplete, so only selected dependency-independent unit tests and JavaScript/JSX syntax checks were run; no live provider, MongoDB, or browser checks were performed. In staging: use two test accounts; verify historical ownership, daily reviews after refresh and next day, no pre-submission answer keys, a simple and a broad syllabus topic, interruption/resumption across server restart, actual variable-length grading, the latest topic score after reload, carousel controls, and mobile/desktop light and dark mode. The code does not claim mathematical correctness of AI-generated questions based solely on coverage labels.
+
+## Flexible subject combinations and Learning Data Engine (December 2026)
+
+This candidate accepts three or four distinct subjects. Existing four-subject accounts remain valid. The new admin-only Learning Data workspace (`/admin/data`) provides historical generated question exploration, review/curation, manual examples, approved-page JSONL export, explicit bank promotion, topic-performance summaries and privacy-minimized provider telemetry. Recent in-scope submitted practice performance informs the student-facing AI features. No automatic model training, raw AI prompt logging, destructive reseed, or forced subject migration is performed.
+
+Read [Learning Data Engine](docs/Learning%20Data%20Engine.md) for architecture, access, privacy, deployment and rollback instructions. Read `docs/Verification.txt` for actual test outcomes and blocked checks.

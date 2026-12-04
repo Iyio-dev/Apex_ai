@@ -1,11 +1,13 @@
 import { ApexLoader } from "../../components/ui/ApexLoader";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { NavLink } from "react-router-dom";
-import { BookOpen, ClipboardList, Plus, Save, Trash2, RefreshCw, ShieldCheck, ChevronRight, Pencil, X, Search, Layers3, CircleHelp, CheckCircle2 } from "lucide-react";
+import { BookOpen, ClipboardList, Plus, Save, Trash2, RefreshCw, ShieldCheck, ChevronRight, Pencil, X, Search, Layers3, CircleHelp, CheckCircle2, Database } from "lucide-react";
 import { api, errorText } from "../../api";
 import { SUBJECTS, cx, Field, Input, Textarea, Select, Button, Alert, Stat } from "./adminUI";
 import { useAdminController } from "./useAdminController";
+import {useAuth} from "../../context/AuthContext";
 export default function Admin() {
+  const {user}=useAuth();
   const { allowed, syllabuses, questions, questionTotal, tab, setTab, syllabusForm, setSyllabusForm, questionForm, setQuestionForm, editingSyllabus, editingQuestion, search, setSearch, loading, saving, error, setError, success, setSuccess, load, topics, filteredSyllabuses, filteredQuestions, resetSyllabus, resetQuestion, editSyllabus, saveSyllabus, deleteSyllabus, editQuestion, saveQuestion, deleteQuestion, updateTopic, addTopic, removeTopic, addSubtopic, updateSubtopic, removeSubtopic } = useAdminController();
   if (loading && allowed === null) return <ApexLoader message="Checking editor access" />;
   if (allowed === false) return <div className="panel max-w-2xl">
@@ -25,7 +27,7 @@ export default function Admin() {
         <h1 className="text-3xl font-bold tracking-tight text-slate-950">Admin dashboard</h1>
         <p className="mt-1 text-sm text-slate-500">Manage the academic content students use across APEX.</p>
       </div>
-      <Button secondary onClick={load}><RefreshCw size={16}/> Refresh data</Button>
+      <div className="flex flex-wrap gap-2">{user?.role==="admin"&&<NavLink className="btn" to="/admin/data"><Database size={16}/> Learning data engine</NavLink>}<Button secondary onClick={load}><RefreshCw size={16}/> Refresh data</Button></div>
     </div>
     <Alert error={error} success={success}/>
     <div className="grid gap-4 sm:grid-cols-3">

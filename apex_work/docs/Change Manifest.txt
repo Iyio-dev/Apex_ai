@@ -1,0 +1,51 @@
+APEX Learning Data Engine — changed files
+Base: APEX Adaptive Learning Update.zip, 2026-12-01
+No original source files removed.
+
+UPDATE README.md
+UPDATE client/src/features/admin/Admin.jsx
+UPDATE client/src/features/admin/AdminNav.jsx
+ADD    client/src/features/admin/LearningData.jsx
+UPDATE client/src/features/plans/AIPlanWizard.jsx
+UPDATE client/src/features/profile/Profile.jsx
+UPDATE client/src/features/syllabus/Syllabus.jsx
+UPDATE client/src/index.css
+UPDATE client/src/layouts/Shell.jsx
+ADD    client/src/lib/subjectPolicy.js
+ADD    docs/Learning Data Engine.md
+ADD    docs/Verification.txt
+ADD    integration/learning-data.mjs
+UPDATE integration/student.mjs
+UPDATE src/app.js
+UPDATE src/controllers/academicController.js
+ADD    src/middleware/adminMiddleware.js
+UPDATE src/models/AIPractice.js
+UPDATE src/models/AcademicProfile.js
+UPDATE src/models/Assessment.js
+ADD    src/models/LearningAIEvent.js
+ADD    src/models/LearningAnalysis.js
+ADD    src/models/LearningQuestionReview.js
+UPDATE src/models/Question.js
+UPDATE src/models/Syllabus.js
+ADD    src/routes/learningDataRoutes.js
+UPDATE src/services/academicOverviewService.js
+UPDATE src/services/academicService.js
+UPDATE src/services/aiPracticeService.js
+UPDATE src/services/aiRouter.js
+UPDATE src/services/aiService.js
+UPDATE src/services/aiStudyPlanService.js
+UPDATE src/services/dailyAssessmentService.js
+ADD    src/services/learningData/fingerprint.js
+ADD    src/services/learningData/learningDataService.js
+ADD    src/services/learningData/loadEvidence.js
+ADD    src/services/learningData/questionPipeline.js
+ADD    src/services/learningData/telemetry.js
+ADD    src/services/learningData/topicEvidence.js
+ADD    src/services/learningData/validation.js
+UPDATE src/services/personalizedPlanService.js
+ADD    src/services/subjectPolicy.js
+UPDATE src/services/syllabusLookupService.js
+UPDATE src/validators/academicValidators.js
+UPDATE tests/academicServiceStatistics.test.js
+ADD    tests/learningDataCore.test.js
+ADD    tests/learningDataValidation.test.js

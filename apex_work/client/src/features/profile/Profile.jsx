@@ -1,3 +1,4 @@
+import {MIN_SUBJECTS,MAX_SUBJECTS,validSubjectCount} from "../../lib/subjectPolicy";
 import { ApexLoader } from "../../components/ui/ApexLoader";
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { NavLink, Navigate, Route, Routes, useNavigate } from "react-router-dom";
@@ -36,7 +37,7 @@ export function Profile() {
   useEffect(() => {
     let active = true;
     setSyllabusRecords([]);
-    if (form.subjects.length === 4) api("/academic/syllabuses/preview", {method:"POST",body:{programme:form.programme,subjects:form.subjects}}).then(rows=>{if(active)setSyllabusRecords(rows);}).catch(e=>{if(active)setError(errorText(e));});
+    if (validSubjectCount(form.subjects)) api("/academic/syllabuses/preview", {method:"POST",body:{programme:form.programme,subjects:form.subjects}}).then(rows=>{if(active)setSyllabusRecords(rows);}).catch(e=>{if(active)setError(errorText(e));});
     return ()=>{active=false;};
   }, [form.programme, form.subjects]);
   const availableTopics = (Array.isArray(syllabusRecords) ? syllabusRecords : [])
@@ -89,14 +90,15 @@ export function Profile() {
             />
           </label>
           <fieldset>
-            <legend className="font-medium text-sm mb-2">Select exactly four subjects ({form.subjects.length}/4)</legend>
+            <legend className="font-medium text-sm mb-2">Select {MIN_SUBJECTS} or {MAX_SUBJECTS} subjects ({form.subjects.length}/{MAX_SUBJECTS})</legend>
+            <p className="muted text-sm mb-3">Changing subjects keeps previous results and progress. Unsubmitted assessments tied to removed topics may no longer be available.</p>
             <div className="flex flex-wrap gap-4">
               {subjects.map((s) => (
                 <label key={s} className="flex gap-2 items-center">
                   <input
                     type="checkbox"
                     checked={form.subjects.includes(s)}
-                    disabled={!form.subjects.includes(s) && form.subjects.length >= 4}
+                    disabled={!form.subjects.includes(s) && form.subjects.length >= MAX_SUBJECTS}
                     onChange={(e) =>
                       update(
                         "subjects",
@@ -149,10 +151,10 @@ export function Profile() {
                   </label>
                 ))}
               </div>
-              {!availableTopics.length && <p className="muted text-sm">{form.subjects.length !== 4 ? "Select four subjects first." : "No lecturer-covered topics available for your selection yet."}</p>}
+              {!availableTopics.length && <p className="muted text-sm">{!validSubjectCount(form.subjects) ? "Select three or four subjects first." : "No lecturer-covered topics available for your selection yet."}</p>}
             </fieldset>
           ))}
-          <button className="btn" disabled={busy || form.subjects.length !== 4}>
+          <button className="btn" disabled={busy || !validSubjectCount(form.subjects)}>
             {busy ? "Saving…" : "Save academic profile"}
           </button>
         </form>

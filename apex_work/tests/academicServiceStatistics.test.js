@@ -22,13 +22,13 @@ test('statistics uses database queries instead of calling lean on async wrappers
     programme: 'JUPEB', subject: 'Mathematics', topics: [{ _id: 'topic-1', lectureCovered: true }]
   }]);
   TopicProgress.find = () => query([{ topic: 'topic-1', understanding: 4, lectureCovered: true }]);
-  StudyPlan.find = () => query([{ activities: [{ status: 'completed', actualMinutes: 40 }] }]);
+  StudyPlan.find = () => query([{ activities: [{ topic:'topic-1',subject:'Mathematics',status: 'completed', actualMinutes: 40 }] }]);
   Assessment.find = () => ({
     sort() { return this; },
     limit() { return this; },
-    lean: async () => [{ day: '2026-11-25', score: 4, generatedQuestions: Array(5).fill({}) }]
+    lean: async () => [{ day: '2026-11-25', score: 4, generatedQuestions: Array(5).fill({topicId:"topic-1",subject:"Mathematics"}) }]
   });
-  AcademicProfile.findOne = () => query({ programme: 'JUPEB', subjects: ['Mathematics'] });
+  AcademicProfile.findOne = () => query({ programme: 'JUPEB', subjects: ['Mathematics','Physics','Chemistry'] });
 
   try {
     const result = await stats('synthetic-user-id');

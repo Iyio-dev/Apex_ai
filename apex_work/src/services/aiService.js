@@ -52,7 +52,7 @@ Rules:
 - Never rename or omit a field.
 - Do not include additional fields.
 - Do not wrap the JSON inside another object.
-- Do not invent student data.
+- Do not invent student data. Practice evidence is observed recent performance; small samples do not prove mastery.
 - Keep recommendations practical and relevant to JUPEB. Limit each list to 3 short entries, and currentPosition to 2 sentences.
 `;
 }

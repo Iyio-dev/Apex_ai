@@ -1,3 +1,4 @@
+import {validSubjectCount} from "./subjectPolicy.js";
 import Syllabus from '../models/Syllabus.js';
 
 const clean = value => String(value ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
@@ -8,8 +9,8 @@ const programmeKey = value => {
 };
 
 export function matchSyllabuses(records, profile) {
- const subjects = new Set((profile.subjects || []).map(clean));
- if(subjects.size!==4)return [];
+ if(!validSubjectCount(profile?.subjects))return [];
+ const subjects = new Set(profile.subjects.map(clean));
  const programme = programmeKey(profile.programme);
  return records.filter(s => programmeKey(s.programme) === programme && subjects.has(clean(s.subject)));
 }
