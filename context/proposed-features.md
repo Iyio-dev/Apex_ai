@@ -49,3 +49,6 @@ Before release, verify an existing OAU profile, a new JAMB / WAEC profile, and a
 Add a JAMB / WAEC JSON upload under Content Admin for administrators. Reuse the existing archive validation and merge behavior, preserve topic and subtopic identities, and leave OAU records outside the upload scope. Use the deployed application's MongoDB connection.
 
 The upload uses one MongoDB transaction. Integration checks verified admin access, unchanged OAU records, successful student subject selection, preserved topic/subtopic IDs, repeat imports, and rollback on a conflict.
+
+## Student planning and overview reliability
+Implemented and tested locally after the live Chemistry run. Cover dated slots and priorities, overview retries and complete routines, focused revision, question checks and unfinished session recovery.

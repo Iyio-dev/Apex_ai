@@ -15,6 +15,7 @@ import Assessment from "../models/Assessment.js";
 import AppError from "../utils/AppError.js";
 import validateObjectId from "../utils/validateObjectId.js";
 import { paginateQuery } from "../utils/paginateQuery.js";
+import { recoveryDates } from "./recovery.js";
 import { dateKey, inputDateKey, addCalendarDays, calendarDate } from "../utils/date.js";
 import { assessmentTotal, buildLearningStatistics } from "./learningStatistics.js";
 const bad = (message, status = 400) => { throw new AppError(message, status) };
@@ -147,4 +148,44 @@ export const dashboard = async user => {
  } : record ? { blockedUntilTomorrow: true } : null;
  return { currentPlan: visible[0] || null, todaysActivities: visible.flatMap(p => p.activities.filter(a => dayKey(a.date) === today).map(a => ({ ...a, planId: p._id }))), assessment, progress: progressStats, overview:overview?.overview||null };
 };
-export const reschedule = async (user, id, activityId, date) => changeActivity(user, id, activityId, { date, status: "scheduled" });
+export async function recoverSession(user,id,activityId,remaining,save=false){
+  validateObjectId(activityId);
+  const scope=await studentScope(user);
+  const doc=await plan(user,id,scope.profile);
+  const activity=doc.activities.id(activityId);
+  if(!activity)bad("Activity not found",404);
+  requireTopic(scope,activity.topic,activity.subject);
+  if(activity.status==="completed" || activity.continued)bad("This session has already been handled",409);
+  const partial=activity.status==="partial";
+  const minutes=partial ? remaining : activity.estimatedMinutes;
+  if(partial && (!minutes || minutes>=activity.estimatedMinutes || minutes+activity.actualMinutes>activity.estimatedMinutes))
+    bad("Enter the remaining minutes, allowing for work already done.");
+  const dates=recoveryDates(doc,activity,minutes);
+  if(!save)return {dates};
+  const day=inputDateKey(save);
+  if(!dates.includes(day))bad("That date is unavailable. Check your time budget, study dates and deadline.",409);
+  const date=calendarDate(day);
+  if(partial){
+    const next=activity.toObject();
+    delete next._id;
+    activity.estimatedMinutes-=minutes;
+    activity.actualMinutes ||= activity.estimatedMinutes;
+    activity.continued=true;
+    doc.activities.push({...next,date,estimatedMinutes:minutes,status:"scheduled",actualMinutes:0,understanding:0,feedback:""});
+  }else{
+    activity.date=date;
+    activity.status="scheduled";
+  }
+  doc.activities.sort((a,b)=>a.date-b.date);
+  if(doc.preferences?.unusedDates){
+    doc.preferences.unusedDates=doc.preferences.unusedDates.filter(d=>d!==day);
+    doc.markModified("preferences");
+  }
+  try{await doc.save();}catch(error){
+    if(error.name==="VersionError")bad("Your plan changed. Refresh before trying again.",409);
+    throw error;
+  }
+  return scopedPlan(scope,doc.toObject());
+}
+export const reschedule = async (user,id,activityId,date,remaining) =>
+  recoverSession(user,id,activityId,remaining,date);

@@ -1,18 +1,44 @@
 import { addCalendarDays } from "../utils/date.js";
 
+export function allowedDate(date, preferences = {}) {
+  const weekday = new Date(date + "T12:00:00Z").getUTCDay();
+  return (!preferences.deadlineDate || date < preferences.deadlineDate)
+    && (!preferences.studyDates || preferences.studyDates.includes(date))
+    && !preferences.breakDays?.includes(weekday)
+    && (preferences.availability !== "Weekends" || weekday === 0 || weekday === 6);
+}
+
+export function availableSlots(start, preferences) {
+  return Array.from({length: preferences.days}, (_, day) => day)
+    .filter(day => allowedDate(addCalendarDays(start, day), preferences));
+}
+
 export function scheduleSessions({ sessions, candidates, preferences, start, maxPerDay, weeklyMinutes }) {
   const byId = new Map(candidates.map(t => [String(t.topic._id), t]));
   const usage = new Map();
   const weekly = new Map();
   const usedTopics = new Set();
   const activities = [];
-  const availableDays = Array.from({length: preferences.days}, (_, day) => day).filter(day => {
-    const date = addCalendarDays(start, day);
-    const weekday = new Date(`${date}T12:00:00Z`).getUTCDay();
-    return !preferences.breakDays.includes(weekday);
-  });
+  const availableDays = availableSlots(start, preferences);
   if (!availableDays.length) return [];
-  for (const session of sessions) {
+  // Reserve one slot per selected topic before allocating repeats.
+  const queue = [...sessions];
+  if (preferences.focusTopicIds?.length || preferences.studyDates?.length || preferences.deadlineDate) {
+    const ordered = preferences.focusTopicIds?.length
+      ? [...new Set(preferences.focusTopicIds)].filter(id => byId.has(id))
+      : [...byId.keys()];
+    const slots = availableDays.length;
+    queue.length = 0;
+    for (let index = 0; index < slots && ordered.length; index++) {
+      const topicId = ordered[index % ordered.length];
+      const day = availableDays[index % availableDays.length];
+      const matches = sessions.filter(session => String(session.topicId) === topicId);
+      const suggestion = matches.find(session => session.day === day) || (matches.length ? matches[Math.floor(index / ordered.length) % matches.length] : undefined);
+      queue.push({...suggestion, topicId, day, minutes:maxPerDay,
+        priority:suggestion?.priority || (byId.get(topicId).weak ? "high" : "medium")});
+    }
+  }
+  for (const session of queue) {
     const topic = byId.get(String(session.topicId));
     if (!topic) continue;
     const minutes = Math.min(maxPerDay, weeklyMinutes, Math.max(15, Math.floor(Number(session.minutes) || 45)));
