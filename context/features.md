@@ -27,7 +27,7 @@ This inventory reflects the current workspace, including the programme compatibi
 
 - Daily personalized assessment with five multiple-choice questions, server-side grading, scores, explanations, and saved reviews. Daily and practice results retain their original programme. Switching programmes after opening a daily assessment makes the new selection available for daily practice the following day.
 - On-demand topic practice linked to plan activities. The number of questions adapts to syllabus coverage. Generation is saved in sections and can be resumed before submission.
-- Five-question revision practice based on topics from recorded plan activities.
+- Plan revision assigns one question per visible activity in resumable batches. Broader past-topic revision uses five questions.
 - Server-side marking and post-submission feedback for generated practice. Latest topic scores and paginated practice history are available, including scores from deleted plans.
 - Personalized topic selection uses recent submitted daily and practice results when sufficient evidence is available.
 
@@ -47,3 +47,5 @@ This inventory reflects the current workspace, including the programme compatibi
 - AI provider attempt telemetry with filters for provider, feature, outcome, and date.
 
 - Guided plans support dated availability, topic selection order, deadline limits, focused five-question revision and unfinished session recovery. AI Overview supports exact timed sessions and persistent retry feedback.
+
+- Planner templates and editable answer examples help students start. Activities share syllabus subtopics, falling back to labelled study focus. Each overview insight includes practical follow-up steps.

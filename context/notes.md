@@ -14,3 +14,5 @@
 - Admin upload uses the application’s existing MongoDB connection. It validates the supplied programme and does a non-destructive JAMB / WAEC merge in one MongoDB transaction. Render Shell access and database credentials in chat are unnecessary.
 
 - Plan revision uses up to five distinct in-scope topics. Existing requests default to history. Recovery splits partial work and checks plan capacity over the next 30 days. Calculation checks catch specific concentration errors and conflicting keys. They cannot establish general scientific correctness.
+
+- Plan revision supersedes the five-topic cap. Scoped reads distribute subtopics on legacy plans too. Activity coverage IDs distinguish repeated topics and regenerated plans.

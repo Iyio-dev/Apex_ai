@@ -52,3 +52,6 @@ The upload uses one MongoDB transaction. Integration checks verified admin acces
 
 ## Student planning and overview reliability
 Implemented and tested locally after the live Chemistry run. Cover dated slots and priorities, overview retries and complete routines, focused revision, question checks and unfinished session recovery.
+
+## Guided study and practice
+Implemented locally — clearer interview prompts and example buttons, distributed activity subtopics, revision sized by activity count, practical steps per insight and scenario grading.

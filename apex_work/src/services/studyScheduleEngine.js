@@ -1,3 +1,4 @@
+import {activityFocus} from "./activityFocus.js";
 import { addCalendarDays } from "../utils/date.js";
 
 export function allowedDate(date, preferences = {}) {
@@ -53,9 +54,13 @@ export function scheduleSessions({ sessions, candidates, preferences, start, max
     const syllabusObjectives=[...new Set([...(topic.topic.objectives||[]),...(topic.topic.subtopics||[]).flatMap(s=>s.objectives||[])])].slice(0,3);
     const requestedObjectives=Array.isArray(session.objectives)?session.objectives.filter(x=>typeof x==="string"&&x.trim()).slice(0,3):[];
     const objectives=requestedObjectives.length?requestedObjectives:syllabusObjectives;
-    activities.push({day,subject:topic.subject,topic:topic.topic._id,title:`Study ${topic.topic.name}`,estimatedMinutes:minutes,priority:["low","medium","high"].includes(session.priority)?session.priority:"medium",personalObjectives:objectives,personalSubtopics:(topic.topic.subtopics||[]).slice(0,4).map(s=>s.name),interestNote:preferences.interestNote||""});
+    activities.push({day,subject:topic.subject,topic:topic.topic._id,title:`Study ${topic.topic.name}`,estimatedMinutes:minutes,priority:["low","medium","high"].includes(session.priority)?session.priority:"medium",personalObjectives:objectives,interestNote:preferences.interestNote||""});
   }
-  return activities.sort((a,b)=>a.day-b.day);
+  activities.sort((a,b)=>a.day-b.day);
+  const focused=activityFocus(activities,[{topics:candidates.map(candidate=>candidate.topic)}]);
+  return focused.map(({assignedFocus,focusKind,...activity})=>({
+    ...activity,personalSubtopics:focusKind==="Subtopics"?assignedFocus:[]
+  }));
 }
 
 export function fallbackSessions(candidates, preferences, maxPerDay) {
