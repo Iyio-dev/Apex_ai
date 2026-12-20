@@ -55,3 +55,5 @@ Implemented and tested locally after the live Chemistry run. Cover dated slots a
 
 ## Guided study and practice
 Implemented locally — clearer interview prompts and example buttons, distributed activity subtopics, revision sized by activity count, practical steps per insight and scenario grading.
+
+- Live follow-up implemented — simplify provider output for practical steps and retain saved insight arrays.

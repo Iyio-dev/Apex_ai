@@ -10,3 +10,5 @@
 - Student planning update verified with 135 unit tests, 14 isolated MongoDB integration tests, server syntax checks and the client production build. Live provider and deployed UI verification remain open.
 
 - Guided study checks passed locally with 136 unit tests, 14 MongoDB integration tests and a production build. A simulated provider exercised all four advice categories and seven questions in three batches.
+
+- Retested overview response normalization and the legacy array shape after the production retry failures.

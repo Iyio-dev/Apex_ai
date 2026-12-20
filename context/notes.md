@@ -16,3 +16,5 @@
 - Plan revision uses up to five distinct in-scope topics. Existing requests default to history. Recovery splits partial work and checks plan capacity over the next 30 days. Calculation checks catch specific concentration errors and conflicting keys. They cannot establish general scientific correctness.
 
 - Plan revision supersedes the five-topic cap. Scoped reads distribute subtopics on legacy plans too. Activity coverage IDs distinguish repeated topics and regenerated plans.
+
+- Live testing exposed overview validation failures and rate limits. Request one structured insight per category, then normalize for existing consumers.

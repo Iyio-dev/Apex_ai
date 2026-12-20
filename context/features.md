@@ -49,3 +49,5 @@ This inventory reflects the current workspace, including the programme compatibi
 - Guided plans support dated availability, topic selection order, deadline limits, focused five-question revision and unfinished session recovery. AI Overview supports exact timed sessions and persistent retry feedback.
 
 - Planner templates and editable answer examples help students start. Activities share syllabus subtopics, falling back to labelled study focus. Each overview insight includes practical follow-up steps.
+
+- New structured overview responses use a first action, practice task and check per insight.
