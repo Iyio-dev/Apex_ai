@@ -35,7 +35,7 @@ export function Syllabus() {
     <>
       <Header
         title="Your syllabus"
-        subtitle="Only lecturer-covered topics from your selected subjects are shown."
+        subtitle="Browse the topics available for your programme and selected subjects."
         action={
           <select
             className="field w-auto"
@@ -55,7 +55,7 @@ export function Syllabus() {
       ) : records.filter((s) => selected === "All" || s.subject === selected)
           .length === 0 ? (
         <div className="panel">
-          No eligible syllabus content. Confirm your saved subjects and lecturer coverage with your administrator.
+          No syllabus content is available for your current academic profile.
         </div>
       ) : (
         records
@@ -64,17 +64,18 @@ export function Syllabus() {
             <section className="mb-6" key={s._id}>
               <h3 className="font-bold text-xl mb-3">{s.subject}</h3>
               <div className="space-y-5">
-                {["001", "002", "003", "004", "Unassigned"].map(course => {
+                {(s.programmeId === "jamb_waec" ? ["Topics"] : ["001", "002", "003", "004", "Unassigned"]).map(course => {
                   const group = (s.topics || []).filter(t => {
+                    if (course === "Topics") return true;
                     const code = String(t.courseCode || t.course || "").toUpperCase();
                     const match = code.match(/(?:^|\D)(?:00|O|0)([1-4])(?:\D|$)/);
-                    return t.lectureCovered === true && (course === "Unassigned" ? !match : match?.[1] === course.slice(-1));
+                    return course === "Unassigned" ? !match : match?.[1] === course.slice(-1);
                   });
                   
                   if(course === "Unassigned" && !group.length) return null;
                   return <div key={course} className="space-y-3">
-                    <h4 className="font-bold text-lg">{course === "Unassigned" ? "Course code pending — ask your lecturer" : `O${course.slice(-1)} · ${course}`}</h4>
-                    {!group.length && <p className="muted">No lecturer-covered topics yet.</p>}
+                    <h4 className="font-bold text-lg">{course === "Topics" ? "Topics" : course === "Unassigned" ? "Course code pending — ask your lecturer" : `O${course.slice(-1)} · ${course}`}</h4>
+                    {!group.length && <p className="muted">No topics available yet.</p>}
                     {group.map((t) => {
                   const x = map.get(String(t._id));
                   return (
@@ -95,7 +96,7 @@ export function Syllabus() {
                         )}
                       </div>
                       <div className="flex flex-wrap gap-4 items-center">
-                        <span className="text-xs font-semibold text-sky-700 dark:text-sky-200">{t.lectureCovered ? "Covered by lecturer" : t.predictedNext ? "Predicted next · study ahead" : "Upcoming syllabus topic"}</span>
+                        <span className="text-xs font-semibold text-sky-700 dark:text-sky-200">{s.programmeId === "jamb_waec" ? "Syllabus topic" : t.lectureCovered ? "Covered by lecturer" : "Syllabus topic"}</span>
                         <label className="text-sm">
                           Understanding{" "}
                           <select

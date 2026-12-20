@@ -1,3 +1,5 @@
+import {eligibleTopic} from "./curriculumScope.js";
+
 const asId = value => String(value?._id ?? value);
 
 export function assessmentTotal(record = {}) {
@@ -14,7 +16,7 @@ export function buildLearningStatistics({ relevantSyllabuses = [], topicProgress
   }
   const tracked = [...progressByTopic.values()];
   const covered = relevantSyllabuses.reduce((sum, syllabus) =>
-    sum + (syllabus.topics || []).filter(topic => topic.lectureCovered).length, 0);
+    sum + (syllabus.topics || []).filter(topic => eligibleTopic(syllabus, topic)).length, 0);
   const activities = studyPlans.flatMap(plan => plan.activities || []);
   const planned = activities.filter(activity => activity.status !== "skipped");
   const completed = activities.filter(activity => activity.status === "completed").length;

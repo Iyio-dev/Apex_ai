@@ -1,0 +1,8 @@
+# Where we stopped
+
+- Apex AI is based on `main` at `dc5525f` with local programme compatibility changes in `apex_work/`.
+- The profile now selects OAU JUPEB or JAMB / WAEC. Programme and subjects determine syllabus topics, plans, daily assessments, practice, progress, question bank, and AI context. Plans and progress are retained when switching tracks. Completed assessment history remains available.
+- Verification passed for 129 unit tests, 12 local MongoDB integration tests, the frontend production build, the original syllabus archive dry run, and repeated synthetic imports without topic-ID collisions.
+- The nine-subject [shared syllabus archive](../apex_work/data/jamb-waec-syllabus.json) was imported into isolated local MongoDB and verified through the student catalogue, preview, profile and syllabus endpoints. The existing OAU archive remained separate. Re-import preserved topic IDs.
+- The [source notes](../apex_work/docs/JAMB_WAEC_SYLLABUS_SOURCES.md) record official JAMB PDFs and third-party detailed WAEC references. Current first-party WASSCE syllabuses and a configured live MongoDB target remain outstanding. No hosted database was changed.
+- The administrator-only JAMB / WAEC JSON upload is implemented for the Render Free rollout. 129 unit tests, 13 integration tests and the frontend build passed. The production import still requires deployment and an administrator selecting the reviewed archive.

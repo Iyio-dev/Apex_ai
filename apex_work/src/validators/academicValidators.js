@@ -1,11 +1,12 @@
 import {z} from "zod";
-import {SUBJECTS,MAX_SUBJECTS,validSubjectCount,SUBJECT_COUNT_MESSAGE} from "../services/subjectPolicy.js";
+import {MAX_SUBJECTS,validSubjectCount,SUBJECT_COUNT_MESSAGE} from "../services/subjectPolicy.js";
 const id=z.string().regex(/^[a-f\d]{24}$/i);
-const subject=z.enum(SUBJECTS);
+export const subject=z.string().trim().min(1).max(100);
 const activity=z.object({subject,topic:id,title:z.string().min(1),date:z.coerce.date(),estimatedMinutes:z.number().int().positive(),priority:z.enum(["low","medium","high"]).optional(),personalSubtopics:z.array(z.string().trim().min(1).max(160)).max(30).optional(),personalObjectives:z.array(z.string().trim().min(1).max(240)).max(30).optional(),interestNote:z.string().max(500).optional()}).strict();
 export const profileSchema=z.object({programme:z.string().min(1).optional(),subjects:z.array(subject).refine(validSubjectCount,SUBJECT_COUNT_MESSAGE).optional(),goal:z.string().max(500).optional(),examDate:z.coerce.date().optional(),weeklyHours:z.number().min(0).max(168).optional(),strengths:z.array(z.string()).optional(),weaknesses:z.array(z.string()).optional()}).strict();
 export const progressSchema=z.object({understanding:z.number().min(0).max(5).optional()}).strict().refine(x=>Object.keys(x).length>0);
 export const syllabusSchema=z.object({programme:z.string().min(1),subject,description:z.string().optional(),topics:z.array(z.object({_id:id.optional(),name:z.string().min(1),description:z.string().optional(),courseCode:z.string().max(40).optional(),courseTitle:z.string().optional(),difficulty:z.enum(["easy","medium","hard"]).optional(),estimatedHours:z.number().min(0).optional(),lectureCovered:z.boolean().optional(),predictedNext:z.boolean().optional(),objectives:z.array(z.string().trim().min(1).max(240)).max(30).optional(),requiredSkills:z.array(z.string().trim().min(1).max(240)).max(30).optional(),questionTypes:z.array(z.string().trim().min(1).max(120)).max(20).optional(),subtopics:z.array(z.object({_id:id.optional(),name:z.string().min(1),description:z.string().optional(),objectives:z.array(z.string().trim().min(1).max(240)).max(30).optional()})).optional()}))}).strict();
+export const syllabusArchiveSchema=z.array(syllabusSchema).min(1).max(100);
 export const planSchema=z.object({name:z.string().min(1),activities:z.array(activity).default([])}).strict();
 export const planPatchSchema=z.object({name:z.string().min(1).optional()}).strict();
 export const activitySchema=activity;

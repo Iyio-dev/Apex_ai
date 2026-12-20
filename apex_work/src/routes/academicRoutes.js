@@ -3,6 +3,8 @@ import {planningContext,createPersonalizedPlan} from "../services/personalizedPl
 import {listActivity} from "../services/activityService.js";
 import {Router} from "express";
 import auth from "../middleware/authMiddleware.js";
+import admin from "../middleware/adminMiddleware.js";
+import {importSharedSyllabus} from "../services/syllabusArchive.js";
 import editor from "../middleware/contentEditorMiddleware.js";
 import validate from "../middleware/validateRequest.js";
 import {handle,analyze} from "../controllers/academicController.js";
@@ -18,9 +20,11 @@ const r=Router();r.use(auth);r.use((req,res,next)=>{
 const isEditor=req=>["admin","content_editor"].includes(req.user?.role);
 const u=req=>req.user._id;const paging=req=>({offset:req.query.offset,limit:req.query.limit});
 r.get("/admin/access",editor,handle(()=>({allowed:true})));
-r.get("/profile",handle(req=>s.profile(u(req))));r.put("/profile",validate(v.profileSchema),handle(req=>s.saveProfile(u(req),req.body)));r.post("/analysis",aiLimiter,analyze);
+r.get("/programmes",handle(()=>s.programmeCatalogue()));
+r.get("/profile",handle(req=>s.profileDetails(u(req))));r.put("/profile",validate(v.profileSchema),handle(req=>s.saveProfile(u(req),req.body)));r.post("/analysis",aiLimiter,analyze);
 r.get("/overview/context",handle(req=>getOverviewContext(u(req))));r.get("/overview/latest",handle(req=>latestOverview(u(req))));r.post("/overview/generate",aiLimiter,validate(answersSchema),handle(req=>generateOverview(u(req),req.body,req.id),201));
 r.get("/admin/syllabuses",editor,handle(req=>s.syllabuses(u(req),true)));
+r.post("/admin/syllabuses/import",admin,validate(v.syllabusArchiveSchema),handle(req=>importSharedSyllabus(req.body),201));
 r.get("/syllabuses",handle(req=>s.syllabuses(u(req))));r.post("/syllabuses",editor,validate(v.syllabusSchema),handle(req=>s.saveSyllabus(req.body),201));
 r.post("/syllabuses/preview",validate(v.profileSchema),handle(req=>s.previewSyllabuses(req.body)));
 r.get("/syllabuses/:id",handle(req=>s.getSyllabus(req.params.id,u(req),isEditor(req))));r.patch("/syllabuses/:id",editor,validate(v.syllabusSchema.partial()),handle(req=>s.updateSyllabus(req.params.id,req.body)));r.delete("/syllabuses/:id",editor,handle(req=>s.deleteSyllabus(req.params.id)));

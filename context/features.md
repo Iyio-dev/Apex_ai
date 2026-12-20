@@ -1,0 +1,47 @@
+# Existing APEX features
+
+This inventory reflects the current workspace, including the programme compatibility update. Deployment and live availability are unverified.
+
+## Accounts and academic profile
+
+- Public landing page, student registration, sign-in, session restoration, sign-out, and a protected student workspace.
+- Responsive desktop and mobile navigation with light, dark, and system appearance settings.
+- Academic profiles offer OAU JUPEB and a shared JAMB / WAEC track. The saved programme and three or four selected subjects determine eligible syllabus content. Students can preview available topics and update their goals, strengths, and weaknesses. The JAMB / WAEC subject picker uses database syllabus records. The local shared archive was verified with nine subjects and 106 topics.
+
+## Syllabus, progress, and dashboard
+
+- Browsable syllabus for selected subjects. OAU JUPEB uses lecturer-covered topics and course groupings. JAMB / WAEC shows all syllabus topics in the selected subjects. Topic details can include subtopics, objectives, required skills, and question types where the syllabus records provide them.
+- Lecturer coverage and predicted-next flags managed by authorized content staff. Students can record their own level of understanding for eligible topics.
+- Progress and statistics from saved topic ratings, assessments, plans, and study activities.
+- Dashboard with the day's schedule, assessment status, a learning snapshot, recent activity, and a carousel for the latest saved AI recommendations.
+- Private activity history with category filters and pagination for profile, plan, assessment, progress, and AI actions.
+
+## Study plans and sessions
+
+- Manual plans, syllabus-based generated plans, and personalized AI plans.
+- Guided AI planning interview covering goals, obstacles, topic priorities, study availability, preferred format, and session duration. AI plans use the academic profile, syllabus, and available performance evidence.
+- Programme-scoped saved plans with editable schedules and activities. Students can add, update, delete, reschedule, and mark activities as completed, and personalize individual sessions with subtopics, objectives, and interests.
+- Study activity and time totals derived from recorded plan activity.
+
+## Assessments and practice
+
+- Daily personalized assessment with five multiple-choice questions, server-side grading, scores, explanations, and saved reviews. Daily and practice results retain their original programme. Switching programmes after opening a daily assessment makes the new selection available for daily practice the following day.
+- On-demand topic practice linked to plan activities. The number of questions adapts to syllabus coverage. Generation is saved in sections and can be resumed before submission.
+- Five-question revision practice based on topics from recorded plan activities.
+- Server-side marking and post-submission feedback for generated practice. Latest topic scores and paginated practice history are available, including scores from deleted plans.
+- Personalized topic selection uses recent submitted daily and practice results when sufficient evidence is available.
+
+## AI academic guidance
+
+- Guided academic overview with five questions and recommendations grouped into Start, Stop, Reduce, and Reinforce. The analysis page and dashboard use the latest saved overview for the current programme and subjects.
+- Authenticated academic analysis API that uses the student's academic context and recent performance evidence when available.
+- Shared AI routing for plans, assessments, practice, overview, and analysis, with configured Groq and Cloudflare fallback and validation of generated output.
+
+## Content administration and Learning Data Engine
+
+- Content admin workspace for authorized editors and admins to manage programme-specific syllabuses, topic coverage, objectives, skills, question types, and question-bank entries. Administrators can upload a reviewed JAMB / WAEC JSON archive from Content Admin. The upload merges the full batch in a MongoDB transaction and preserves existing topic and subtopic IDs.
+- Admin-only Learning Data workspace at `/admin/data` with topic performance summaries, learning activity metrics, and provider diagnostics.
+- Searchable, filterable, paginated explorer for stored daily and practice questions, with grading details from submitted attempts.
+- Editorial review of question copies, including approval, rejection, revocation, difficulty, tags, and notes. Admins can add manual examples tied to syllabus topics.
+- JSONL export for approved examples on the displayed page and explicit promotion of approved examples to the question bank, with duplicate controls.
+- AI provider attempt telemetry with filters for provider, feature, outcome, and date.

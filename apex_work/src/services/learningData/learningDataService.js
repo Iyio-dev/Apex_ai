@@ -14,6 +14,7 @@ import LearningQuestionReview from '../../models/LearningQuestionReview.js';
 import AppError from '../../utils/AppError.js';
 import {SOURCES,sourceStages,enrichStages,escapeRegex} from './questionPipeline.js';
 import {dates} from './validation.js';
+import {programmeLabel} from '../programmePolicy.js';
 import {questionFingerprint} from './fingerprint.js';
 const bad=(message,status=400)=>{throw new AppError(message,status);};
 const collections=()=>({syllabus:Syllabus.collection.name,review:LearningQuestionReview.collection.name});
@@ -37,7 +38,7 @@ export async function listCorpus(options){
  const {model,pipeline}=corpusPipeline(options);
  const {offset,limit}=options;
  const [result]=await execute(model,[...pipeline,{$facet:{rows:[{$sort:{createdAt:-1,key:1}},{$skip:offset},{$limit:limit}],total:[{$count:'n'}]}}]);
- return paging(result?.rows||[],result?.total?.[0]?.n||0,offset,limit);
+ return paging((result?.rows||[]).map(row=>({...row,programme:row.programme?programmeLabel(row.programme):null})),result?.total?.[0]?.n||0,offset,limit);
 }
 export function parseKey(key){
  if(typeof key!=='string'||key.length>75)bad('Invalid question reference');
@@ -128,7 +129,7 @@ export async function summary(options={}){
  const {model,pipeline}=corpusPipeline(options);
  const [questionGroups,topicRows,reviewCounts,aiGroups,profileGroups,plans,overviews,analyses,progress,bank,activities]=await Promise.all([
   execute(model,[...pipeline,{$group:{_id:{source:'$source',outcome:'$outcome',state:'$state',review:'$reviewStatus'},count:{$sum:1}}}]),
-  execute(model,[...pipeline,{$group:{_id:{subject:'$subject',topicId:'$topicId',topic:'$topicName'},questions:{$sum:1},answered:{$sum:{$cond:[{$in:['$outcome',['correct','incorrect']]},1,0]}},correct:{$sum:{$cond:[{$eq:['$outcome','correct']},1,0]}}}},{$sort:{answered:-1,questions:-1,'_id.subject':1,'_id.topic':1}},{$limit:100}]),
+  execute(model,[...pipeline,{$group:{_id:{subject:'$subject',topicId:'$topicId',topic:'$topicName'},programme:{$first:'$programme'},questions:{$sum:1},answered:{$sum:{$cond:[{$in:['$outcome',['correct','incorrect']]},1,0]}},correct:{$sum:{$cond:[{$eq:['$outcome','correct']},1,0]}}}},{$sort:{answered:-1,questions:-1,'_id.subject':1,'_id.topic':1}},{$limit:100}]),
   execute(LearningQuestionReview,[...(range?[{$match:{reviewedAt:range}}]:[]),{$group:{_id:'$status',count:{$sum:1}}}]),
   execute(LearningAIEvent,[{$match:dateFilter},{$group:{_id:{provider:'$provider',feature:'$feature',outcome:'$outcome'},events:{$sum:1},requests:{$sum:'$requests'},avgDurationMs:{$avg:'$durationMs'},inputTokens:{$sum:'$inputTokens'},outputTokens:{$sum:'$outputTokens'}}},{$sort:{'_id.provider':1,'_id.feature':1,'_id.outcome':1}}]),
   execute(AcademicProfile,[{$group:{_id:{$size:{$ifNull:['$subjects',[]]}},count:{$sum:1}}},{$sort:{_id:1}}]),
@@ -137,5 +138,5 @@ export async function summary(options={}){
  ]);
  const count=(predicate)=>questionGroups.filter(predicate).reduce((sum,x)=>sum+x.count,0);
  const answered=count(g=>['correct','incorrect'].includes(g._id.outcome)),correct=count(g=>g._id.outcome==='correct');
- return {questions:count(()=>true),answered,correct,accuracy:answered?Math.round(correct/answered*1000)/10:null,questionGroups,topicRows,reviewCounts,aiGroups,profileGroups,plans,overviews,analyses,progress,bank,activities,retentionDays:90};
+ return {questions:count(()=>true),answered,correct,accuracy:answered?Math.round(correct/answered*1000)/10:null,questionGroups,topicRows:topicRows.map(row=>({...row,programme:row.programme?programmeLabel(row.programme):null})),reviewCounts,aiGroups,profileGroups,plans,overviews,analyses,progress,bank,activities,retentionDays:90};
 }

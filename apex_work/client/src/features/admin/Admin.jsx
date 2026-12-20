@@ -4,11 +4,12 @@ import { NavLink } from "react-router-dom";
 import { BookOpen, ClipboardList, Plus, Save, Trash2, RefreshCw, ShieldCheck, ChevronRight, Pencil, X, Search, Layers3, CircleHelp, CheckCircle2, Database } from "lucide-react";
 import { api, errorText } from "../../api";
 import { SUBJECTS, cx, Field, Input, Textarea, Select, Button, Alert, Stat } from "./adminUI";
+import { SyllabusUpload } from "./SyllabusUpload";
 import { useAdminController } from "./useAdminController";
 import {useAuth} from "../../context/AuthContext";
 export default function Admin() {
   const {user}=useAuth();
-  const { allowed, syllabuses, questions, questionTotal, tab, setTab, syllabusForm, setSyllabusForm, questionForm, setQuestionForm, editingSyllabus, editingQuestion, search, setSearch, loading, saving, error, setError, success, setSuccess, load, topics, filteredSyllabuses, filteredQuestions, resetSyllabus, resetQuestion, editSyllabus, saveSyllabus, deleteSyllabus, editQuestion, saveQuestion, deleteQuestion, updateTopic, addTopic, removeTopic, addSubtopic, updateSubtopic, removeSubtopic } = useAdminController();
+  const { allowed, programmes, syllabuses, questions, questionTotal, tab, setTab, syllabusForm, setSyllabusForm, questionForm, setQuestionForm, editingSyllabus, editingQuestion, search, setSearch, loading, saving, error, setError, success, setSuccess, load, topics, filteredSyllabuses, filteredQuestions, resetSyllabus, resetQuestion, editSyllabus, saveSyllabus, deleteSyllabus, editQuestion, saveQuestion, deleteQuestion, updateTopic, addTopic, removeTopic, addSubtopic, updateSubtopic, removeSubtopic } = useAdminController();
   if (loading && allowed === null) return <ApexLoader message="Checking editor access" />;
   if (allowed === false) return <div className="panel max-w-2xl">
     <ShieldCheck className="mb-3 text-rose-600" size={28}/>
@@ -51,11 +52,15 @@ export default function Admin() {
         <div><h2 className="text-lg font-bold text-slate-900">Syllabus library</h2><p className="muted">Create a syllabus for a programme and subject, then add its topics and subtopics.</p></div>
         <Button onClick={()=>{resetSyllabus();setTab("syllabus-editor");}}><Plus size={17}/> Add syllabus</Button>
       </div>
+      {user?.role === "admin" && <SyllabusUpload onImported={({subjectCount, topicCount})=>{
+        setSuccess(`Imported ${topicCount} topics across ${subjectCount} subjects.`);
+        load();
+      }}/>}
       <div className="relative mb-4"><Search size={17} className="absolute left-3 top-3 text-slate-400"/><input className="field pl-10" placeholder="Search subject or programme…" value={search} onChange={e=>setSearch(e.target.value)}/></div>
       {filteredSyllabuses.length ? <div className="space-y-3">
         {filteredSyllabuses.map(s => <div key={s._id} className="rounded-2xl border border-slate-200 p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div><div className="font-semibold text-slate-900">{s.subject}</div><div className="text-xs text-slate-500">{s.programme} · {s.topics?.length || 0} topics · {(s.topics||[]).reduce((n,t)=>n+(t.subtopics||[]).length,0)} subtopics</div>{s.description&&<p className="mt-2 text-sm text-slate-600">{s.description}</p>}</div>
+            <div><div className="font-semibold text-slate-900">{s.subject}</div><div className="text-xs text-slate-500">{s.programmeLabel || s.programme} · {s.topics?.length || 0} topics · {(s.topics||[]).reduce((n,t)=>n+(t.subtopics||[]).length,0)} subtopics</div>{s.description&&<p className="mt-2 text-sm text-slate-600">{s.description}</p>}</div>
             <div className="flex gap-2"><Button secondary onClick={()=>editSyllabus(s)}><Pencil size={15}/> Edit</Button><Button danger onClick={()=>deleteSyllabus(s)}><Trash2 size={15}/> Delete</Button></div>
           </div>
           {!!s.topics?.length && <div className="mt-3 flex flex-wrap gap-2">{s.topics.slice(0,8).map(t=><span key={t._id} className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs text-slate-600">{t.name}</span>)}{s.topics.length>8&&<span className="text-xs text-slate-500">+{s.topics.length-8} more</span>}</div>}
@@ -67,8 +72,8 @@ export default function Admin() {
       <div className="mb-5 flex items-center justify-between gap-3"><div><h2 className="text-lg font-bold">{editingSyllabus?"Edit syllabus":"Create syllabus"}</h2><p className="muted">Add the verified programme content students will follow.</p></div><Button secondary onClick={()=>{resetSyllabus();setTab("syllabus");}}><X size={16}/> Close</Button></div>
       <form onSubmit={saveSyllabus} className="space-y-5">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Programme"><Input required value={syllabusForm.programme} onChange={e=>setSyllabusForm({...syllabusForm,programme:e.target.value})}/></Field>
-          <Field label="Subject"><Select value={syllabusForm.subject} onChange={e=>setSyllabusForm({...syllabusForm,subject:e.target.value})}>{SUBJECTS.map(x=><option key={x}>{x}</option>)}</Select></Field>
+          <Field label="Programme"><Select required disabled={Boolean(editingSyllabus)} value={syllabusForm.programme} onChange={e=>setSyllabusForm({...syllabusForm,programme:e.target.value})}>{programmes.map(programme=><option key={programme.id} value={programme.id}>{programme.label}</option>)}</Select></Field>
+          <Field label="Subject"><Input required disabled={Boolean(editingSyllabus)} maxLength={100} list="apex-syllabus-subjects" value={syllabusForm.subject} onChange={e=>setSyllabusForm({...syllabusForm,subject:e.target.value})}/><datalist id="apex-syllabus-subjects">{SUBJECTS.map(subject=><option key={subject} value={subject}/>)}</datalist></Field>
         </div>
         <Field label="Syllabus description"><Textarea value={syllabusForm.description} onChange={e=>setSyllabusForm({...syllabusForm,description:e.target.value})} placeholder="Describe the syllabus or its source…"/></Field>
         <div className="flex items-center justify-between"><div><h3 className="font-bold">Topics ({syllabusForm.topics.length})</h3><p className="muted">Add each topic and its subtopics.</p></div><Button type="button" secondary onClick={addTopic}><Plus size={15}/> Add topic</Button></div>
@@ -104,8 +109,8 @@ export default function Admin() {
       <div className="mb-5 flex items-center justify-between gap-3"><div><h2 className="text-lg font-bold">{editingQuestion?"Edit question":"Add question"}</h2><p className="muted">Answers and explanations are stored privately and not exposed before submission.</p></div><Button secondary onClick={()=>{resetQuestion();setTab("questions");}}><X size={16}/> Close</Button></div>
       <form onSubmit={saveQuestion} className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Subject"><Select value={questionForm.subject} onChange={e=>setQuestionForm({...questionForm,subject:e.target.value,topic:""})}>{SUBJECTS.map(x=><option key={x}>{x}</option>)}</Select></Field>
-          <Field label="Topic"><Select required value={questionForm.topic} onChange={e=>setQuestionForm({...questionForm,topic:e.target.value})}><option value="">Choose a topic</option>{topics.filter(t=>t.subject===questionForm.subject).map(t=><option key={t._id} value={t._id}>{t.name}</option>)}</Select></Field>
+          <Field label="Subject"><Select value={questionForm.subject} onChange={e=>setQuestionForm({...questionForm,subject:e.target.value,topic:""})}><option value="">Choose a subject</option>{[...new Set(topics.map(topic=>topic.subject))].sort().map(subject=><option key={subject}>{subject}</option>)}</Select></Field>
+          <Field label="Topic"><Select required value={questionForm.topic} onChange={e=>setQuestionForm({...questionForm,topic:e.target.value})}><option value="">Choose a topic</option>{topics.filter(t=>t.subject===questionForm.subject).map(t=><option key={t._id} value={t._id}>{t.programmeLabel} · {t.name}</option>)}</Select></Field>
         </div>
         <Field label="Question text"><Textarea required value={questionForm.text} onChange={e=>setQuestionForm({...questionForm,text:e.target.value})} placeholder="Enter the question…"/></Field>
         <div><div className="mb-2 text-sm font-semibold">Answer options</div><div className="grid gap-3 sm:grid-cols-2">{questionForm.options.map((option,i)=><Field key={i} label={`Option ${String.fromCharCode(65+i)}`}><Input value={option} onChange={e=>setQuestionForm({...questionForm,options:questionForm.options.map((x,j)=>j===i?e.target.value:x)})} placeholder={`Option ${String.fromCharCode(65+i)}`}/></Field>)}</div></div>
