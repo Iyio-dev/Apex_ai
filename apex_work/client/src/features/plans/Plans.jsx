@@ -110,7 +110,7 @@ export function Plans() {
             {!!p.preferences?.omittedTopics?.length && <p role="status">Outside this plan’s time budget — {p.preferences.omittedTopics.join(", ")}</p>}
             {!!p.preferences?.unusedDates?.length && <p role="status">Unused dates due to weekly limits — {p.preferences.unusedDates.join(", ")}</p>}
             {!!p.activities.length && <PracticePanel planId={p._id} mode="revision" revisionScope="plan"
-              label={`Practice ${[...new Set(p.activities.map(a=>a.title.replace(/^Study /,"")))].slice(0,5).join(", ")} · 5 MCQs`}
+              label={`Practise this plan · ${p.activities.length} ${p.activities.length===1?"question":"questions"} · 1 per activity`}
               onSubmitted={refreshScores}/>}
             <details><summary className="cursor-pointer">Review past topics across subjects</summary>
               <PracticePanel planId={p._id} mode="revision" onSubmitted={refreshScores}/>
@@ -128,7 +128,10 @@ export function Plans() {
                       min · {a.priority} priority
                     </p>
                   </div>
-                  <div className="mt-2 space-y-2">{(a.personalObjectives||[]).length>0&&<div className="text-sm"><strong>Your actionable study steps</strong><ul className="list-disc pl-5">{a.personalObjectives.map((x,i)=><li key={i}>{x}</li>)}</ul></div>}<ActivityObjectives topicId={a.topic}/><PracticePanel planId={p._id} activityId={a._id} topicId={a.topic} latestScore={latestByTopic.get(String(a.topic))} onSubmitted={refreshScores}/></div>
+                  <div className="mt-2 space-y-2">
+                    <strong>{a.focusKind||"Study focus"}</strong>
+                    <ul className="list-disc pl-5">{(a.assignedFocus||a.personalSubtopics||[]).map(name=><li key={name}>{name}</li>)}</ul>
+                    {(a.personalObjectives||[]).length>0&&<div className="text-sm"><strong>Your actionable study steps</strong><ul className="list-disc pl-5">{a.personalObjectives.map((x,i)=><li key={i}>{x}</li>)}</ul></div>}<ActivityObjectives topicId={a.topic}/><PracticePanel planId={p._id} activityId={a._id} topicId={a.topic} latestScore={latestByTopic.get(String(a.topic))} onSubmitted={refreshScores}/></div>
                   <div className="flex flex-wrap gap-2">
                     <select
                       aria-label="Activity status"

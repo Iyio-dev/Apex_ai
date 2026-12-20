@@ -8,3 +8,5 @@
 - The administrator-only JAMB / WAEC JSON upload is implemented for the Render Free rollout. 129 unit tests, 13 integration tests and the frontend build passed. The production import still requires deployment and an administrator selecting the reviewed archive.
 
 - Student planning update verified with 135 unit tests, 14 isolated MongoDB integration tests, server syntax checks and the client production build. Live provider and deployed UI verification remain open.
+
+- Guided study checks passed locally with 136 unit tests, 14 MongoDB integration tests and a production build. A simulated provider exercised all four advice categories and seven questions in three batches.
