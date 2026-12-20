@@ -1,3 +1,4 @@
+import {overviewPrompts} from "../interview";
 import {useRetryDelay} from '../../hooks/useRetryDelay';
 import React, {useEffect,useState} from 'react';
 import {BrainCircuit,ArrowLeft,ArrowRight} from 'lucide-react';
@@ -5,13 +6,6 @@ import {api,errorText} from '../../api';
 import {Header} from '../../components/ui/Header';
 const limits={goal:300,biggestObstacle:400,currentHabits:400,availableTime:200,preferredSupport:300};
 
-const examples={
- goal:["I want 70% in Friday’s Chemistry test on Solutions and Mole Concept.","I need to improve my Mathematics score from 55% to 75% in four weeks."],
- biggestObstacle:["I mix up moles and molarity when I try dilution questions.","I understand worked examples but struggle to start questions on my own."],
- currentHabits:["Checking my mistakes helps. I lose time copying whole pages of notes.","I use flashcards but rarely test myself without hints."],
- availableTime:["Monday and Wednesday only, 45 minutes each. I have lectures on Tuesday and Thursday.","I can study for 30 minutes on Saturday and Sunday mornings."],
- preferredSupport:["Give me two timed sessions and a quick test with a 7/10 target.","Show me how to correct my mistakes and decide what to practise next."]
-};
 const followUp={
  start:["Try the new habit on one question without notes.","Mark it and record the first step you missed."],
  stop:["When the habit starts, switch to one closed-book question.","Check the answer and record whether the switch helped."],
@@ -20,7 +14,8 @@ const followUp={
 };
 const sections=[['start','Start'],['stop','Stop'],['reduce','Reduce'],['reinforce','Reinforce']];
 export function Analysis(){
- const [questions,setQuestions]=useState([]);
+ const [interview,setInterview]=useState(null);
+ const questions=interview?.questions||[];
  const [answers,setAnswers]=useState({});
  const [sessions,setSessions]=useState([]);
  const updateSlot=(index,values)=>setSessions(list=>list.map((slot,i)=>i===index?{...slot,...values}:slot));
@@ -31,9 +26,10 @@ export function Analysis(){
  const [retry,setRetry]=useState(false);
  const [wait,handleRateLimit]=useRetryDelay();
  const [error,setError]=useState('');
- useEffect(()=>{let active=true;Promise.all([api('/academic/overview/context'),api('/academic/overview/latest')]).then(([ctx,last])=>{if(active){setQuestions(ctx.questions);setOverview(last?.overview||null);}}).catch(e=>{if(active)setError(errorText(e));});return()=>{active=false;};},[]);
+ useEffect(()=>{let active=true;Promise.all([api('/academic/overview/context'),api('/academic/overview/latest')]).then(([ctx,last])=>{if(active){setInterview(ctx);setOverview(last?.overview||null);}}).catch(e=>{if(active)setError(errorText(e));});return()=>{active=false;};},[]);
  const generate=async()=>{if(busy||wait>0)return;setBusy(true);setError('');try{const result=await api('/academic/overview/generate',{method:'POST',body:{...answers,sessions}});setOverview(result.overview);setRetry(false);}catch(e){setError(errorText(e));setRetry(true);handleRateLimit(e);}finally{setBusy(false);}};
  const question=questions[step];
+ const prompt=question && overviewPrompts(interview,step===0?{}:answers)[question.id];
  return <>
   <Header title="AI academic overview" subtitle="Personalized Start, Stop, Reduce and Reinforce guidance grounded in your academic records."/>
 
@@ -41,10 +37,10 @@ export function Analysis(){
    <p className="muted">APEX reviews your academic profile, topic progress, assessments and study plans. Answer five questions to add the context that your records cannot show. Your academic context and answers are sent to an approved AI provider (Groq or Cloudflare Workers AI) when you generate an overview. Avoid including sensitive personal details.</p>
    {question&&<div className="space-y-3">
     <p className="font-semibold">Question {step+1} of {questions.length}</p>
-    <label htmlFor="overview-answer" className="block font-medium">{question.question}</label>
+    <label htmlFor="overview-answer" className="block font-medium">{prompt?.question || question.question}</label>
     <textarea id="overview-answer" className="w-full rounded-lg border p-3 bg-transparent" rows={3} disabled={busy} maxLength={limits[question.id]} value={answers[question.id]||''} onChange={e=>setAnswers(a=>({...a,[question.id]:e.target.value}))}/>
     <p className="muted text-sm">Choose an example to fill the answer, then edit it to fit your situation.</p>
-    <div className="grid gap-2 sm:grid-cols-2">{examples[question.id]?.map(example=>
+    <div className="grid gap-2 lg:grid-cols-3">{prompt?.options.map(example=>
       <button key={example} type="button" disabled={busy} className="btn-secondary text-left whitespace-normal"
         onClick={()=>setAnswers(previous=>({...previous,[question.id]:example}))}>{example}</button>)}</div>
     {question.id==='availableTime' && <fieldset className="space-y-2">

@@ -18,3 +18,5 @@
 - Plan revision supersedes the five-topic cap. Scoped reads distribute subtopics on legacy plans too. Activity coverage IDs distinguish repeated topics and regenerated plans.
 
 - Live testing exposed overview validation failures and rate limits. Request one structured insight per category, then normalize for existing consumers.
+
+- Both interviews derive suggestions in the browser from their existing scoped context. Display topic scores only with at least three answers. Templates suggest goals and allow student edits before submission.
