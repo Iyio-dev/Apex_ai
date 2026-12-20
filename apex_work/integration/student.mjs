@@ -59,6 +59,24 @@ test('isolated student, editor and assessment workflows',async t=>{
     const responses=await Promise.all([ac('/assessments/daily','POST',body),ac('/assessments/daily','POST',body)]);
     assert.deepEqual(responses.map(r=>r.status).sort(),[200,409]);assert.equal((await responses.find(r=>r.ok).json()).data.score,5);
   });
+  await t.test('carrying over partial work preserves minutes and rejects a repeat',async()=>{
+    const activity=plan.activities[0];
+    const path='/plans/'+plan._id+'/activities/'+activity._id;
+    assert.equal((await ac(path,'PATCH',{status:'partial'})).status,200);
+    const result=await ac(path+'/available','POST',{remaining:10});
+    assert.equal(result.status,200);
+    const {dates}= (await result.json()).data;
+    assert.ok(dates.length);
+    const move={remaining:10,date:dates[0]};
+    const saved=await ac(path+'/reschedule','POST',move);
+    assert.equal(saved.status,200);
+    const updated=(await saved.json()).data;
+    const original=updated.activities.find(a=>a._id===activity._id);
+    assert.equal(original.actualMinutes,20);
+    assert.equal(original.status,'partial');
+    assert.ok(updated.activities.some(a=>a.status==='scheduled'&&a.estimatedMinutes===10));
+    assert.equal((await ac(path+'/reschedule','POST',move)).status,409);
+  });
   await t.test('five-question revision accepts all five selections',async()=>{
     const practice=await AIPractice.create({user:student.id,plan:plan._id,mode:'revision',questions:Array.from({length:5},()=>({text:'Review cells',topicId:topic._id,options:['A','B','C','D'],correctIndex:0}))});
     const r=await ac('/practice/'+practice.id+'/submit','POST',{answers:[0,0,0,0,0]});assert.equal(r.status,200);assert.equal((await r.json()).data.score,5);

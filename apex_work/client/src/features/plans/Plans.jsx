@@ -66,7 +66,7 @@ export function Plans() {
               }
             >
               <Plus size={16} className="mr-2" />
-              Generate plan
+              Quick plan from profile
             </button>
           </div>
         }
@@ -90,7 +90,7 @@ export function Plans() {
               <div>
                 <h3 className="font-bold text-lg">{p.name}</h3>
                 <p className="muted">
-                  {p.activities.length} activities · Created{" "}
+                  {p.activities.length} {p.activities.length===1?"activity":"activities"} · Created{" "}
                   {prettyDate(p.createdAt)}
                 </p>
               </div>
@@ -107,7 +107,14 @@ export function Plans() {
                 <Trash2 size={16} />
               </button>
             </div>
-            <PracticePanel planId={p._id} mode="revision" />
+            {!!p.preferences?.omittedTopics?.length && <p role="status">Outside this plan’s time budget — {p.preferences.omittedTopics.join(", ")}</p>}
+            {!!p.preferences?.unusedDates?.length && <p role="status">Unused dates due to weekly limits — {p.preferences.unusedDates.join(", ")}</p>}
+            {!!p.activities.length && <PracticePanel planId={p._id} mode="revision" revisionScope="plan"
+              label={`Practice ${[...new Set(p.activities.map(a=>a.title.replace(/^Study /,"")))].slice(0,5).join(", ")} · 5 MCQs`}
+              onSubmitted={refreshScores}/>}
+            <details><summary className="cursor-pointer">Review past topics across subjects</summary>
+              <PracticePanel planId={p._id} mode="revision" onSubmitted={refreshScores}/>
+            </details>
             <div className="space-y-3">
               {p.activities.map((a) => (
                 <div
@@ -127,7 +134,7 @@ export function Plans() {
                       aria-label="Activity status"
                       className="field w-auto"
                       value={a.status}
-                      disabled={busy}
+                      disabled={busy||a.continued}
                       onChange={(e) =>
                         run(() =>
                           api(`/academic/plans/${p._id}/activities/${a._id}`, {
@@ -143,6 +150,8 @@ export function Plans() {
                         ),
                       )}
                     </select>
+                    {a.continued ? <span>Remaining work scheduled</span> : a.status!=="completed" &&
+                      <Recovery key={a.status+a.date} activity={a} planId={p._id} refresh={refresh}/>}
                   </div>
                 </div>
               ))}
@@ -168,4 +177,45 @@ function ActivityObjectives({topicId}){
  useEffect(()=>{let active=true;api("/academic/syllabuses").then(list=>{if(active)setTopic((list||[]).flatMap(s=>s.topics||[]).find(t=>String(t._id)===String(topicId))||null);}).catch(()=>{});return()=>{active=false};},[topicId]);
  if(!topic)return null;
  return <div className="text-sm space-y-1">{[ ["What you should achieve",topic.objectives],["Skills you should demonstrate",topic.requiredSkills],["Question competencies",topic.questionTypes]].filter(([,items])=>items?.length).map(([label,items])=><div key={label}><strong>{label}</strong><ul className="list-disc pl-5">{items.map((x,i)=><li key={i}>{x}</li>)}</ul></div>)}</div>;
+}
+
+function Recovery({activity,planId,refresh}) {
+  const [remaining,setRemaining]=useState("");
+  const [dates,setDates]=useState(null);
+  const [day,setDay]=useState("");
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  const partial=activity.status==="partial";
+  async function request(save) {
+    setBusy(true);
+    setError("");
+    try {
+      const result=await api(`/academic/plans/${planId}/activities/${activity._id}/${save?"reschedule":"available"}`,{
+        method:"POST",body:{remaining:partial?Number(remaining):undefined,date:save?day:undefined}
+      });
+      if(save) refresh();
+      else {
+        setDates(result.dates);
+        setDay(result.dates[0]||"");
+      }
+    } catch(e) {
+      setError(errorText(e));
+      setDates(null);
+    } finally {setBusy(false);}
+  }
+  return <details className="space-y-2">
+    <summary className="cursor-pointer">{partial?"Carry over remaining work":"Reschedule"}</summary>
+    {partial && <label>Minutes left<input className="field" type="number" min="1"
+      max={activity.estimatedMinutes-1} value={remaining} disabled={busy}
+      onChange={e=>{setRemaining(e.target.value);setDates(null);}}/></label>}
+    <button className="btn-secondary" disabled={busy||(partial&&!remaining)} onClick={()=>request(false)}>Find available dates</button>
+    {dates?.length===0 && <p role="status">No other date fits this plan in the next 30 days. Check your availability and deadline.</p>}
+    {!!dates?.length && <div>
+      <label>Move to<select className="field" value={day} disabled={busy} onChange={e=>setDay(e.target.value)}>
+        {dates.map(date=><option key={date} value={date}>{prettyDate(date)}</option>)}
+      </select></label>
+      <button className="btn" disabled={busy} onClick={()=>request(true)}>Confirm move</button>
+    </div>}
+    {error && <p role="alert">{error}</p>}
+  </details>;
 }

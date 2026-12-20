@@ -45,3 +45,5 @@ This inventory reflects the current workspace, including the programme compatibi
 - Editorial review of question copies, including approval, rejection, revocation, difficulty, tags, and notes. Admins can add manual examples tied to syllabus topics.
 - JSONL export for approved examples on the displayed page and explicit promotion of approved examples to the question bank, with duplicate controls.
 - AI provider attempt telemetry with filters for provider, feature, outcome, and date.
+
+- Guided plans support dated availability, topic selection order, deadline limits, focused five-question revision and unfinished session recovery. AI Overview supports exact timed sessions and persistent retry feedback.

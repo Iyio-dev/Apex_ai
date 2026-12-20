@@ -12,3 +12,5 @@
 
 - Imported a nine-subject, 106-topic shared outline locally. The official WAEC subject list verified the subject names, while detailed topic coverage used mirror references because the first-party archive returned 404. This outline is provisional for WASSCE until the current source documents can be checked.
 - Admin upload uses the application’s existing MongoDB connection. It validates the supplied programme and does a non-destructive JAMB / WAEC merge in one MongoDB transaction. Render Shell access and database credentials in chat are unnecessary.
+
+- Plan revision uses up to five distinct in-scope topics. Existing requests default to history. Recovery splits partial work and checks plan capacity over the next 30 days. Calculation checks catch specific concentration errors and conflicting keys. They cannot establish general scientific correctness.
