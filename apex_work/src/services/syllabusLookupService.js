@@ -1,33 +1,44 @@
-import {validSubjectCount} from "./subjectPolicy.js";
-import Syllabus from '../models/Syllabus.js';
-
-const clean = value => String(value ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
-const programmeKey = value => {
- const normalized = clean(value);
- // The school prefix varies between JUPEB imports and academic profiles.
- return /\bjupeb\b/.test(normalized) ? 'jupeb' : normalized;
-};
+import { normalizeSubject, SUBJECTS, validSubjectCount } from "./subjectPolicy.js";
+import { DEFAULT_PROGRAMME, PROGRAMMES, profileProgramme, programmeKey } from "./programmePolicy.js";
+import Syllabus from "../models/Syllabus.js";
 
 export function matchSyllabuses(records, profile) {
- if(!validSubjectCount(profile?.subjects))return [];
- const subjects = new Set(profile.subjects.map(clean));
- const programme = programmeKey(profile.programme);
- return records.filter(s => programmeKey(s.programme) === programme && subjects.has(clean(s.subject)));
+  if (!validSubjectCount(profile?.subjects)) return [];
+  const programme = profileProgramme(profile);
+  if (!programme) return [];
+  const subjects = new Set(profile.subjects.map(normalizeSubject));
+  return records.filter(syllabus => programmeKey(syllabus.programme) === programme &&
+    subjects.has(normalizeSubject(syllabus.subject)));
 }
 
 export async function findStudentSyllabuses(profile) {
- // Query broadly so legacy spacing/case and JUPEB programme prefixes don't hide records.
- const records = await Syllabus.find().lean();
- return matchSyllabuses(records, profile);
+  const programme = profileProgramme(profile);
+  if (!programme || !validSubjectCount(profile?.subjects)) return [];
+  const records = await Syllabus.find({ programme: PROGRAMMES[programme].storedNames }).lean();
+  return matchSyllabuses(records, profile);
+}
+
+export async function programmeCatalogue() {
+  const records = await Syllabus.find({
+    programme: PROGRAMMES.jamb_waec.storedNames,
+    "topics.0": { $exists: true },
+  }).select("subject").lean();
+  const sharedSubjects = [...new Map(records.map(({subject}) => [normalizeSubject(subject), subject])).values()].sort();
+  return Object.entries(PROGRAMMES).map(([id, policy]) => ({
+    id,
+    label: policy.label,
+    requiresLectureCoverage: policy.requiresLectureCoverage,
+    subjects: id === DEFAULT_PROGRAMME ? SUBJECTS : sharedSubjects,
+  }));
 }
 
 export function syllabusDiagnostics(records, profile) {
- const matches = matchSyllabuses(records, profile);
- return {
-  requestedProgramme: profile.programme,
-  requestedSubjects: profile.subjects,
-  matchedSubjects: matches.map(s => ({subject:s.subject,topics:s.topics?.length || 0})),
-  totalTopics: matches.reduce((sum,s) => sum + (s.topics?.length || 0), 0),
-  availableRecords: records.map(s => ({programme:s.programme,subject:s.subject,topics:s.topics?.length || 0}))
- };
+  const matches = matchSyllabuses(records, profile);
+  return {
+    requestedProgramme: profile.programme,
+    requestedSubjects: profile.subjects,
+    matchedSubjects: matches.map(s => ({ subject: s.subject, topics: s.topics?.length || 0 })),
+    totalTopics: matches.reduce((sum, s) => sum + (s.topics?.length || 0), 0),
+    availableRecords: records.map(s => ({ programme: s.programme, subject: s.subject, topics: s.topics?.length || 0 })),
+  };
 }

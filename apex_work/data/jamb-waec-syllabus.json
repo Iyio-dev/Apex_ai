@@ -1,0 +1,2229 @@
+[
+  {
+    "programme": "jamb_waec",
+    "subject": "English Language",
+    "description": "APEX preparation outline based on JAMB IBASS and mirrored Nigerian WASSCE materials. Detailed WAEC coverage awaits first-party confirmation.",
+    "topics": [
+      {
+        "name": "Reading comprehension",
+        "objectives": [
+          "Identify stated and implied ideas, justify inferences and explain how a writer’s language shapes meaning."
+        ],
+        "subtopics": [
+          {
+            "name": "Main ideas and supporting details"
+          },
+          {
+            "name": "Inference and viewpoint"
+          },
+          {
+            "name": "Text types and organisation"
+          },
+          {
+            "name": "Meaning in context and figurative language"
+          }
+        ]
+      },
+      {
+        "name": "Summary writing",
+        "objectives": [
+          "Select the points a question requires and restate them concisely in independent sentences."
+        ],
+        "subtopics": [
+          {
+            "name": "Note extraction"
+          },
+          {
+            "name": "Paraphrase and compression"
+          },
+          {
+            "name": "Cohesion"
+          },
+          {
+            "name": "Removing examples and repetition"
+          }
+        ]
+      },
+      {
+        "name": "Vocabulary and meaning",
+        "objectives": [
+          "Use context to distinguish word meanings, idioms, register and closely related expressions."
+        ],
+        "subtopics": [
+          {
+            "name": "Synonyms and antonyms"
+          },
+          {
+            "name": "Collocations"
+          },
+          {
+            "name": "Figurative and literal meaning"
+          },
+          {
+            "name": "Register and idiom"
+          }
+        ]
+      },
+      {
+        "name": "Grammar and sentence structure",
+        "objectives": [
+          "Edit sentences for agreement, tense, clause structure and correct word choice."
+        ],
+        "subtopics": [
+          {
+            "name": "Parts of speech"
+          },
+          {
+            "name": "Phrases and clauses"
+          },
+          {
+            "name": "Concord and tense"
+          },
+          {
+            "name": "Modifiers and pronoun reference"
+          },
+          {
+            "name": "Punctuation"
+          }
+        ]
+      },
+      {
+        "name": "Speech sounds and stress",
+        "objectives": [
+          "Distinguish English sounds and interpret word stress, sentence stress and intonation."
+        ],
+        "subtopics": [
+          {
+            "name": "Vowels and diphthongs"
+          },
+          {
+            "name": "Consonants and clusters"
+          },
+          {
+            "name": "Rhyme and sound contrasts"
+          },
+          {
+            "name": "Stress and intonation"
+          }
+        ]
+      },
+      {
+        "name": "WASSCE extended writing",
+        "objectives": [
+          "Plan and produce audience-appropriate essays and functional writing with coherent paragraphs."
+        ],
+        "subtopics": [
+          {
+            "name": "Formal and informal letters"
+          },
+          {
+            "name": "Articles and reports"
+          },
+          {
+            "name": "Speeches and debates"
+          },
+          {
+            "name": "Narrative and descriptive writing"
+          },
+          {
+            "name": "Exposition and argument"
+          }
+        ],
+        "description": "WAEC extended-response practice"
+      },
+      {
+        "name": "UTME prescribed reading",
+        "objectives": [
+          "Analyse character, conflict, setting, theme and language in the prescribed text for the candidate’s sitting."
+        ],
+        "subtopics": [
+          {
+            "name": "Character and relationships"
+          },
+          {
+            "name": "Plot and setting"
+          },
+          {
+            "name": "Themes and narrative viewpoint"
+          },
+          {
+            "name": "Evidence for interpretation"
+          }
+        ],
+        "description": "JAMB session-specific reading; confirm the title in IBASS for the examination year"
+      }
+    ]
+  },
+  {
+    "programme": "jamb_waec",
+    "subject": "Mathematics",
+    "description": "APEX preparation outline based on JAMB IBASS and mirrored Nigerian WASSCE materials. Detailed WAEC coverage awaits first-party confirmation.",
+    "topics": [
+      {
+        "name": "Numbers and arithmetic",
+        "objectives": [
+          "Represent numbers in different forms and solve proportional and everyday arithmetic problems."
+        ],
+        "subtopics": [
+          {
+            "name": "Number bases and modular arithmetic"
+          },
+          {
+            "name": "Fractions and decimals"
+          },
+          {
+            "name": "Ratio and rates"
+          },
+          {
+            "name": "Percentages and financial arithmetic"
+          },
+          {
+            "name": "Rounding and bounds"
+          }
+        ]
+      },
+      {
+        "name": "Powers, roots and logarithms",
+        "objectives": [
+          "Rewrite and evaluate expressions using exponent, radical and logarithm rules."
+        ],
+        "subtopics": [
+          {
+            "name": "Indices and scientific notation"
+          },
+          {
+            "name": "Surds and rationalisation"
+          },
+          {
+            "name": "Logarithm laws and tables"
+          }
+        ]
+      },
+      {
+        "name": "Sets and logical statements",
+        "objectives": [
+          "Interpret sets and use diagrams or reasoning to test relationships between statements."
+        ],
+        "subtopics": [
+          {
+            "name": "Set notation and operations"
+          },
+          {
+            "name": "Venn diagrams"
+          },
+          {
+            "name": "Counting by inclusion and exclusion"
+          },
+          {
+            "name": "Simple logical reasoning"
+          }
+        ]
+      },
+      {
+        "name": "Algebraic expressions and polynomials",
+        "objectives": [
+          "Simplify and factor expressions, manipulate formulae and reason about polynomial factors and roots."
+        ],
+        "subtopics": [
+          {
+            "name": "Algebraic fractions"
+          },
+          {
+            "name": "Formula rearrangement"
+          },
+          {
+            "name": "Factor and remainder ideas"
+          },
+          {
+            "name": "Polynomial factorisation"
+          }
+        ]
+      },
+      {
+        "name": "Equations, inequalities and graphs",
+        "objectives": [
+          "Solve equations and inequalities and interpret their solutions algebraically and on graphs."
+        ],
+        "subtopics": [
+          {
+            "name": "Linear and quadratic equations"
+          },
+          {
+            "name": "Simultaneous equations"
+          },
+          {
+            "name": "Linear and quadratic graphs"
+          },
+          {
+            "name": "Inequalities and solution regions"
+          }
+        ]
+      },
+      {
+        "name": "Variation and sequences",
+        "objectives": [
+          "Model direct, inverse and combined variation and solve sequence and series problems."
+        ],
+        "subtopics": [
+          {
+            "name": "Direct and inverse variation"
+          },
+          {
+            "name": "Arithmetic and geometric progressions"
+          },
+          {
+            "name": "Terms and sums"
+          }
+        ]
+      },
+      {
+        "name": "Matrices, determinants and operations",
+        "objectives": [
+          "Apply operations to matrices and evaluate simple binary operations."
+        ],
+        "subtopics": [
+          {
+            "name": "Matrix arithmetic"
+          },
+          {
+            "name": "Determinants and inverse matrices"
+          },
+          {
+            "name": "Systems of equations"
+          },
+          {
+            "name": "Closure and identity"
+          }
+        ],
+        "description": "Follow each examination’s stated restrictions on matrices and binary operations"
+      },
+      {
+        "name": "Plane geometry and construction",
+        "objectives": [
+          "Use angle rules, similarity and circle properties to justify constructions and geometric results."
+        ],
+        "subtopics": [
+          {
+            "name": "Angles and polygons"
+          },
+          {
+            "name": "Congruence and similarity"
+          },
+          {
+            "name": "Circle theorems"
+          },
+          {
+            "name": "Construction and loci"
+          }
+        ]
+      },
+      {
+        "name": "Length, area and volume",
+        "objectives": [
+          "Calculate dimensions, areas and volumes, including combined shapes, using consistent units."
+        ],
+        "subtopics": [
+          {
+            "name": "Perimeters and areas"
+          },
+          {
+            "name": "Sectors and arcs"
+          },
+          {
+            "name": "Surface area and volume"
+          },
+          {
+            "name": "Unit conversion and scale"
+          }
+        ]
+      },
+      {
+        "name": "Coordinates and transformations",
+        "objectives": [
+          "Solve problems using the geometry of lines and interpret vectors and geometric transformations."
+        ],
+        "subtopics": [
+          {
+            "name": "Gradient, distance and midpoint"
+          },
+          {
+            "name": "Straight-line equations"
+          },
+          {
+            "name": "Plane vectors"
+          },
+          {
+            "name": "Reflection, enlargement and rotation"
+          }
+        ],
+        "description": "Use curriculum-specific notes for transformation topics"
+      },
+      {
+        "name": "Trigonometry and bearings",
+        "objectives": [
+          "Apply trigonometric ratios and triangle rules to solve bearings and measurement problems."
+        ],
+        "subtopics": [
+          {
+            "name": "Right-triangle ratios"
+          },
+          {
+            "name": "Sine and cosine rules"
+          },
+          {
+            "name": "Elevation and depression"
+          },
+          {
+            "name": "Bearings"
+          },
+          {
+            "name": "Trigonometric graphs"
+          }
+        ]
+      },
+      {
+        "name": "Introductory calculus",
+        "objectives": [
+          "Differentiate simple functions, interpret rates of change and evaluate elementary integrals."
+        ],
+        "subtopics": [
+          {
+            "name": "Limits and rates"
+          },
+          {
+            "name": "Differentiation and tangents"
+          },
+          {
+            "name": "Turning points"
+          },
+          {
+            "name": "Integration and area"
+          }
+        ],
+        "description": "Follow the board and country limits before using this module in a mock"
+      },
+      {
+        "name": "Statistics and data displays",
+        "objectives": [
+          "Summarise and interpret grouped or ungrouped data using suitable charts and numerical measures."
+        ],
+        "subtopics": [
+          {
+            "name": "Frequency tables and charts"
+          },
+          {
+            "name": "Cumulative frequency"
+          },
+          {
+            "name": "Averages and quartiles"
+          },
+          {
+            "name": "Spread and standard deviation"
+          }
+        ]
+      },
+      {
+        "name": "Counting and probability",
+        "objectives": [
+          "Count possible outcomes and calculate probabilities for combined events."
+        ],
+        "subtopics": [
+          {
+            "name": "Systematic counting"
+          },
+          {
+            "name": "Permutations and combinations"
+          },
+          {
+            "name": "Sample spaces"
+          },
+          {
+            "name": "Independent and mutually exclusive events"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "programme": "jamb_waec",
+    "subject": "Physics",
+    "description": "APEX preparation outline based on JAMB IBASS and mirrored Nigerian WASSCE materials. Detailed WAEC coverage awaits first-party confirmation.",
+    "topics": [
+      {
+        "name": "Measurement and experimental reasoning",
+        "objectives": [
+          "Choose appropriate instruments, keep units consistent and use graphs and uncertainty to interpret results."
+        ],
+        "subtopics": [
+          {
+            "name": "SI units and dimensions"
+          },
+          {
+            "name": "Instrument readings and precision"
+          },
+          {
+            "name": "Repeated measurements"
+          },
+          {
+            "name": "Graph slopes and intercepts"
+          }
+        ]
+      },
+      {
+        "name": "Vectors and motion",
+        "objectives": [
+          "Describe motion with graphs and equations and resolve vector quantities into components."
+        ],
+        "subtopics": [
+          {
+            "name": "Distance and displacement"
+          },
+          {
+            "name": "Velocity and acceleration"
+          },
+          {
+            "name": "Vector addition and resolution"
+          },
+          {
+            "name": "Free fall and projectile motion"
+          }
+        ]
+      },
+      {
+        "name": "Forces and momentum",
+        "objectives": [
+          "Apply Newton’s laws, momentum conservation and friction models to simple systems."
+        ],
+        "subtopics": [
+          {
+            "name": "Inertia and force"
+          },
+          {
+            "name": "Impulse and momentum"
+          },
+          {
+            "name": "Collisions"
+          },
+          {
+            "name": "Friction and circular motion"
+          }
+        ]
+      },
+      {
+        "name": "Moments and balance",
+        "objectives": [
+          "Use moments and force balance to explain equilibrium and stability."
+        ],
+        "subtopics": [
+          {
+            "name": "Centre of gravity"
+          },
+          {
+            "name": "Moments and couples"
+          },
+          {
+            "name": "Equilibrium of coplanar forces"
+          },
+          {
+            "name": "Stability"
+          }
+        ]
+      },
+      {
+        "name": "Energy, power and machines",
+        "objectives": [
+          "Calculate energy transfers, mechanical advantage and efficiency."
+        ],
+        "subtopics": [
+          {
+            "name": "Work and power"
+          },
+          {
+            "name": "Kinetic and gravitational energy"
+          },
+          {
+            "name": "Conservation of energy"
+          },
+          {
+            "name": "Simple machines"
+          }
+        ]
+      },
+      {
+        "name": "Elastic materials and fluids",
+        "objectives": [
+          "Interpret force–extension data and explain fluid pressure and buoyant effects."
+        ],
+        "subtopics": [
+          {
+            "name": "Hooke’s law and elastic limit"
+          },
+          {
+            "name": "Pressure in liquids and gases"
+          },
+          {
+            "name": "Upthrust and flotation"
+          },
+          {
+            "name": "Molecular effects and surface tension"
+          }
+        ]
+      },
+      {
+        "name": "Temperature and heat transfer",
+        "objectives": [
+          "Explain heat transfer and solve problems involving temperature, expansion and heat capacity."
+        ],
+        "subtopics": [
+          {
+            "name": "Thermometry and scales"
+          },
+          {
+            "name": "Expansion of solids and fluids"
+          },
+          {
+            "name": "Conduction, convection and radiation"
+          },
+          {
+            "name": "Specific heat and calorimetry"
+          }
+        ]
+      },
+      {
+        "name": "Matter and gas behaviour",
+        "objectives": [
+          "Link particle motion to changes of state, gas behaviour and evaporation."
+        ],
+        "subtopics": [
+          {
+            "name": "Particle model"
+          },
+          {
+            "name": "Gas laws"
+          },
+          {
+            "name": "Latent heat"
+          },
+          {
+            "name": "Vapour pressure and humidity"
+          }
+        ]
+      },
+      {
+        "name": "Wave behaviour and sound",
+        "objectives": [
+          "Relate frequency, wavelength and speed and explain wave effects in sound and other media."
+        ],
+        "subtopics": [
+          {
+            "name": "Transverse and longitudinal waves"
+          },
+          {
+            "name": "Superposition and standing waves"
+          },
+          {
+            "name": "Reflection, refraction and diffraction"
+          },
+          {
+            "name": "Resonance, pitch and echo"
+          }
+        ]
+      },
+      {
+        "name": "Light and optical systems",
+        "objectives": [
+          "Use ray diagrams and equations to explain reflection, refraction and optical images."
+        ],
+        "subtopics": [
+          {
+            "name": "Mirrors and lenses"
+          },
+          {
+            "name": "Refractive index and total internal reflection"
+          },
+          {
+            "name": "Optical instruments and vision"
+          },
+          {
+            "name": "Dispersion, colour and the electromagnetic spectrum"
+          }
+        ]
+      },
+      {
+        "name": "Electric fields and capacitors",
+        "objectives": [
+          "Explain charge interactions and analyse simple capacitor combinations."
+        ],
+        "subtopics": [
+          {
+            "name": "Charge and electric fields"
+          },
+          {
+            "name": "Electrostatic effects"
+          },
+          {
+            "name": "Capacitance"
+          },
+          {
+            "name": "Series and parallel capacitors"
+          }
+        ]
+      },
+      {
+        "name": "Electric current and circuits",
+        "objectives": [
+          "Analyse DC circuits and calculate electrical energy, power and circuit efficiency."
+        ],
+        "subtopics": [
+          {
+            "name": "Current, voltage and resistance"
+          },
+          {
+            "name": "Cells and internal resistance"
+          },
+          {
+            "name": "Series and parallel networks"
+          },
+          {
+            "name": "Electrical safety and power"
+          }
+        ]
+      },
+      {
+        "name": "Magnetic and gravitational fields",
+        "objectives": [
+          "Explain field effects and predict forces on magnets, currents and masses."
+        ],
+        "subtopics": [
+          {
+            "name": "Field lines and magnetic materials"
+          },
+          {
+            "name": "Force on moving charges and conductors"
+          },
+          {
+            "name": "Earth’s magnetism"
+          },
+          {
+            "name": "Gravitational field and satellites"
+          }
+        ]
+      },
+      {
+        "name": "Induction and alternating current",
+        "objectives": [
+          "Predict induced voltage and explain energy transfers in generators and transformers."
+        ],
+        "subtopics": [
+          {
+            "name": "Faraday’s and Lenz’s laws"
+          },
+          {
+            "name": "Motors and generators"
+          },
+          {
+            "name": "Transformers and transmission"
+          },
+          {
+            "name": "Alternating current and simple AC circuits"
+          }
+        ]
+      },
+      {
+        "name": "Atomic physics and electronics",
+        "objectives": [
+          "Explain basic atomic, nuclear and semiconductor phenomena and solve simple decay problems."
+        ],
+        "subtopics": [
+          {
+            "name": "Atomic spectra and photoelectric ideas"
+          },
+          {
+            "name": "Radioactivity and half-life"
+          },
+          {
+            "name": "Fission and fusion"
+          },
+          {
+            "name": "Semiconductors and electronic components"
+          }
+        ]
+      },
+      {
+        "name": "WASSCE physics practical reasoning",
+        "objectives": [
+          "Plan measurements, draw appropriate graphs and interpret experimental errors in mechanics, optics and electricity."
+        ],
+        "subtopics": [
+          {
+            "name": "Practical tables"
+          },
+          {
+            "name": "Graph conventions"
+          },
+          {
+            "name": "Control variables"
+          },
+          {
+            "name": "Drawing and measurement accuracy"
+          }
+        ],
+        "description": "WAEC practical and structured-response preparation"
+      }
+    ]
+  },
+  {
+    "programme": "jamb_waec",
+    "subject": "Chemistry",
+    "description": "APEX preparation outline based on JAMB IBASS and mirrored Nigerian WASSCE materials. Detailed WAEC coverage awaits first-party confirmation.",
+    "topics": [
+      {
+        "name": "Mixtures and separation",
+        "objectives": [
+          "Use physical properties to select a separation method and judge the purity of a sample."
+        ],
+        "subtopics": [
+          {
+            "name": "Filtration and crystallisation"
+          },
+          {
+            "name": "Distillation and sublimation"
+          },
+          {
+            "name": "Chromatography"
+          },
+          {
+            "name": "Physical and chemical changes"
+          }
+        ]
+      },
+      {
+        "name": "Formulae and quantitative chemistry",
+        "objectives": [
+          "Balance reactions and use amount of substance, concentration and gas volumes in calculations."
+        ],
+        "subtopics": [
+          {
+            "name": "Chemical formulae and equations"
+          },
+          {
+            "name": "Mole and molar mass"
+          },
+          {
+            "name": "Empirical and molecular formulae"
+          },
+          {
+            "name": "Stoichiometry and limiting reactants"
+          }
+        ]
+      },
+      {
+        "name": "Particles and the gas laws",
+        "objectives": [
+          "Use the kinetic model and gas laws to interpret pressure, volume, diffusion and changes of state."
+        ],
+        "subtopics": [
+          {
+            "name": "Particle motion"
+          },
+          {
+            "name": "Diffusion and evaporation"
+          },
+          {
+            "name": "Gas law calculations"
+          },
+          {
+            "name": "Ideal gas behaviour"
+          }
+        ]
+      },
+      {
+        "name": "Atoms, periodicity and bonding",
+        "objectives": [
+          "Relate atomic structure and bonding to periodic patterns and material properties."
+        ],
+        "subtopics": [
+          {
+            "name": "Isotopes and electron configurations"
+          },
+          {
+            "name": "Periodic trends"
+          },
+          {
+            "name": "Ionic, covalent and metallic bonding"
+          },
+          {
+            "name": "Shapes and intermolecular attractions"
+          }
+        ]
+      },
+      {
+        "name": "Air, water and the environment",
+        "objectives": [
+          "Explain the composition and uses of air and water and evaluate common pollution problems."
+        ],
+        "subtopics": [
+          {
+            "name": "Atmospheric gases"
+          },
+          {
+            "name": "Water treatment and hardness"
+          },
+          {
+            "name": "Air and water pollution"
+          },
+          {
+            "name": "Greenhouse effects and ozone"
+          }
+        ]
+      },
+      {
+        "name": "Solutions and solubility",
+        "objectives": [
+          "Interpret solubility data and explain how conditions affect crystallisation."
+        ],
+        "subtopics": [
+          {
+            "name": "Solutes and solvents"
+          },
+          {
+            "name": "Saturated solutions"
+          },
+          {
+            "name": "Solubility curves"
+          },
+          {
+            "name": "Precipitation and crystallisation"
+          }
+        ]
+      },
+      {
+        "name": "Acid–base chemistry",
+        "objectives": [
+          "Use indicators and pH to classify solutions and explain neutralisation and salt preparation."
+        ],
+        "subtopics": [
+          {
+            "name": "Acids and bases"
+          },
+          {
+            "name": "Indicators and pH"
+          },
+          {
+            "name": "Salt formation"
+          },
+          {
+            "name": "Neutralisation and calculations"
+          }
+        ]
+      },
+      {
+        "name": "Redox and electrochemistry",
+        "objectives": [
+          "Assign oxidation states and explain electron transfer, electrolysis and elementary cells."
+        ],
+        "subtopics": [
+          {
+            "name": "Oxidising and reducing agents"
+          },
+          {
+            "name": "Half-equations"
+          },
+          {
+            "name": "Electrolytes and electrode products"
+          },
+          {
+            "name": "Faraday’s laws"
+          },
+          {
+            "name": "Electrochemical cells"
+          }
+        ]
+      },
+      {
+        "name": "Energy changes and reaction speed",
+        "objectives": [
+          "Interpret energy and rate data and predict the effect of changing reaction conditions."
+        ],
+        "subtopics": [
+          {
+            "name": "Enthalpy and energy profiles"
+          },
+          {
+            "name": "Activation energy"
+          },
+          {
+            "name": "Collision theory"
+          },
+          {
+            "name": "Catalysis and rate measurements"
+          }
+        ]
+      },
+      {
+        "name": "Reversible reactions",
+        "objectives": [
+          "Describe dynamic equilibrium and predict how changed conditions affect equilibrium composition."
+        ],
+        "subtopics": [
+          {
+            "name": "Reversibility"
+          },
+          {
+            "name": "Equilibrium expressions where required"
+          },
+          {
+            "name": "Effects of concentration, temperature and pressure"
+          },
+          {
+            "name": "Industrial yield"
+          }
+        ]
+      },
+      {
+        "name": "Non-metals and their compounds",
+        "objectives": [
+          "Relate characteristic reactions and uses to important non-metals and their compounds."
+        ],
+        "subtopics": [
+          {
+            "name": "Hydrogen and oxygen"
+          },
+          {
+            "name": "Halogens"
+          },
+          {
+            "name": "Nitrogen and phosphorus compounds"
+          },
+          {
+            "name": "Sulfur compounds"
+          },
+          {
+            "name": "Carbon and silicon compounds"
+          }
+        ]
+      },
+      {
+        "name": "Metals and industrial materials",
+        "objectives": [
+          "Connect metal reactivity with extraction, corrosion protection and uses of alloys."
+        ],
+        "subtopics": [
+          {
+            "name": "Reactivity series"
+          },
+          {
+            "name": "Extraction and refining"
+          },
+          {
+            "name": "Iron and aluminium"
+          },
+          {
+            "name": "Alloys and corrosion"
+          }
+        ]
+      },
+      {
+        "name": "Organic families and reactions",
+        "objectives": [
+          "Name simple organic compounds and distinguish their structure, properties and reactions."
+        ],
+        "subtopics": [
+          {
+            "name": "Hydrocarbons and fuels"
+          },
+          {
+            "name": "Isomerism and functional groups"
+          },
+          {
+            "name": "Alcohols and carbonyl compounds"
+          },
+          {
+            "name": "Carboxylic acids and esters"
+          },
+          {
+            "name": "Fats, soaps and polymers"
+          }
+        ]
+      },
+      {
+        "name": "WASSCE analytical chemistry",
+        "objectives": [
+          "Interpret titration data and qualitative observations to identify substances and calculate amounts."
+        ],
+        "subtopics": [
+          {
+            "name": "Titration readings and calculations"
+          },
+          {
+            "name": "Ion and gas identification"
+          },
+          {
+            "name": "Observation and inference"
+          },
+          {
+            "name": "Handling practical data"
+          }
+        ],
+        "description": "WAEC practical and structured-response preparation"
+      }
+    ]
+  },
+  {
+    "programme": "jamb_waec",
+    "subject": "Biology",
+    "description": "APEX preparation outline based on JAMB IBASS and mirrored Nigerian WASSCE materials. Detailed WAEC coverage awaits first-party confirmation.",
+    "topics": [
+      {
+        "name": "Cells and living diversity",
+        "objectives": [
+          "Compare cellular organisation and use observable features to classify organisms."
+        ],
+        "subtopics": [
+          {
+            "name": "Cell components and functions"
+          },
+          {
+            "name": "Plant and animal cells"
+          },
+          {
+            "name": "Levels of organisation"
+          },
+          {
+            "name": "Classification and representative groups"
+          },
+          {
+            "name": "Adaptations across groups"
+          }
+        ]
+      },
+      {
+        "name": "Membranes and cellular processes",
+        "objectives": [
+          "Explain movement across membranes and relate cell processes to the needs of organisms."
+        ],
+        "subtopics": [
+          {
+            "name": "Diffusion and osmosis"
+          },
+          {
+            "name": "Active transport"
+          },
+          {
+            "name": "Cellular respiration"
+          },
+          {
+            "name": "Growth and cell division"
+          }
+        ]
+      },
+      {
+        "name": "Plant structures and nutrition",
+        "objectives": [
+          "Relate plant tissues to support, transport and photosynthesis."
+        ],
+        "subtopics": [
+          {
+            "name": "Roots, stems and leaves"
+          },
+          {
+            "name": "Photosynthesis and limiting factors"
+          },
+          {
+            "name": "Mineral nutrition"
+          },
+          {
+            "name": "Xylem, phloem and transpiration"
+          }
+        ]
+      },
+      {
+        "name": "Animal nutrition and transport",
+        "objectives": [
+          "Explain food processing and how exchange and transport systems support animals."
+        ],
+        "subtopics": [
+          {
+            "name": "Nutrient classes and food tests"
+          },
+          {
+            "name": "Digestion and enzymes"
+          },
+          {
+            "name": "Teeth and feeding types"
+          },
+          {
+            "name": "Blood, heart and vessels"
+          }
+        ]
+      },
+      {
+        "name": "Support and movement",
+        "objectives": [
+          "Compare how tissues and skeletons provide support and enable movement."
+        ],
+        "subtopics": [
+          {
+            "name": "Plant supporting tissues"
+          },
+          {
+            "name": "Skeletal types"
+          },
+          {
+            "name": "Bones, joints and muscle action"
+          }
+        ]
+      },
+      {
+        "name": "Respiration, excretion and homeostasis",
+        "objectives": [
+          "Compare gas exchange and waste removal across organisms and explain regulation of internal conditions."
+        ],
+        "subtopics": [
+          {
+            "name": "Aerobic and anaerobic respiration"
+          },
+          {
+            "name": "Gas exchange in plants and animals"
+          },
+          {
+            "name": "Kidney, liver and skin"
+          },
+          {
+            "name": "Water, temperature and glucose regulation"
+          }
+        ]
+      },
+      {
+        "name": "Coordination and responses",
+        "objectives": [
+          "Explain how animals and plants detect changes and coordinate responses."
+        ],
+        "subtopics": [
+          {
+            "name": "Nervous system and reflexes"
+          },
+          {
+            "name": "Eye and ear"
+          },
+          {
+            "name": "Endocrine coordination"
+          },
+          {
+            "name": "Tropisms and plant hormones"
+          }
+        ]
+      },
+      {
+        "name": "Reproduction and development",
+        "objectives": [
+          "Compare reproductive strategies and describe development in flowering plants and animals."
+        ],
+        "subtopics": [
+          {
+            "name": "Asexual and sexual reproduction"
+          },
+          {
+            "name": "Pollination and fertilisation"
+          },
+          {
+            "name": "Seeds, fruit and dispersal"
+          },
+          {
+            "name": "Mammalian reproduction and development"
+          },
+          {
+            "name": "Metamorphosis"
+          }
+        ]
+      },
+      {
+        "name": "Ecosystems, habitats and soils",
+        "objectives": [
+          "Use ecological concepts to compare habitats and explain energy transfer and nutrient cycles."
+        ],
+        "subtopics": [
+          {
+            "name": "Biotic and abiotic factors"
+          },
+          {
+            "name": "Terrestrial and aquatic habitats"
+          },
+          {
+            "name": "Nigerian biomes"
+          },
+          {
+            "name": "Food chains and food webs"
+          },
+          {
+            "name": "Nutrient cycles and soil properties"
+          }
+        ]
+      },
+      {
+        "name": "Populations and environmental health",
+        "objectives": [
+          "Explain factors affecting population change and how human activities influence biodiversity and health."
+        ],
+        "subtopics": [
+          {
+            "name": "Density and competition"
+          },
+          {
+            "name": "Species interactions"
+          },
+          {
+            "name": "Succession"
+          },
+          {
+            "name": "Conservation and pollution"
+          },
+          {
+            "name": "Microorganisms and disease prevention"
+          }
+        ]
+      },
+      {
+        "name": "Variation, inheritance and biotechnology concepts",
+        "objectives": [
+          "Interpret inheritance patterns and distinguish inherited traits from environmental variation."
+        ],
+        "subtopics": [
+          {
+            "name": "Continuous and discontinuous variation"
+          },
+          {
+            "name": "Mendelian crosses"
+          },
+          {
+            "name": "Sex-linked inheritance and blood groups"
+          },
+          {
+            "name": "Chromosomes and mutation"
+          },
+          {
+            "name": "Uses of biotechnology"
+          }
+        ]
+      },
+      {
+        "name": "Adaptation and evolution",
+        "objectives": [
+          "Link variation and selection to adaptation and interpret common forms of evolutionary evidence."
+        ],
+        "subtopics": [
+          {
+            "name": "Structural and behavioural adaptation"
+          },
+          {
+            "name": "Natural selection"
+          },
+          {
+            "name": "Fossil evidence"
+          },
+          {
+            "name": "Comparative anatomy"
+          },
+          {
+            "name": "Evolutionary explanations"
+          }
+        ]
+      },
+      {
+        "name": "WASSCE biology practical reasoning",
+        "objectives": [
+          "Apply observation, drawing and basic field-data interpretation to biological specimens and structures."
+        ],
+        "subtopics": [
+          {
+            "name": "Observation versus inference"
+          },
+          {
+            "name": "Proportional drawings and labelling"
+          },
+          {
+            "name": "Comparisons from specimens"
+          },
+          {
+            "name": "Ecological measurements"
+          }
+        ],
+        "description": "WAEC practical preparation; includes material applicable to Nigeria"
+      }
+    ]
+  },
+  {
+    "programme": "jamb_waec",
+    "subject": "Economics",
+    "description": "APEX preparation outline based on JAMB IBASS and mirrored Nigerian WASSCE materials. Detailed WAEC coverage awaits first-party confirmation.",
+    "topics": [
+      {
+        "name": "Choices and economic systems",
+        "objectives": [
+          "Use scarcity, opportunity cost and the production possibility curve to compare choices and economic systems."
+        ],
+        "subtopics": [
+          {
+            "name": "Scarcity and choice"
+          },
+          {
+            "name": "Opportunity cost and allocation"
+          },
+          {
+            "name": "Production possibility curves"
+          },
+          {
+            "name": "Economic systems"
+          }
+        ]
+      },
+      {
+        "name": "Economic data and relationships",
+        "objectives": [
+          "Interpret economic information in tables, graphs and concise calculations."
+        ],
+        "subtopics": [
+          {
+            "name": "Ratios and percentages"
+          },
+          {
+            "name": "Averages"
+          },
+          {
+            "name": "Schedules, charts and curves"
+          },
+          {
+            "name": "Interpretation of economic relationships"
+          }
+        ]
+      },
+      {
+        "name": "Demand, supply and prices",
+        "objectives": [
+          "Explain changes in demand and supply and calculate basic elasticity and equilibrium results."
+        ],
+        "subtopics": [
+          {
+            "name": "Demand and supply schedules"
+          },
+          {
+            "name": "Movement versus shifts"
+          },
+          {
+            "name": "Price elasticity"
+          },
+          {
+            "name": "Market equilibrium"
+          },
+          {
+            "name": "Price controls"
+          }
+        ]
+      },
+      {
+        "name": "Consumer behaviour",
+        "objectives": [
+          "Use utility concepts to explain how consumers allocate limited income."
+        ],
+        "subtopics": [
+          {
+            "name": "Total and marginal utility"
+          },
+          {
+            "name": "Diminishing marginal utility"
+          },
+          {
+            "name": "Consumer equilibrium"
+          },
+          {
+            "name": "Consumer surplus"
+          }
+        ]
+      },
+      {
+        "name": "Production and costs",
+        "objectives": [
+          "Analyse factor inputs, output, costs and revenues for a firm."
+        ],
+        "subtopics": [
+          {
+            "name": "Factors and rewards"
+          },
+          {
+            "name": "Division of labour and scale"
+          },
+          {
+            "name": "Short-run returns"
+          },
+          {
+            "name": "Cost curves"
+          },
+          {
+            "name": "Revenue and profit"
+          }
+        ]
+      },
+      {
+        "name": "Market structures and businesses",
+        "objectives": [
+          "Compare market structures and explain how ownership affects business decisions."
+        ],
+        "subtopics": [
+          {
+            "name": "Perfect competition and monopoly"
+          },
+          {
+            "name": "Differentiation and rivalry"
+          },
+          {
+            "name": "Partnerships, companies and cooperatives"
+          },
+          {
+            "name": "Public enterprises"
+          }
+        ]
+      },
+      {
+        "name": "Population and labour markets",
+        "objectives": [
+          "Analyse population change, labour supply and unemployment."
+        ],
+        "subtopics": [
+          {
+            "name": "Population structure and growth"
+          },
+          {
+            "name": "Labour mobility and productivity"
+          },
+          {
+            "name": "Wage determination"
+          },
+          {
+            "name": "Unemployment"
+          }
+        ]
+      },
+      {
+        "name": "National income and development",
+        "objectives": [
+          "Interpret output and income aggregates and distinguish growth from wider development."
+        ],
+        "subtopics": [
+          {
+            "name": "GDP and national income measures"
+          },
+          {
+            "name": "Circular flow"
+          },
+          {
+            "name": "Living standards"
+          },
+          {
+            "name": "Development indicators and policies"
+          }
+        ]
+      },
+      {
+        "name": "Money and finance",
+        "objectives": [
+          "Explain the roles of money, banks and financial institutions and analyse inflation and deflation."
+        ],
+        "subtopics": [
+          {
+            "name": "Functions and types of money"
+          },
+          {
+            "name": "Commercial and central banking"
+          },
+          {
+            "name": "Money and capital markets"
+          },
+          {
+            "name": "Inflation and monetary policy"
+          }
+        ]
+      },
+      {
+        "name": "Public finance",
+        "objectives": [
+          "Explain government spending, taxation and budgeting and assess their effects."
+        ],
+        "subtopics": [
+          {
+            "name": "Direct and indirect taxes"
+          },
+          {
+            "name": "Public revenue and spending"
+          },
+          {
+            "name": "Budget balance"
+          },
+          {
+            "name": "Public debt and fiscal policy"
+          }
+        ]
+      },
+      {
+        "name": "Nigeria and sectoral development",
+        "objectives": [
+          "Analyse how agriculture, industry and resources affect the Nigerian economy."
+        ],
+        "subtopics": [
+          {
+            "name": "Agricultural productivity"
+          },
+          {
+            "name": "Industrialisation"
+          },
+          {
+            "name": "Oil and mineral resources"
+          },
+          {
+            "name": "Sectoral contributions and diversification"
+          }
+        ]
+      },
+      {
+        "name": "Trade and regional cooperation",
+        "objectives": [
+          "Explain the gains from trade and assess major policies and institutions affecting international exchange."
+        ],
+        "subtopics": [
+          {
+            "name": "Comparative advantage"
+          },
+          {
+            "name": "Trade protection"
+          },
+          {
+            "name": "Exchange rates and balance of payments"
+          },
+          {
+            "name": "Regional integration and economic organisations"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "programme": "jamb_waec",
+    "subject": "Commerce",
+    "description": "APEX preparation outline based on JAMB IBASS and mirrored Nigerian WASSCE materials. Detailed WAEC coverage awaits first-party confirmation.",
+    "topics": [
+      {
+        "name": "Occupation and production",
+        "objectives": [
+          "Distinguish occupations and stages of production and explain the role of commerce in distribution."
+        ],
+        "subtopics": [
+          {
+            "name": "Industry and commercial services"
+          },
+          {
+            "name": "Direct and indirect services"
+          },
+          {
+            "name": "Factors and stages of production"
+          },
+          {
+            "name": "Specialisation"
+          }
+        ]
+      },
+      {
+        "name": "Domestic and international trade",
+        "objectives": [
+          "Compare routes for distributing goods and explain procedures and documentation in international trade."
+        ],
+        "subtopics": [
+          {
+            "name": "Wholesale and retail"
+          },
+          {
+            "name": "Channels of distribution"
+          },
+          {
+            "name": "Imports and exports"
+          },
+          {
+            "name": "Trade documents and terms"
+          },
+          {
+            "name": "Barriers to trade"
+          }
+        ]
+      },
+      {
+        "name": "Buying, selling and payments",
+        "objectives": [
+          "Explain common terms of sale, compare credit options and interpret transaction documents."
+        ],
+        "subtopics": [
+          {
+            "name": "Cash and credit sales"
+          },
+          {
+            "name": "Hire purchase and deferred payment"
+          },
+          {
+            "name": "Invoices and receipts"
+          },
+          {
+            "name": "Discounts and payment methods"
+          }
+        ]
+      },
+      {
+        "name": "Transport, communication and warehousing",
+        "objectives": [
+          "Select trade-support services and explain their effect on the movement of goods and information."
+        ],
+        "subtopics": [
+          {
+            "name": "Transport modes and documents"
+          },
+          {
+            "name": "Warehousing and stock handling"
+          },
+          {
+            "name": "Business communication"
+          },
+          {
+            "name": "Digital commerce"
+          }
+        ]
+      },
+      {
+        "name": "Insurance and commercial risk",
+        "objectives": [
+          "Distinguish key insurance principles and select appropriate cover for common commercial risks."
+        ],
+        "subtopics": [
+          {
+            "name": "Insurable interest and indemnity"
+          },
+          {
+            "name": "Main classes of insurance"
+          },
+          {
+            "name": "Premiums, policies and claims"
+          }
+        ]
+      },
+      {
+        "name": "Money, banking and investment",
+        "objectives": [
+          "Explain how banks, payments and capital markets support business activity."
+        ],
+        "subtopics": [
+          {
+            "name": "Money and exchange"
+          },
+          {
+            "name": "Bank services"
+          },
+          {
+            "name": "Electronic payment"
+          },
+          {
+            "name": "Stock exchange and securities"
+          }
+        ]
+      },
+      {
+        "name": "Business ownership and finance",
+        "objectives": [
+          "Compare business forms and determine appropriate sources of capital and credit."
+        ],
+        "subtopics": [
+          {
+            "name": "Sole ownership and partnerships"
+          },
+          {
+            "name": "Companies and cooperatives"
+          },
+          {
+            "name": "Public enterprises"
+          },
+          {
+            "name": "Internal and external finance"
+          }
+        ]
+      },
+      {
+        "name": "Management and marketing",
+        "objectives": [
+          "Apply basic management and marketing principles to business decisions and customer needs."
+        ],
+        "subtopics": [
+          {
+            "name": "Planning and organisation"
+          },
+          {
+            "name": "Leadership and control"
+          },
+          {
+            "name": "Marketing mix"
+          },
+          {
+            "name": "Advertising and consumer behaviour"
+          }
+        ]
+      },
+      {
+        "name": "Business law and consumer protection",
+        "objectives": [
+          "Identify basic requirements for commercial agreements and explain protection for consumers."
+        ],
+        "subtopics": [
+          {
+            "name": "Contracts and agency"
+          },
+          {
+            "name": "Sale of goods"
+          },
+          {
+            "name": "Consumer rights"
+          },
+          {
+            "name": "Business ethics and social responsibility"
+          }
+        ]
+      },
+      {
+        "name": "Trade institutions and business environment",
+        "objectives": [
+          "Explain how associations, trade organisations and the environment affect firms."
+        ],
+        "subtopics": [
+          {
+            "name": "Trade associations"
+          },
+          {
+            "name": "Chambers of commerce"
+          },
+          {
+            "name": "Business environment"
+          },
+          {
+            "name": "Regional economic cooperation"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "programme": "jamb_waec",
+    "subject": "Government",
+    "description": "APEX preparation outline based on JAMB IBASS and mirrored Nigerian WASSCE materials. Detailed WAEC coverage awaits first-party confirmation.",
+    "topics": [
+      {
+        "name": "Political concepts and authority",
+        "objectives": [
+          "Distinguish political concepts and explain how legitimacy and sovereignty affect the exercise of power."
+        ],
+        "subtopics": [
+          {
+            "name": "State and nation"
+          },
+          {
+            "name": "Power and authority"
+          },
+          {
+            "name": "Sovereignty and legitimacy"
+          },
+          {
+            "name": "Political culture and participation"
+          }
+        ]
+      },
+      {
+        "name": "Constitutions and governance",
+        "objectives": [
+          "Compare constitutional forms, systems of government and the distribution of power."
+        ],
+        "subtopics": [
+          {
+            "name": "Written and unwritten constitutions"
+          },
+          {
+            "name": "Federal and unitary systems"
+          },
+          {
+            "name": "Presidential and parliamentary systems"
+          },
+          {
+            "name": "Political ideologies"
+          }
+        ]
+      },
+      {
+        "name": "Institutions and checks on power",
+        "objectives": [
+          "Explain how the legislature, executive and judiciary function and interact."
+        ],
+        "subtopics": [
+          {
+            "name": "Lawmaking and oversight"
+          },
+          {
+            "name": "Executive responsibilities"
+          },
+          {
+            "name": "Courts and judicial independence"
+          },
+          {
+            "name": "Rule of law and separation of powers"
+          }
+        ]
+      },
+      {
+        "name": "Citizenship and elections",
+        "objectives": [
+          "Explain citizen rights, responsibilities and how electoral rules shape representation."
+        ],
+        "subtopics": [
+          {
+            "name": "Citizenship rights and duties"
+          },
+          {
+            "name": "Franchise and electoral systems"
+          },
+          {
+            "name": "Parties and party systems"
+          },
+          {
+            "name": "Election administration"
+          }
+        ]
+      },
+      {
+        "name": "Political participation and opinion",
+        "objectives": [
+          "Analyse how opinion, media and organised groups affect public decisions."
+        ],
+        "subtopics": [
+          {
+            "name": "Public opinion"
+          },
+          {
+            "name": "Pressure groups"
+          },
+          {
+            "name": "Political socialisation"
+          },
+          {
+            "name": "Parties and civil society"
+          }
+        ]
+      },
+      {
+        "name": "Public administration and local government",
+        "objectives": [
+          "Compare the roles and accountability of public institutions."
+        ],
+        "subtopics": [
+          {
+            "name": "Civil service"
+          },
+          {
+            "name": "Public commissions and corporations"
+          },
+          {
+            "name": "Local government functions and finance"
+          }
+        ]
+      },
+      {
+        "name": "Pre-colonial systems and colonial rule",
+        "objectives": [
+          "Compare selected Nigerian political systems and explain how colonial rule changed West African institutions."
+        ],
+        "subtopics": [
+          {
+            "name": "Hausa-Fulani, Yoruba and Igbo political systems"
+          },
+          {
+            "name": "Colonial administration"
+          },
+          {
+            "name": "Indirect rule"
+          },
+          {
+            "name": "Nationalism and decolonisation"
+          }
+        ]
+      },
+      {
+        "name": "Nigerian constitutional development",
+        "objectives": [
+          "Trace major constitutional changes and evaluate their effects on federal institutions and rights."
+        ],
+        "subtopics": [
+          {
+            "name": "Pre-independence constitutions"
+          },
+          {
+            "name": "Independence and republican arrangements"
+          },
+          {
+            "name": "Post-independence constitutions"
+          },
+          {
+            "name": "Federal institutions"
+          }
+        ]
+      },
+      {
+        "name": "Post-independence politics",
+        "objectives": [
+          "Explain major institutional changes and challenges in Nigerian government."
+        ],
+        "subtopics": [
+          {
+            "name": "Party politics and elections"
+          },
+          {
+            "name": "Federalism and minority issues"
+          },
+          {
+            "name": "Military government and civil rule"
+          },
+          {
+            "name": "Public accountability"
+          }
+        ]
+      },
+      {
+        "name": "Nigeria and international relations",
+        "objectives": [
+          "Relate Nigeria’s foreign-policy goals to its participation in international and regional organisations."
+        ],
+        "subtopics": [
+          {
+            "name": "Foreign-policy principles"
+          },
+          {
+            "name": "Nigeria and its neighbours"
+          },
+          {
+            "name": "ECOWAS and African Union"
+          },
+          {
+            "name": "United Nations and Commonwealth"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "programme": "jamb_waec",
+    "subject": "Geography",
+    "description": "APEX preparation outline based on JAMB IBASS and mirrored Nigerian WASSCE materials. Detailed WAEC coverage awaits first-party confirmation.",
+    "topics": [
+      {
+        "name": "Map skills and surveying",
+        "objectives": [
+          "Use scales, grid references, bearings and contours to interpret landscape and human activity."
+        ],
+        "subtopics": [
+          {
+            "name": "Map symbols and grid references"
+          },
+          {
+            "name": "Scale, area and distance"
+          },
+          {
+            "name": "Relief profiles and gradient"
+          },
+          {
+            "name": "Elementary surveying"
+          }
+        ]
+      },
+      {
+        "name": "Earth, rocks and tectonics",
+        "objectives": [
+          "Explain how Earth processes produce rocks and major landforms."
+        ],
+        "subtopics": [
+          {
+            "name": "Earth movements and time"
+          },
+          {
+            "name": "Rock types and cycles"
+          },
+          {
+            "name": "Plate movements"
+          },
+          {
+            "name": "Earthquakes and volcanoes"
+          }
+        ]
+      },
+      {
+        "name": "Surface processes and drainage",
+        "objectives": [
+          "Relate landforms to weathering, erosion, transport and deposition."
+        ],
+        "subtopics": [
+          {
+            "name": "Weathering and slope processes"
+          },
+          {
+            "name": "River basins and drainage patterns"
+          },
+          {
+            "name": "Coastal processes"
+          },
+          {
+            "name": "Wind and other landforming processes"
+          }
+        ]
+      },
+      {
+        "name": "Weather, climate and soils",
+        "objectives": [
+          "Interpret weather readings and explain how climate and soil influence ecosystems and activity."
+        ],
+        "subtopics": [
+          {
+            "name": "Weather instruments and charts"
+          },
+          {
+            "name": "Rainfall and pressure"
+          },
+          {
+            "name": "Climate regions"
+          },
+          {
+            "name": "Soil formation and characteristics"
+          },
+          {
+            "name": "Natural vegetation"
+          }
+        ]
+      },
+      {
+        "name": "Water and environmental resources",
+        "objectives": [
+          "Explain the geographic importance of water and resources and assess environmental risks."
+        ],
+        "subtopics": [
+          {
+            "name": "Oceans and inland water"
+          },
+          {
+            "name": "Hydrological processes"
+          },
+          {
+            "name": "Resources and conservation"
+          },
+          {
+            "name": "Erosion, flooding and pollution"
+          }
+        ]
+      },
+      {
+        "name": "Population and settlements",
+        "objectives": [
+          "Interpret population patterns and explain the location and growth of settlements."
+        ],
+        "subtopics": [
+          {
+            "name": "Population distribution and change"
+          },
+          {
+            "name": "Migration"
+          },
+          {
+            "name": "Settlement types and functions"
+          },
+          {
+            "name": "Urbanisation"
+          }
+        ]
+      },
+      {
+        "name": "Economic geography",
+        "objectives": [
+          "Analyse the location and distribution of major economic activities and transport links."
+        ],
+        "subtopics": [
+          {
+            "name": "Agriculture and fisheries"
+          },
+          {
+            "name": "Manufacturing and resource extraction"
+          },
+          {
+            "name": "Trade and transport"
+          },
+          {
+            "name": "Tourism and services"
+          }
+        ]
+      },
+      {
+        "name": "Nigeria’s regional geography",
+        "objectives": [
+          "Use maps and economic evidence to compare regions within Nigeria."
+        ],
+        "subtopics": [
+          {
+            "name": "Relief and drainage"
+          },
+          {
+            "name": "Climate and vegetation"
+          },
+          {
+            "name": "Population and settlement"
+          },
+          {
+            "name": "Agriculture, resources and transport"
+          }
+        ]
+      },
+      {
+        "name": "African regional geography",
+        "objectives": [
+          "Relate physical geography to economic and human patterns in selected African regions."
+        ],
+        "subtopics": [
+          {
+            "name": "African physical regions"
+          },
+          {
+            "name": "Major rivers and resources"
+          },
+          {
+            "name": "Regional agriculture and industry"
+          },
+          {
+            "name": "Trade and ECOWAS"
+          }
+        ]
+      },
+      {
+        "name": "Fieldwork and geographic data",
+        "objectives": [
+          "Plan a local survey and communicate geographically meaningful conclusions from data."
+        ],
+        "subtopics": [
+          {
+            "name": "Field sampling and observation"
+          },
+          {
+            "name": "Tables and graphs"
+          },
+          {
+            "name": "Sketch maps"
+          },
+          {
+            "name": "Interpreting findings and limitations"
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -4,7 +4,7 @@ import { BookOpen, ClipboardList, Plus, Save, Trash2, RefreshCw, ShieldCheck, Ch
 import { api, errorText } from "../../api";
 export const SUBJECTS = ["Mathematics", "Chemistry", "Physics", "Biology", "Agricultural Science", "Geography", "Business Studies", "Economics", "Accounting", "Government", "Christian Religious Studies", "French", "History", "Islamic Studies", "Literature-in-English", "Music", "Visual Arts", "Igbo", "Yoruba"];
 export const emptySyllabus = () => ({
-  programme: "OAU JUPEB", subject: "Mathematics", description: "", topics: []
+  programme: "oau_jupeb", subject: "Mathematics", description: "", topics: []
 });
 export const emptyQuestion = () => ({
   subject: "Mathematics", topic: "", text: "", options: ["", "", "", ""],

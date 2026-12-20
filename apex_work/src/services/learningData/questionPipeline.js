@@ -12,7 +12,7 @@ export function sourceStages(source, filters = {}) {
  const q=daily?'generatedQuestions':'questions';
  const match={...(!daily?{mode:source}:{}),...(filters.attemptId?{_id:filters.attemptId}:{}),...(filters.dateRange?{createdAt:filters.dateRange}:{})};
  return [{$match:match},
-  {$project:{_id:1,createdAt:1,updatedAt:1,submittedAt:1,generationStatus:1,subject:1,topicName:1,items:`$${q}`,answers:1}},
+  {$project:{_id:1,createdAt:1,updatedAt:1,submittedAt:1,generationStatus:1,programme:1,subject:1,topicName:1,items:`$${q}`,answers:1}},
   {$unwind:{path:'$items',includeArrayIndex:'questionIndex'}},
   ...(Number.isInteger(filters.questionIndex)?[{$match:{questionIndex:filters.questionIndex}}]:[]),
   {$set:{source:{$literal:source},key:{$concat:[source,':',stringId('$_id'),':',stringId('$questionIndex')]},
@@ -22,7 +22,7 @@ export function sourceStages(source, filters = {}) {
   {$set:{selectedIndex:{$cond:[{$eq:['$state','submitted']},daily?{$indexOfArray:[{$map:{input:{$ifNull:['$items.options',[]]},as:'o',in:{$trim:{input:'$$o'}}}},{$trim:{input:{$ifNull:['$rawAnswer.answer','']}}}]}:{$ifNull:['$rawAnswer',-1]},-1]}}},
   {$set:{outcome:{$cond:[{$and:[{$eq:['$state','submitted']},{$gte:['$selectedIndex',0]},{$lt:['$selectedIndex',{$size:{$ifNull:['$items.options',[]]}}]}]},{$cond:[{$eq:['$selectedIndex','$items.correctIndex']},'correct','incorrect']},'unanswered']}}},
   // Explicit allowlist: user identifier, raw profile fields, and free-text feedback never leave this pipeline.
-  {$project:{_id:0,key:1,source:1,createdAt:1,submittedAt:1,state:1,topicId:1,topicObjectId:1,outcome:1,selectedIndex:1,
+  {$project:{_id:0,key:1,source:1,createdAt:1,submittedAt:1,state:1,programme:1,topicId:1,topicObjectId:1,outcome:1,selectedIndex:1,
    subject:{$ifNull:[blank('$items.subject'),blank('$subject'),null]},topicName:{$ifNull:[blank(daily?'$items.topic':'$items.topicName'),blank('$topicName'),null]},
    text:'$items.text',options:'$items.options',correctIndex:'$items.correctIndex',explanation:'$items.explanation',objective:'$items.objective',coverageId:'$items.coverageId'}}
  ];
@@ -40,7 +40,7 @@ export function enrichStages(collections, filters={}){
   {$lookup:{from:collections.syllabus,localField:'topicObjectId',foreignField:'topics._id',as:'syllabuses'}},
   {$set:{syllabus:{$arrayElemAt:['$syllabuses',0]}}},
   {$set:{syllabusTopic:{$arrayElemAt:[{$filter:{input:{$ifNull:['$syllabus.topics',[]]},as:'t',cond:{$eq:['$$t._id','$topicObjectId']}}},0]}}},
-  {$set:{subject:{$ifNull:['$subject','$syllabus.subject','Unknown']},topicName:{$ifNull:['$topicName','$syllabusTopic.name','Unknown topic']}}},
+  {$set:{programme:{$ifNull:['$programme','$syllabus.programme',null]},subject:{$ifNull:['$subject','$syllabus.subject','Unknown']},topicName:{$ifNull:['$topicName','$syllabusTopic.name','Unknown topic']}}},
   {$lookup:{from:collections.review,localField:'key',foreignField:'key',as:'reviews'}},
   {$set:{review:{$arrayElemAt:['$reviews',0]}}},
   {$set:{reviewStatus:{$ifNull:['$review.status','pending']},difficulty:{$ifNull:['$review.difficulty','unrated']}}},

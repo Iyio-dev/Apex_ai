@@ -6,6 +6,8 @@ import jwt from 'jsonwebtoken';
 import app from '../src/app.js';
 import User from '../src/models/User.js';
 import Assessment from '../src/models/Assessment.js';
+import AcademicOverview from '../src/models/AcademicOverview.js';
+import AcademicProfile from '../src/models/AcademicProfile.js';
 import AIPractice from '../src/models/AIPractice.js';
 import {dateKey} from '../src/utils/date.js';
 
@@ -60,6 +62,88 @@ test('isolated student, editor and assessment workflows',async t=>{
   await t.test('five-question revision accepts all five selections',async()=>{
     const practice=await AIPractice.create({user:student.id,plan:plan._id,mode:'revision',questions:Array.from({length:5},()=>({text:'Review cells',topicId:topic._id,options:['A','B','C','D'],correctIndex:0}))});
     const r=await ac('/practice/'+practice.id+'/submit','POST',{answers:[0,0,0,0,0]});assert.equal(r.status,200);assert.equal((await r.json()).data.score,5);
+  });
+  await t.test('shared syllabus stays separate when a student switches programmes with the same subjects',async()=>{
+    const subjects=['Biology','Mathematics','Physics'];
+    const read=async(response,status=200)=>{
+      assert.equal(response.status,status,await response.clone().text());
+      return (await response.json()).data;
+    };
+    const records=[];
+    await AcademicProfile.updateOne({user:student.id},{$set:{programme:'OAU JUPEB'}});
+    await AcademicOverview.create({
+      user:student.id,answers:{goal:'Synthetic fixture'},
+      contextSnapshot:{profile:{programme:'OAU JUPEB',subjects}},
+      overview:{summary:'Advice for the original OAU programme'},
+    });
+    assert.match((await read(await ac('/overview/latest'))).overview.summary,/OAU/);
+
+    const availableBefore=await read(await ac('/programmes'));
+    assert.deepEqual(availableBefore.find(p=>p.id==='jamb_waec').subjects,[]);
+    await read(await ac('/profile','PUT',{programme:'jamb_waec',subjects}),400);
+    for(const subject of subjects){
+      records.push(await read(await ac('/syllabuses','POST',{
+        programme:'jamb_waec',subject,topics:[{name:'Shared '+subject,lectureCovered:false}],
+      },editor),201));
+    }
+    const sharedTopic=records[0].topics[0];
+    const available=await read(await ac('/programmes'));
+    assert.deepEqual(available.find(p=>p.id==='jamb_waec').subjects,subjects);
+    const preview=await read(await ac('/syllabuses/preview','POST',{programme:'jamb_waec',subjects}));
+    assert.equal(preview.length,3);
+    assert.ok(preview.every(record=>record.topics.length===1 && !record.topics[0].lectureCovered));
+    assert.deepEqual((await read(await ac('/syllabuses'))).map(s=>s.topics[0]._id),[topic._id]);
+    assert.equal((await ac('/syllabuses/'+records[0]._id)).status,404);
+
+    await read(await ac('/profile','PUT',{programme:'jamb_waec',subjects}));
+    assert.equal((await read(await ac('/profile'))).programmeId,'jamb_waec');
+    assert.equal((await read(await ac('/syllabuses/'+records[0]._id))).topics[0]._id,sharedTopic._id);
+    assert.equal((await ac('/progress/'+topic._id,'PUT',{understanding:4})).status,403);
+    await read(await ac('/progress/'+sharedTopic._id,'PUT',{understanding:4}));
+    assert.equal((await read(await ac('/statistics'))).syllabus.covered,3);
+    assert.ok(!(await read(await ac('/plans'))).results.some(result=>result._id===plan._id));
+    assert.equal((await ac('/plans/'+plan._id)).status,404);
+    assert.equal((await read(await ac('/overview/context'))).context.syllabusTopics.length,3);
+    assert.equal(await read(await ac('/overview/latest')),null);
+
+    const blocked=await ac('/assessments/daily');
+    assert.equal(blocked.status,409);
+    assert.equal((await blocked.json()).code,'DAILY_SELECTION_CHANGED');
+    assert.equal((await read(await ac('/dashboard'))).assessment.blockedUntilTomorrow,true);
+    const history=await read(await ac('/assessments/results/'+dateKey()));
+    assert.equal(history.programme,'OAU JUPEB');
+    assert.equal(history.score,5);
+    assert.equal((await read(await ac('/practice/scores'))).results[0].programme,'OAU JUPEB');
+
+    const sharedPlan=await read(await ac('/plans/ai-generate','POST',{days:7,minutesPerDay:30,breakDays:[]}),201);
+    assert.ok(sharedPlan.activities.length);
+    const sharedIds=new Set(records.map(syllabus=>syllabus.topics[0]._id));
+    assert.ok(sharedPlan.activities.every(activity=>sharedIds.has(activity.topic)));
+    const draft=await read(await ac('/practice/generate','POST',{planId:sharedPlan._id,activityId:sharedPlan.activities[0]._id,mode:'objective'}),201);
+    assert.equal(draft.generationStatus,'generating');
+
+    const newStudent=await register('SharedLearner');
+    await read(await ac('/profile','PUT',{programme:'jamb_waec',subjects},newStudent));
+    const fixture=Array.from({length:5},(_,i)=>({
+      text:'Shared synthetic question '+i,subject:'Biology',topicId:sharedTopic._id,topic:sharedTopic.name,
+      options:['A','B','C','D'],correctIndex:0,explanation:'Fixture',
+    }));
+    await Assessment.create({user:newStudent.id,day:dateKey(),programme:'jamb_waec',generatedQuestions:fixture});
+    const active=await read(await ac('/assessments/daily','GET',undefined,newStudent));
+    assert.equal(active.programme,'JAMB / WAEC');
+    assert.ok(active.questions.every(question=>!('correctIndex' in question)));
+    await read(await ac('/profile','PUT',{programme:'oau_jupeb',subjects},newStudent));
+    assert.equal((await ac('/assessments/daily','GET',undefined,newStudent)).status,409);
+    assert.equal((await ac('/assessments/daily','POST',{answers:active.questions.map(q=>({question:q._id,answer:'A'}))},newStudent)).status,409);
+
+    await read(await ac('/profile','PUT',{programme:'oau_jupeb',subjects}));
+    assert.match((await read(await ac('/overview/latest'))).overview.summary,/OAU/);
+    assert.equal((await ac('/practice/'+draft._id+'/continue','POST')).status,409);
+    assert.equal((await read(await ac('/progress')))[0].topic,topic._id);
+    assert.equal((await ac('/plans/'+plan._id)).status,200);
+    await read(await ac('/profile','PUT',{programme:'jamb_waec',subjects},newStudent));
+    const marked=await read(await ac('/assessments/daily','POST',{answers:active.questions.map(q=>({question:q._id,answer:'A'}))},newStudent));
+    assert.equal(marked.score,5);
   });
   await t.test('expired and signed-out sessions require authentication',async()=>{
     const expired=jwt.sign({id:student.id,version:0},process.env.JWT_SECRET,{expiresIn:-1});

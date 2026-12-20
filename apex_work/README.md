@@ -121,3 +121,15 @@ Deploy backend before frontend. Existing activity, syllabus, assessments, plans,
 This candidate accepts three or four distinct subjects. Existing four-subject accounts remain valid. The new admin-only Learning Data workspace (`/admin/data`) provides historical generated question exploration, review/curation, manual examples, approved-page JSONL export, explicit bank promotion, topic-performance summaries and privacy-minimized provider telemetry. Recent in-scope submitted practice performance informs the student-facing AI features. No automatic model training, raw AI prompt logging, destructive reseed, or forced subject migration is performed.
 
 Read [Learning Data Engine](docs/Learning%20Data%20Engine.md) for architecture, access, privacy, deployment and rollback instructions. Read `docs/Verification.txt` for actual test outcomes and blocked checks.
+
+## Academic programmes
+
+New and updated profiles save either `oau_jupeb` or `jamb_waec`. Existing JUPEB programme names still resolve to the OAU track and retain their topic IDs. OAU topics use lecturer coverage. JAMB / WAEC uses all topics from the selected subjects in the shared syllabus.
+
+Add approved JAMB / WAEC subjects in Content admin by selecting **JAMB / WAEC** when creating a syllabus, or import a reviewed JSON archive with `programme: "jamb_waec"` on each subject record. Use the structure of `data/syllabus-archive.json`. Run `npm run syllabus:dry-run -- --file=/path/to/shared-syllabus.json` first. Import intentionally with `npm run syllabus:import -- --file=/path/to/shared-syllabus.json` after configuring the intended database. The checkout includes the JUPEB archive. Existing import rules preserve topic IDs for matching topic names.
+
+Both tracks currently use the app's three-or-four-subject rule and multiple-choice assessments. Each student can open one daily assessment per date. If it belongs to a previous academic selection, the new selection becomes eligible for daily assessment tomorrow. Completed reviews remain in history.
+
+### Admin import on Render Free
+
+In APEX, sign in as an administrator and open **Content Admin → Syllabuses → Import JAMB / WAEC syllabus**. Select the reviewed JSON archive from your device and choose **Import syllabus**. The app uses its configured database connection and writes the JAMB / WAEC batch in one MongoDB transaction. Matching topic and subtopic IDs and unmatched entries are preserved. Once the import succeeds, the included subjects appear in the student profile picker.

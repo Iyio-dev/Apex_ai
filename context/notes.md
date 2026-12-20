@@ -1,0 +1,14 @@
+# Project notes
+
+- Future APEX work begins by reading the four context files. Record requested changes in proposed features before implementation and update the project records when the work is complete. See [the project workflow](../AGENTS.md).
+
+- The first expansion will offer OAU JUPEB and a combined JAMB / WAEC track. Tertiary curricula are deferred until syllabus content is available.
+- The current profile uses a free-text programme field. Syllabus lookup already matches by programme and subject, but lecturer-coverage checks and JUPEB-specific AI instructions are spread across student features. A profile selector alone would leave those flows tied to OAU rules.
+- Cross-feature compatibility checks are now part of the project workflow. The programme review identified separate curriculum filters, a per-user-per-day assessment constraint, and a subject-only overview lookup. See the compatibility table in the proposal.
+
+- Both tracks currently use the existing three-or-four-subject rule and shared multiple-choice practice. The JAMB / WAEC catalogue is loaded from database syllabus records, while OAU still uses lecturer coverage.
+- Existing assessments stay in history, and current plans and overview lookups are programme-scoped. The one-daily-assessment-per-date index is retained. A switch after a daily assessment is opened makes the new selection eligible for daily practice tomorrow.
+- Local tests used isolated MongoDB and synthetic question and syllabus records. The approved JAMB / WAEC archive is a separate rollout input.
+
+- Imported a nine-subject, 106-topic shared outline locally. The official WAEC subject list verified the subject names, while detailed topic coverage used mirror references because the first-party archive returned 404. This outline is provisional for WASSCE until the current source documents can be checked.
+- Admin upload uses the application’s existing MongoDB connection. It validates the supplied programme and does a non-destructive JAMB / WAEC merge in one MongoDB transaction. Render Shell access and database credentials in chat are unnecessary.

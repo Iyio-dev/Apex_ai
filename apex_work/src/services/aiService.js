@@ -16,7 +16,7 @@ const analysisSchema = z.object({
 
 function buildPrompt(data) {
   return `
-Analyze the following JUPEB student's academic progress.
+Analyze the student's progress in their selected programme.
 
 Student information:
 ${JSON.stringify(data)}
@@ -53,7 +53,7 @@ Rules:
 - Do not include additional fields.
 - Do not wrap the JSON inside another object.
 - Do not invent student data. Practice evidence is observed recent performance; small samples do not prove mastery.
-- Keep recommendations practical and relevant to JUPEB. Limit each list to 3 short entries, and currentPosition to 2 sentences.
+- Keep recommendations practical and relevant to the supplied programme and subjects. Limit each list to 3 short entries, and currentPosition to 2 sentences.
 `;
 }
 
@@ -85,7 +85,7 @@ export const analyzeAcademicProfile = async (data) => {
           role: "system",
           content: `
 You are APEX, an academic analysis assistant
-for JUPEB students studying their selected subjects.
+for students studying the programme and subjects in their academic profile.
 
 You must return valid JSON only.
 

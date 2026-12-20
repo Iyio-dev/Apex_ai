@@ -1,19 +1,16 @@
 import {MIN_SUBJECTS,MAX_SUBJECTS,validSubjectCount} from "../../lib/subjectPolicy";
 import { ApexLoader } from "../../components/ui/ApexLoader";
-import React, { createContext, useContext, useEffect, useState } from "react";
-import { NavLink, Navigate, Route, Routes, useNavigate } from "react-router-dom";
-import { LayoutDashboard, BookOpen, CalendarDays, ClipboardCheck, ChartNoAxesCombined, UserRound, BrainCircuit, LogOut, Menu, Plus, ArrowRight, CheckCircle2, Clock3, Target, Trash2, RefreshCw } from "lucide-react";
+import React, { useEffect, useState } from "react";
 import { api, errorText } from "../../api";
 import { useLoad } from "../../hooks/useLoad";
 import { Header } from "../../components/ui/Header";
-import { Metric } from "../../components/ui/Metric";
 import { Notice } from "../../components/ui/Notice";
-import { subjects, dateISO, prettyDate, cls } from "../../lib/format";
 export function Profile() {
-  const { data, loading, refresh } = useLoad("/academic/profile"),
+  const { data, error: profileError, loading, refresh } = useLoad("/academic/profile"),
+    { data: programmes, error: catalogueError, loading: loadingProgrammes } = useLoad("/academic/programmes"),
     [syllabusRecords, setSyllabusRecords] = useState([]),
     [form, setForm] = useState({
-      programme: "OAU JUPEB",
+      programme: "",
       subjects: [],
       goal: "",
       weeklyHours: 14,
@@ -26,7 +23,7 @@ export function Profile() {
   useEffect(() => {
     if (data)
       setForm({
-        programme: data.programme || "OAU JUPEB",
+        programme: data.programmeId || "",
         subjects: data.subjects || [],
         goal: data.goal || "",
         weeklyHours: data.weeklyHours ?? 14,
@@ -34,15 +31,25 @@ export function Profile() {
         weaknesses: data.weaknesses || [],
       });
   }, [data]);
+  const currentProgramme = programmes?.find(option => option.id === form.programme);
+  const subjects = currentProgramme?.subjects || [];
+  const canSave = Boolean(currentProgramme) && validSubjectCount(form.subjects) &&
+    form.subjects.every(subject => subjects.includes(subject));
   useEffect(() => {
     let active = true;
     setSyllabusRecords([]);
-    if (validSubjectCount(form.subjects)) api("/academic/syllabuses/preview", {method:"POST",body:{programme:form.programme,subjects:form.subjects}}).then(rows=>{if(active)setSyllabusRecords(rows);}).catch(e=>{if(active)setError(errorText(e));});
+    if (canSave) api("/academic/syllabuses/preview", {method:"POST",body:{programme:form.programme,subjects:form.subjects}}).then(rows=>{if(active)setSyllabusRecords(rows);}).catch(e=>{if(active)setError(errorText(e));});
     return ()=>{active=false;};
-  }, [form.programme, form.subjects]);
+  }, [canSave, form.programme, form.subjects]);
   const availableTopics = (Array.isArray(syllabusRecords) ? syllabusRecords : [])
-    .flatMap(s => (s.topics || []).filter(t => t.lectureCovered === true).map(t => ({ id: t._id, name: t.name, subject: s.subject })));
+    .flatMap(s => (s.topics || []).map(t => ({ id: t._id, name: t.name, subject: s.subject })));
   const update = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+  const changeProgramme = programme => {
+    setSyllabusRecords([]);
+    setError("");
+    setSuccess("");
+    setForm(f => ({ ...f, programme, subjects: [], strengths: [], weaknesses: [] }));
+  };
   const save = async (e) => {
     e.preventDefault();
     setBusy(true);
@@ -75,23 +82,24 @@ export function Profile() {
         title="Academic profile"
         subtitle="Set your subjects, goals and available study time."
       />
-      <Notice error={error} success={success} />
-      {loading ? (
+      <Notice error={error || profileError || catalogueError} success={success} />
+      {loading || loadingProgrammes ? (
         <ApexLoader message="Loading your academic profile" />
       ) : (
         <form className="panel max-w-3xl space-y-5" onSubmit={save}>
           <label className="block font-medium text-sm">
             Programme
-            <input
-              className="field mt-1"
-              value={form.programme}
-              onChange={(e) => update("programme", e.target.value)}
-              required
-            />
+            <select className="field mt-1" value={form.programme}
+              onChange={e => changeProgramme(e.target.value)} required>
+              <option value="" disabled>Choose your programme</option>
+              {(programmes || []).map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
+            </select>
           </label>
-          <fieldset>
+          {currentProgramme && subjects.length < MIN_SUBJECTS &&
+            <p className="muted">There are not enough syllabus subjects available for this programme yet.</p>}
+          <fieldset disabled={!currentProgramme || busy}>
             <legend className="font-medium text-sm mb-2">Select {MIN_SUBJECTS} or {MAX_SUBJECTS} subjects ({form.subjects.length}/{MAX_SUBJECTS})</legend>
-            <p className="muted text-sm mb-3">Changing subjects keeps previous results and progress. Unsubmitted assessments tied to removed topics may no longer be available.</p>
+            <p className="muted text-sm mb-3">Your previous results and progress are saved. If you already opened today’s assessment, a new academic selection can take effect for daily practice tomorrow.</p>
             <div className="flex flex-wrap gap-4">
               {subjects.map((s) => (
                 <label key={s} className="flex gap-2 items-center">
@@ -141,7 +149,7 @@ export function Profile() {
           {["strengths", "weaknesses"].map(field => (
             <fieldset key={field}>
               <legend className="font-medium text-sm mb-2">{field === "strengths" ? "Strong topics" : "Weak topics"}</legend>
-              <p className="muted text-sm mb-2">Select only topics your lecturer has covered.</p>
+              <p className="muted text-sm mb-2">Choose from the available syllabus topics for your subjects.</p>
               <div className="max-h-56 overflow-y-auto grid sm:grid-cols-2 gap-2">
                 {availableTopics.filter(t => form.subjects.includes(t.subject)).map(t => (
                   <label key={t.id} className="flex gap-2 items-start text-sm">
@@ -151,10 +159,10 @@ export function Profile() {
                   </label>
                 ))}
               </div>
-              {!availableTopics.length && <p className="muted text-sm">{!validSubjectCount(form.subjects) ? "Select three or four subjects first." : "No lecturer-covered topics available for your selection yet."}</p>}
+              {!availableTopics.length && <p className="muted text-sm">{!canSave ? "Select available subjects first." : "No syllabus topics are available for this selection yet."}</p>}
             </fieldset>
           ))}
-          <button className="btn" disabled={busy || !validSubjectCount(form.subjects)}>
+          <button className="btn" disabled={busy || !canSave || Boolean(profileError)}>
             {busy ? "Saving…" : "Save academic profile"}
           </button>
         </form>

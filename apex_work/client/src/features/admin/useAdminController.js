@@ -4,6 +4,7 @@ import { emptySyllabus, emptyQuestion } from "./adminUI";
 export function useAdminController() {
   const [allowed, setAllowed] = useState(null);
   const [syllabuses, setSyllabuses] = useState([]);
+  const [programmes, setProgrammes] = useState([]);
   const [questions, setQuestions] = useState([]);
   const [questionTotal, setQuestionTotal] = useState(0);
   const [tab, setTab] = useState("syllabus");
@@ -22,11 +23,13 @@ export function useAdminController() {
     try {
       await api("/academic/admin/access");
       setAllowed(true);
-      const [syl, qs] = await Promise.all([
+      const [syl, qs, catalogue] = await Promise.all([
         api("/academic/admin/syllabuses"),
-        api("/academic/questions?limit=100&offset=0")
+        api("/academic/questions?limit=100&offset=0"),
+        api("/academic/programmes")
       ]);
       setSyllabuses(Array.isArray(syl) ? syl : []);
+      setProgrammes(Array.isArray(catalogue) ? catalogue : []);
       setQuestions(qs?.results || []);
       setQuestionTotal(qs?.pagination?.total ?? qs?.results?.length ?? 0);
     } catch (e) {
@@ -37,7 +40,7 @@ export function useAdminController() {
   useEffect(() => { load(); }, [load]);
 
   const topics = useMemo(() => syllabuses.flatMap(s =>
-    (s.topics || []).map(t => ({ ...t, subject: s.subject, syllabusId: s._id }))
+    (s.topics || []).map(t => ({ ...t, subject: s.subject, programmeLabel: s.programmeLabel, syllabusId: s._id }))
   ), [syllabuses]);
   const filteredSyllabuses = syllabuses.filter(s =>
     `${s.subject} ${s.programme}`.toLowerCase().includes(search.toLowerCase())
@@ -51,7 +54,7 @@ export function useAdminController() {
 
   const editSyllabus = (item) => {
     setSyllabusForm({
-      programme: item.programme, subject: item.subject, description: item.description || "",
+      programme: item.programmeId || item.programme, subject: item.subject, description: item.description || "",
       topics: (item.topics || []).map(t => ({
         _id: t._id, name: t.name, description: t.description || "", courseCode: t.courseCode || "", courseTitle:t.courseTitle||"",
         difficulty: t.difficulty || "medium", estimatedHours: Number(t.estimatedHours ?? 2), lectureCovered: !!t.lectureCovered, predictedNext: !!t.predictedNext, objectives: t.objectives || [], requiredSkills:t.requiredSkills||[], questionTypes:t.questionTypes||[],
@@ -64,13 +67,14 @@ export function useAdminController() {
     e.preventDefault(); setSaving(true); setError(""); setSuccess("");
     try {
       if (!editingSyllabus && syllabuses.some(item =>
-        item.programme.toLowerCase() === syllabusForm.programme.trim().toLowerCase() &&
-        item.subject === syllabusForm.subject
+        item.programmeId === syllabusForm.programme &&
+        item.subject.toLowerCase() === syllabusForm.subject.trim().toLowerCase()
       )) {
         throw new Error("A syllabus already exists for this programme and subject. Edit the existing syllabus instead.");
       }
       const body = {
         ...syllabusForm,
+        subject: syllabusForm.subject.trim(),
         topics: syllabusForm.topics.map(t => ({
           ...t, estimatedHours: Number(t.estimatedHours || 0),
           objectives: (t.objectives || []).map(x=>x.trim()).filter(Boolean),
@@ -136,5 +140,5 @@ export function useAdminController() {
   const updateSubtopic = (ti, si, patch) => updateTopic(ti, {subtopics: syllabusForm.topics[ti].subtopics.map((st,i) => i === si ? {...st,...patch} : st)});
   const removeSubtopic = (ti, si) => updateTopic(ti, {subtopics: syllabusForm.topics[ti].subtopics.filter((_,i) => i !== si)});
 
-  return { allowed, syllabuses, questions, questionTotal, tab, setTab, syllabusForm, setSyllabusForm, questionForm, setQuestionForm, editingSyllabus, editingQuestion, search, setSearch, loading, saving, error, setError, success, setSuccess, load, topics, filteredSyllabuses, filteredQuestions, resetSyllabus, resetQuestion, editSyllabus, saveSyllabus, deleteSyllabus, editQuestion, saveQuestion, deleteQuestion, updateTopic, addTopic, removeTopic, addSubtopic, updateSubtopic, removeSubtopic };
+  return { allowed, programmes, syllabuses, questions, questionTotal, tab, setTab, syllabusForm, setSyllabusForm, questionForm, setQuestionForm, editingSyllabus, editingQuestion, search, setSearch, loading, saving, error, setError, success, setSuccess, load, topics, filteredSyllabuses, filteredQuestions, resetSyllabus, resetQuestion, editSyllabus, saveSyllabus, deleteSyllabus, editQuestion, saveQuestion, deleteQuestion, updateTopic, addTopic, removeTopic, addSubtopic, updateSubtopic, removeSubtopic };
 }
