@@ -60,3 +60,6 @@ Implemented locally — clearer interview prompts and example buttons, distribut
 
 ## Adaptive interviews
 Implemented — three editable suggestions, adaptive wording and follow-up questions to planning and overview using existing records without extra AI calls.
+
+## Workspace polish and festive branding
+Complete. Polished dashboard, plans and AI Overview on mobile and desktop. Added a December cap to the shared APEX mark.

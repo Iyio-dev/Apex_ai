@@ -14,3 +14,6 @@
 - Retested overview response normalization and the legacy array shape after the production retry failures.
 
 - Adaptive interviews passed 141 unit tests and the client production build. Source inspection confirmed existing context loads and final generation endpoints only.
+
+## Interface checks
+Client build and 141 tests passed. Local Chromium with fixture responses covered 320–1280px layouts, light and dark themes, saved and empty plans, setup toggling, overview selection and progress, and December/January branding. Live student records and provider generation were outside this UI check.

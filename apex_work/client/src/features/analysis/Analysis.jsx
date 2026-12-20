@@ -31,17 +31,20 @@ export function Analysis(){
  const question=questions[step];
  const prompt=question && overviewPrompts(interview,step===0?{}:answers)[question.id];
  return <>
-  <Header title="AI academic overview" subtitle="Personalized Start, Stop, Reduce and Reinforce guidance grounded in your academic records."/>
+  <Header title="Your study check-in" subtitle="Answer five questions to get practical next steps."/>
 
   <section className="panel space-y-4">
-   <p className="muted">APEX reviews your academic profile, topic progress, assessments and study plans. Answer five questions to add the context that your records cannot show. Your academic context and answers are sent to an approved AI provider (Groq or Cloudflare Workers AI) when you generate an overview. Avoid including sensitive personal details.</p>
+   <p className="muted text-sm">When you generate an overview, APEX shares your academic records and answers with Groq or Cloudflare Workers AI. Leave out sensitive details.</p>
    {question&&<div className="space-y-3">
-    <p className="font-semibold">Question {step+1} of {questions.length}</p>
+    <div className="overview-progress" aria-live="polite">
+      Question {step+1} of {questions.length}
+      <progress aria-label="Check-in progress" value={step+1} max={questions.length}/>
+    </div>
     <label htmlFor="overview-answer" className="block font-medium">{prompt?.question || question.question}</label>
     <textarea id="overview-answer" className="w-full rounded-lg border p-3 bg-transparent" rows={3} disabled={busy} maxLength={limits[question.id]} value={answers[question.id]||''} onChange={e=>setAnswers(a=>({...a,[question.id]:e.target.value}))}/>
-    <p className="muted text-sm">Choose an example to fill the answer, then edit it to fit your situation.</p>
+    <p className="muted text-sm">Pick an example and edit it above.</p>
     <div className="grid gap-2 lg:grid-cols-3">{prompt?.options.map(example=>
-      <button key={example} type="button" disabled={busy} className="btn-secondary text-left whitespace-normal"
+      <button key={example} type="button" disabled={busy} className="btn-secondary overview-choice" aria-pressed={answers[question.id]===example}
         onClick={()=>setAnswers(previous=>({...previous,[question.id]:example}))}>{example}</button>)}</div>
     {question.id==='availableTime' && <fieldset className="space-y-2">
       <legend>Exact study sessions (optional)</legend>
@@ -56,7 +59,7 @@ export function Analysis(){
       {invalidSlot && <p role="alert">Enter a date, 15–240 whole minutes and a topic for each session.</p>}
     </fieldset>}
     <div className="flex gap-3 flex-wrap">
-     <button className="btn" type="button" disabled={step===0||busy} onClick={()=>setStep(s=>s-1)}><ArrowLeft size={16}/> Back</button>
+     <button className="btn-secondary" type="button" disabled={step===0||busy} onClick={()=>setStep(s=>s-1)}><ArrowLeft size={16}/> Back</button>
      {step<questions.length-1?<button className="btn" type="button" disabled={(question.id==='availableTime'&&invalidSlot)||(answers[question.id]||'').trim().length<5} onClick={()=>setStep(s=>s+1)}>Next <ArrowRight size={16}/></button>:<button className="btn" type="button" disabled={busy||wait>0||questions.some(q=>(answers[q.id]||'').trim().length<5)} onClick={generate}><BrainCircuit size={16}/> {busy?'Generating…':wait>0?`Retry in ${wait}s`:retry?'Retry overview':'Generate my overview'}</button>}
     </div>
    </div>}

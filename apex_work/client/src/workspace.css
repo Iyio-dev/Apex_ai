@@ -1,0 +1,126 @@
+.apex-mark {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 30%;
+  background: linear-gradient(135deg, #158ad2, #2144a1);
+  color: white;
+  box-shadow: 0 3px 8px #164c9326;
+}
+.apex-hat {
+  position: absolute;
+  width: 91%;
+  top: -36%;
+  left: -21%;
+  transform: rotate(-26deg);
+  filter: drop-shadow(0 1px 1px #10224b47);
+  pointer-events: none;
+}
+.workspace-topbar .apex-mark { display: none }
+.workspace-nav { align-content: start; gap: 26px }
+.workspace-shell .muted { color: var(--ws-muted) }
+.workspace-shell :focus-visible {
+  outline: 3px solid var(--ws-blue);
+  outline-offset: 3px;
+}
+.workspace-shell :is(button, input, textarea, select, summary) { scroll-margin-block: 90px }
+.welcome-hero {
+  background: radial-gradient(circle at 94% 120%, #ffffff12 0 21%, transparent 21.2% 28%, #ffffff0d 28.2% 36%, transparent 36.2%),
+    linear-gradient(115deg, #153567, #1854a5 60%, #0786b5);
+  min-height: unset;
+  padding: clamp(20px, 3vw, 32px);
+}
+.welcome-hero h2 { font-size: clamp(25px, 3vw, 34px) }
+.dashboard-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+.dashboard-metrics .metric-card:nth-child(2) .metric-icon { background: #ede9fe; color: #6941ba }
+.dashboard-metrics .metric-card:nth-child(3) .metric-icon { background: #dcfce7; color: #047857 }
+.dashboard-metrics .metric-card:nth-child(4) .metric-icon { background: #fff1d6; color: #a45309 }
+
+.quick-plan { display: flex; gap: 8px; align-items: center }
+.workspace-content .quick-plan select { width: auto }
+.guided-plan { margin-bottom: 20px }
+.guided-plan > summary {
+  padding: 14px 16px;
+  border: 1px solid var(--ws-border);
+  border-radius: 14px;
+  background: var(--ws-surface);
+  color: var(--ws-blue);
+  cursor: pointer;
+  font-weight: 650;
+}
+.guided-plan[open] > summary { margin-bottom: 10px }
+.study-activity {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  border: 1px solid var(--ws-border);
+  border-radius: 14px;
+  padding: clamp(12px, 2vw, 22px);
+}
+.study-activity > div:first-child {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ws-border);
+}
+.study-activity > div:first-child p:first-child { font-weight: 700 }
+.study-activity li::marker { color: var(--ws-blue) }
+.overview-progress {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--ws-blue);
+}
+.overview-progress progress {
+  flex: 1;
+  width: 0;
+  height: 7px;
+  accent-color: var(--ws-blue);
+}
+.workspace-content .overview-choice {
+  justify-content: flex-start;
+  text-align: left;
+  line-height: 1.45;
+  font-size: 15px;
+}
+.workspace-content .overview-choice:is(:hover, [aria-pressed=true]) {
+  border-color: var(--ws-blue);
+  background: var(--ws-soft);
+  color: var(--ws-blue);
+}
+.workspace-content .overview-choice[aria-pressed=true] { box-shadow: inset 4px 0 var(--ws-blue) }
+@media (max-width: 1050px) {
+  .dashboard-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+@media (max-width: 850px) {
+  .workspace-topbar .apex-mark { display: inline-grid }
+  .workspace-topbar .workspace-kicker { display: none }
+  .workspace-topbar h1 { font-size: 16px }
+  .workspace-topbar > div { gap: 9px }
+  .workspace-menu { margin-right: 4px }
+  .dashboard-section-title { gap: 6px }
+  .dashboard-section-title h3 { font-size: 16px }
+}
+@media (max-width: 480px) {
+  .quick-plan { width: 100% }
+  .quick-plan .btn { flex: 1; padding-inline: 6px; font-size: 14px }
+  .dashboard-metrics .metric-card { padding: 12px }
+  .dashboard-metrics .metric-icon { width: 26px; height: 26px; flex: none }
+  .dashboard-metrics .metric-icon svg { width: 15px }
+}
+@media (max-width: 359px) {
+  .dashboard-metrics .metric-icon { display: none }
+  .dashboard-section-title .workspace-link { font-size: 12px }
+}
+.overview-progress progress {
+  appearance: none;
+  background: var(--ws-soft);
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.overview-progress progress::-webkit-progress-bar { background: var(--ws-soft) }
+.overview-progress progress::-webkit-progress-value { background: var(--ws-blue); border-radius: 8px }
+.overview-progress progress::-moz-progress-bar { background: var(--ws-blue); border-radius: 8px }

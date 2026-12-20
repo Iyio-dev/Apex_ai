@@ -20,3 +20,6 @@
 - Live testing exposed overview validation failures and rate limits. Request one structured insight per category, then normalize for existing consumers.
 
 - Both interviews derive suggestions in the browser from their existing scoped context. Display topic scores only with at least three answers. Templates suggest goals and allow student edits before submission.
+
+## Workspace polish
+BrandMark uses the device month. The guided planner stays mounted inside details to preserve drafts on collapse. Existing profile, dashboard, plan and overview API contracts and stored records are unchanged.
