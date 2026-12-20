@@ -38,12 +38,12 @@ export function Plans() {
   return (
     <>
       <Header
-        title="Study plans"
-        subtitle="Create a realistic schedule and log what you actually studied."
+        title="Quick plan"
+        subtitle="Build a schedule from your profile."
         action={
-          <div className="flex flex-wrap gap-2 items-center">
+          <div className="quick-plan">
             <select
-              className="field w-auto"
+              className="field w-auto" aria-label="Plan duration"
               value={days}
               onChange={(e) => setDays(Number(e.target.value))}
             >
@@ -66,13 +66,16 @@ export function Plans() {
               }
             >
               <Plus size={16} className="mr-2" />
-              Quick plan from profile
+              Create quick plan
             </button>
           </div>
         }
       />
       <Notice error={error || err} success={message} />
-      <AIPlanWizard onCreated={() => { setMessage("Study plan saved."); refresh(); }} />
+      <details className="guided-plan" open={!loading && !plans.length}>
+        <summary>Personalize a study plan</summary>
+        <AIPlanWizard onCreated={() => { setMessage("Study plan saved."); refresh(); }} />
+      </details>
       {loading ? (
         <ApexLoader message="Loading your study plans" />
       ) : plans.length === 0 ? (
@@ -95,7 +98,7 @@ export function Plans() {
                 </p>
               </div>
               <button
-                className="btn-secondary text-rose-600"
+                aria-label={`Delete ${p.name}`} className="btn-secondary text-rose-600"
                 disabled={busy}
                 onClick={() => {
                   if (window.confirm("Delete this study plan?"))
@@ -119,7 +122,7 @@ export function Plans() {
               {p.activities.map((a) => (
                 <div
                   key={a._id}
-                  className="border border-slate-100 rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                  className="study-activity"
                 >
                   <div>
                     <p className="font-medium">{a.title}</p>
@@ -131,7 +134,7 @@ export function Plans() {
                   <div className="mt-2 space-y-2">
                     <strong>{a.focusKind||"Study focus"}</strong>
                     <ul className="list-disc pl-5">{(a.assignedFocus||a.personalSubtopics||[]).map(name=><li key={name}>{name}</li>)}</ul>
-                    {(a.personalObjectives||[]).length>0&&<div className="text-sm"><strong>Your actionable study steps</strong><ul className="list-disc pl-5">{a.personalObjectives.map((x,i)=><li key={i}>{x}</li>)}</ul></div>}<ActivityObjectives topicId={a.topic}/><PracticePanel planId={p._id} activityId={a._id} topicId={a.topic} latestScore={latestByTopic.get(String(a.topic))} onSubmitted={refreshScores}/></div>
+                    {(a.personalObjectives||[]).length>0&&<div className="text-sm"><strong>Study steps</strong><ul className="list-disc pl-5">{a.personalObjectives.map((x,i)=><li key={i}>{x}</li>)}</ul></div>}<ActivityObjectives topicId={a.topic}/><PracticePanel planId={p._id} activityId={a._id} topicId={a.topic} latestScore={latestByTopic.get(String(a.topic))} onSubmitted={refreshScores}/></div>
                   <div className="flex flex-wrap gap-2">
                     <select
                       aria-label="Activity status"

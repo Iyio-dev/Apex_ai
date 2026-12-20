@@ -53,3 +53,6 @@ This inventory reflects the current workspace, including the programme compatibi
 - New structured overview responses use a first action, practice task and check per insight.
 
 - The five overview questions offer three editable responses each. Planning offers three profile-based templates and editable study notes. Questions adapt to the chosen goal and obstacles.
+
+## Student interface
+The dashboard links to plans when sessions remain. Guided setup starts collapsed for returning planners with saved plans. AI Overview highlights selected examples and shows progress. The shared mark displays a Christmas cap each December in local time.

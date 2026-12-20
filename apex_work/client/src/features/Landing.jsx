@@ -1,3 +1,4 @@
+import { BrandMark } from "../components/ui/BrandMark";
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, BrainCircuit, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, ClipboardCheck, GraduationCap, Moon, Play, Sun, Monitor, Sparkles, UserRound } from 'lucide-react';
@@ -16,7 +17,7 @@ export function Landing() {
   const Icon = current.Icon;
   return <div className="landing-page min-h-screen">
     <header className="landing-nav mx-auto max-w-6xl px-5 sm:px-8 py-5 flex items-center justify-between gap-3">
-      <Link to="/welcome" className="flex items-center gap-2 font-black text-2xl tracking-tight landing-title" aria-label="APEX home"><GraduationCap size={28} className="text-sky-500"/> APEX<span className="text-sky-500">.</span></Link>
+      <Link to="/welcome" className="flex items-center gap-2 font-black text-2xl tracking-tight landing-title" aria-label="APEX home"><BrandMark size={32}/> <span>APEX<span className="text-sky-500">.</span></span></Link>
       <div className="flex items-center gap-2 sm:gap-4">
         <div className="landing-theme" role="group" aria-label="Appearance">{[['light',Sun],['dark',Moon],['system',Monitor]].map(([value,ThemeIcon])=><button key={value} type="button" title={`${value} mode`} aria-label={`${value} mode`} aria-pressed={theme===value} className={theme===value?'selected':''} onClick={()=>setTheme(value)}><ThemeIcon size={16}/></button>)}</div>
         <Link to="/login" className="landing-login text-sm font-semibold px-2 sm:px-4 py-2">Log in</Link>
