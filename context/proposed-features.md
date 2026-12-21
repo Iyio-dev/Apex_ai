@@ -278,6 +278,13 @@ Make the existing APEX student web app installable and dependable on Android as 
 - Updated both Vercel proxy configs to the existing `Apex` service at `apex-k15z.onrender.com`. Updated README to distinguish that live service from the separate `apex-api-anjola` Blueprint definition. No Render or Vercel dashboard settings were changed.
 - The initial read-only `/ready` request through `apex-ai-blue.vercel.app` returned 404 before correcting the target. After both config files were changed to `apex-k15z.onrender.com`, the newest production deployments for both Vercel projects reached Ready and `/ready` through `apex-ai-blue.vercel.app` returned 200 with `database: connected`. The separate `apexai.app` request was blocked by a Cloudflare challenge, so its own domain was not independently health-checked.
 
+### Android personalization follow-on — requested 21 December 2026
+
+- Replace the generic Capacitor launcher icon with the same APEX brand icon used by the frontend.
+- Add a user-facing study notification timer/reminder to the Android experience. Exact reminder behavior is awaiting the owner's selection (daily chosen time, before plan sessions, or both).
+- Keep the approved app origin `apex-ai-blue.vercel.app`. Do not add unrelated native features.
+- Before completion, verify icon assets are used in the generated Android package, ensure reminder permission and scheduling behavior match Android requirements, and build a refreshed APK. Device notification delivery remains a runtime concern.
+
 ### Working agreement for phases
 
 - Keep this proposal as the shared source of intent. At the start of each follow-on session, read the four context files and update the phase status here before touching source code.
