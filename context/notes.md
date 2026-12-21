@@ -23,3 +23,5 @@
 
 ## Workspace polish
 BrandMark uses the device month. The guided planner stays mounted inside details to preserve drafts on collapse. Existing profile, dashboard, plan and overview API contracts and stored records are unchanged.
+
+- Product-facing title: “APEX | Study Planner for JUPEB, JAMB & WAEC”. Keep the student logo in the reusable BrandMark component, including loading states.

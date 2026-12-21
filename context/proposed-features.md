@@ -62,4 +62,4 @@ Implemented locally — clearer interview prompts and example buttons, distribut
 Implemented — three editable suggestions, adaptive wording and follow-up questions to planning and overview using existing records without extra AI calls.
 
 ## Workspace polish and festive branding
-Complete. Polished dashboard, plans and AI Overview on mobile and desktop. Added a December cap to the shared APEX mark.
+Complete. Polished dashboard, plans and AI Overview on mobile and desktop. Added a December cap to the shared APEX mark. Follow-up complete: the shared mark now appears in loading screens. The app title, public description, README, API package description and engineering audience now cover JUPEB, JAMB and WAEC students.
