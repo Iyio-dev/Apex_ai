@@ -233,23 +233,22 @@ Make the existing APEX student web app installable and dependable on Android as 
 - Not verified: installing the PWA, going offline and checking shell/cache behavior, signing out while offline, applying a waiting service-worker update, or reconnect recovery. The available browser session did not expose offline controls or a standalone installed mode. No local build or automated test suite ran in this environment.
 - **Phase 5 remains open** until offline and update behavior are exercised in a browser/device that supports those checks. Continue to Phase 6 only after the owner accepts this limitation or those runtime checks become available.
 
-**Phase 6 status** — In progress. Owner requested an Android APK and accepted the remaining Phase 5 gaps. Produce a debug APK for direct testing; a signed store release is out of scope.
+**Phase 6 status** — Debug APK built and delivered. The owner accepted the outstanding Phase 5 runtime gaps and asked to proceed without more checks.
 
-#### Phase 6 implementation plan
+#### Phase 6 implementation and result
 
-- Use app ID `com.apexai.app` and name `APEX AI`.
-- Point the debug WebView at `https://apex-ai-blue.vercel.app` so the existing same-origin HTTPS API proxy and cookie session remain in use. This hosted-content debug wrapper requires internet and is not a store-ready release; Capacitor documents `server.url` for live reload rather than production.
-- Do not add native permissions or plugins.
-- Build through GitHub Actions because this workspace has Java and Node but no Android SDK or adb. Upload the debug APK as a workflow artifact and retrieve it for the owner.
-- Keep source files limited to the Capacitor config and a reproducible APK build workflow; preserve the existing web/PWA setup.
+- Added `apex_work/client/capacitor.config.json` using app ID `com.apexai.app`, display name `APEX AI`, and only `https://apex-ai-blue.vercel.app` as the hosted app origin.
+- Added `.github/workflows/android-debug-apk.yml` to build a debug APK reproducibly on GitHub Actions. Capacitor 8 and Android API 36 are used because the runner SDK package feed did not provide API 37 required by Capacitor 9.
+- Build run 50767466006 succeeded on commit `ec7de337ecd9e619e58cd1cfa032a72a8eb53338`. The extracted APK was saved and delivered.
+- This is a debug WebView wrapper around hosted content: internet is required, no native permissions or plugins were added, and it is not signed for Play Store release. No device install or WebView runtime/authentication check was performed.
+- Phase 5's PWA installation, offline cache behavior, update activation, and reconnect recovery remain unverified as accepted by the owner. A separate release build and native device validation are still needed before store distribution.
 
-#### Phase 6 — Capacitor Android wrapper (follow-on)
+#### Phase 6 — Capacitor Android wrapper (completed for debug APK)
 
-- Begin only after Phase 5. Confirm Android application ID, display name, icons/splash assets, minimum Android version, signing/release ownership, and whether any native capabilities are genuinely needed.
-- Wrap the existing client with Capacitor and keep API/authentication origins explicit. If the current authentication flow depends on browser cookies, redirect origins, or browser-only storage, verify that flow in an Android WebView and add the smallest compatible change.
-- Keep native permissions out unless a specific student feature requires them. Do not add push notifications, offline assessment submission, or other new behavior as part of packaging.
-- Build and install a debug APK on a real Android device, check login/session/deep links and core study routes, then decide separately whether to publish to Google Play or distribute the APK. Confirm current store account and release requirements before publication.
-- **Exit check:** a signed, reproducible Android build can use the existing APEX account and API, with documented build/release steps and no unintended native permissions.
+- Package the existing hosted client with Capacitor while preserving the approved production origin, current API proxy, and cookie-based authentication design.
+- Keep native permissions and extra capabilities out unless a later student feature needs them.
+- Produce a retrievable debug APK and document its internet, signing, and validation limits.
+- **Exit check:** debug APK is built and available to the owner. This does not certify installed-device runtime or a store-ready release.
 
 ### Costs, limits, and risks
 
@@ -284,4 +283,4 @@ Make the existing APEX student web app installable and dependable on Android as 
 - Keep this proposal as the shared source of intent. At the start of each follow-on session, read the four context files and update the phase status here before touching source code.
 - Work one phase at a time. Record decisions, exact files/flows affected, checks run, and unresolved limitations in the context records before moving to the next phase.
 - Do not treat a planned check as completed evidence. State whether a finding came from source review, local build/test, browser/device runtime, or production observation.
-- Phase 1 source baseline and Phase 2 install identity are complete. Phase 3 is implemented and served from both Vercel production projects; its offline/update runtime checks remain open. Continue to Phase 4 mobile and installed-app behavior, then complete the consolidated runtime checks in Phase 5.
+- Phases 1–3 are implemented; Phase 4 received a brief mobile-oriented review and Phase 5 auth round-trip passed on the approved alias. Remaining PWA runtime checks were explicitly accepted as unverified. Phase 6 debug APK packaging is complete; device runtime and store release remain future work.
