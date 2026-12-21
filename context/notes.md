@@ -87,3 +87,11 @@ BrandMark uses the device month. The guided planner stays mounted inside details
 - Secure sign-in succeeded; session survived a reload; sign-out returned to the public landing; a post-sign-out visit to protected `/plans` redirected to `/login`. Signed-out `/auth/me` returned 401 as designed.
 - Source auth design uses a 7-day HttpOnly cookie, Secure in production and SameSite=Lax. Logout increments `tokenVersion` and clears the cookie. Do not repeat sign-in tests or expose credentials in notes.
 - Actual install, offline/cache isolation, update activation and reconnect recovery are still open. Current browser did not provide offline emulation or standalone mode; no local build/test ran. Keep Phase 5 open until those runtime checks are done.
+
+
+## Capacitor Android package — 21 December 2026
+
+- Package identity: `com.apexai.app`, display name `APEX AI`. The debug wrapper targets only `https://apex-ai-blue.vercel.app`; do not change the target to the other Vercel deployment without the owner's direction.
+- Android tooling is generated in GitHub Actions using Capacitor 8 and Android API 36. Capacitor 9 requested API 37, unavailable from the runner SDK package feed; the successful build uses Capacitor 8.
+- Workflow run 50767466006 succeeded on commit `ec7de337ecd9e619e58cd1cfa032a72a8eb53338`. The APK is an internet-dependent, hosted-content debug package, not a release-signed store app. Device installation and WebView runtime/auth behavior remain untested.
+- The PWA runtime gaps were accepted for packaging: install, actual offline/cache isolation, service-worker update activation, and reconnect recovery were not checked.
