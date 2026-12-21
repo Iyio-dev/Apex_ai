@@ -160,7 +160,7 @@ Make the existing APEX student web app installable and dependable on Android as 
 
 **Phase 1 decision:** keep the PWA on the current same-origin web deployment and retain the HttpOnly-cookie auth flow; use a static-shell-only offline promise. The two repository Vercel configs now agree on API/health/readiness proxy targets. Before rollout, verify which Vercel Root Directory is active and confirm that the production site and API use the expected HTTPS origin.
 
-**Phase 2 status** — Implementation in progress. Scope is the install manifest, matching APEX icons, and HTML platform metadata only. Service worker registration, caching, offline UI, install-specific UI, and native Capacitor files remain out of this phase.
+**Phase 2 status** — Implemented and production-served. The manifest, APEX icons, and HTML platform metadata are in place. Service worker registration, caching, offline UI, custom install UI, and native Capacitor files remain outside this phase.
 
 #### Phase 2 — PWA identity and installability
 
@@ -168,6 +168,15 @@ Make the existing APEX student web app installable and dependable on Android as 
 - Prepare valid brand icons for standard, maskable, and Apple touch-icon use where the chosen browser support requires them. Reuse APEX visual assets and verify the resulting crops and contrast.
 - Add document metadata and platform install guidance only where needed. Keep registration and sign-in paths intact, and make the standalone launch route resolve correctly after authentication.
 - **Exit check:** the deployed HTTPS site has valid manifest/icon responses and browsers can install and launch the app to the intended APEX route.
+
+#### Phase 2 implementation and verification
+
+- Added `client/public/manifest.webmanifest` with stable per-origin identity `/`, APEX name and short name, description, root launch URL/scope, standalone display, and matching theme/background colors.
+- Added PNG brand icons at 192×192 and 512×512 plus a 512×512 maskable variant. They use the existing APEX logo; the maskable artwork fills the square and keeps the mark in the safe center.
+- Linked the manifest from `client/index.html`; retained the SVG favicon and changed the Apple touch icon to the generated PNG. Added Apple standalone/title/status-bar metadata.
+- Both latest Vercel production projects rebuilt from the implementation commit and reached Ready. The manifest returned HTTP 200 with `application/manifest+json`; icon requests returned HTTP 200 with `image/png` on both `apex-ai-blue.vercel.app` and the latest `client` deployment URL.
+- No local build or test suite was run. A user installation on Android/iOS was not performed, so browser install UI and device icon rendering remain to be checked in Phase 5. No service worker or offline behavior was added.
+- The relative manifest ID `/` is scoped to each origin. Installing from `apexai.app` and `apex-ai-blue.vercel.app` creates separate origin identities; domain migration must be handled deliberately.
 
 #### Phase 3 — Service worker and safe offline behavior
 
@@ -233,4 +242,4 @@ Make the existing APEX student web app installable and dependable on Android as 
 - Keep this proposal as the shared source of intent. At the start of each follow-on session, read the four context files and update the phase status here before touching source code.
 - Work one phase at a time. Record decisions, exact files/flows affected, checks run, and unresolved limitations in the context records before moving to the next phase.
 - Do not treat a planned check as completed evidence. State whether a finding came from source review, local build/test, browser/device runtime, or production observation.
-- Keep this request at documentation and planning scope. The next implementation step is Phase 1 baseline inspection; implementation follows only after that baseline has been written down.
+- Phase 1 source baseline and Phase 2 install identity are documented and complete. The next implementation phase is Phase 3 service worker and safe offline behavior.
