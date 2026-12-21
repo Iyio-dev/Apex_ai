@@ -32,6 +32,14 @@ Client build and 141 tests passed. Local Chromium with fixture responses covered
 
 - Source inspection completed on 21 December 2026. The client is React 19 / React Router 7 / Vite 6; the inspected client entry, package and public paths show no PWA plugin, manifest, or service-worker registration. Search indexing was unavailable, so this finding is limited to inspected paths.
 - Auth uses a seven-day HttpOnly `apex_session` JWT cookie, Secure in production, SameSite=Lax; client fetch includes credentials and startup checks `/auth/me`. Theme preference uses localStorage; auth token is not written there in the inspected flow.
-- The root Vercel config proxies API/health routes to `apex-api-anjola.onrender.com`; `client/vercel.json` points to `apex-k15z.onrender.com`. Active Vercel root directory/config and live host behavior remain unverified and must be resolved before Phase 2.
+- Both `apex_work/vercel.json` and `apex_work/client/vercel.json` now proxy API/health/readiness routes to `apex-api-anjola.onrender.com`. Their JSON parses and route targets match. The nested client config uses `npm ci`; active Vercel Root Directory and live host behavior remain unverified.
 - Source-based decisions: keep same-origin deployment and cookie auth; offer cached public shell/static assets only while offline; do not cache private API traffic or queue student writes.
 - No build, tests, live deployment checks, or device installation were run in this documentation-only phase. No product behavior or source code changed.
+
+
+## Vercel config alignment follow-up
+
+- Aligned the API, health and readiness proxy destinations in both Vercel config files to `https://apex-api-anjola.onrender.com`.
+- Changed the nested client config from `npm install` to `npm ci`, using the existing client lockfile.
+- Updated the README to explain the root-directory-specific config paths and keep both pointed at the same API.
+- Parsed both files as JSON and confirmed all three proxy destinations match. No deploy or live Vercel dashboard check was performed; no production settings were changed.
