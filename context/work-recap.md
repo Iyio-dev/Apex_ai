@@ -19,3 +19,11 @@
 Client build and 141 tests passed. Local Chromium with fixture responses covered 320–1280px layouts, light and dark themes, saved and empty plans, setup toggling, overview selection and progress, and December/January branding. Live student records and provider generation were outside this UI check.
 
 - Extended shared APEX branding into loading screens and updated the HTML title, public description, README, API package description and engineering audience for JUPEB, JAMB and WAEC students. No application or database behavior changed.
+
+
+## Public landing and search visibility
+
+- Reworked the public APEX landing page with clearer explanations of OAU JUPEB and shared JAMB / WAEC study tracks, profile setup, assessments and practice, study plans, progress, and AI academic guidance. Added a descriptive walkthrough, FAQs, student-facing calls to action, and footer navigation. The preview is explicitly identified as illustrative, not live student data.
+- Added a canonical homepage, clearer title and description, Open Graph/Twitter share metadata, Organization and WebSite JSON-LD, an SVG favicon, robots.txt, and a homepage sitemap.
+- Personal and APEX social links remain deferred as requested by the owner.
+- Source review completed through GitHub. A local frontend production build could not be run: cloning from GitHub failed certificate validation in the execution environment. The code change therefore remains unverified by a build until a suitable CI check runs.
