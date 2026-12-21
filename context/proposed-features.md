@@ -199,6 +199,13 @@ Make the existing APEX student web app installable and dependable on Android as 
 
 **Phase 4 status** — In progress, scoped to `apex-ai-blue.vercel.app` only per the owner's direction. The separate `client` Vercel deployment and custom domains are out of scope for this phase.
 
+#### Phase 4 initial check — focused deployment
+
+- Browser inspection was limited to `https://apex-ai-blue.vercel.app`. The readiness route returned `{"success":true,"database":"connected"}`.
+- The home page remained on “Getting your academic space ready” for the unsigned session. The browser observed `/api/v1/auth/me` returning HTTP 401. A direct read of that endpoint returned valid JSON stating that authentication is required; source inspection of `App.jsx` shows session restoration should clear its loading state in `finally`. The mismatch needs investigation before student-facing mobile flows can be checked live.
+- Source review confirms responsive landing/auth classes and a mobile workspace quick-navigation bar with a collapsible “More” menu. This is source evidence only; no narrow viewport or installed-device check was available in the browser session.
+- No application code was changed. Continue Phase 4 after resolving the observed startup behavior; do not switch to the separate client project or custom domains.
+
 #### Phase 4 — Mobile and installed-app behavior
 
 - Review mobile layouts and key student flows in browser and standalone modes: landing, registration, login, session restore, dashboard, plans, assessments, syllabus, and AI pages.
