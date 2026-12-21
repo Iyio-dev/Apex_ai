@@ -42,7 +42,7 @@ jobs:
         run: npm ci
 
       - name: Install Capacitor Android tooling
-        run: npm install --no-save --package-lock=false @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8
+        run: npm install --no-save --package-lock=false @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/local-notifications@8
 
       - name: Build web client
         run: npm run build
