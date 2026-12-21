@@ -65,3 +65,8 @@ The dashboard links to plans when sessions remain. Guided setup starts collapsed
 - The public landing page explains the current OAU JUPEB and shared JAMB / WAEC tracks, the study tools, an account walkthrough, and the distinction between illustrative preview content and real student data.
 - The client HTML provides a concise title and description, canonical URL, social share metadata, Organization and WebSite structured data, and an APEX favicon. Public robots.txt and sitemap.xml files identify the public homepage for crawlers.
 - Personal and APEX social profile links are not yet published; the owner deferred supplying the profile URLs.
+
+## PWA identity
+
+- The Vite client serves a linked web app manifest with APEX name, standalone display, root launch/scope, theme colors, 192px and 512px PNG icons, and a maskable icon. Apple standalone metadata and touch icon are included.
+- Manifest and icon requests returned successful production responses from the Vercel deployments. Browser installation and device icon rendering have not been manually tested. Offline caching and service-worker behavior are not implemented yet.
