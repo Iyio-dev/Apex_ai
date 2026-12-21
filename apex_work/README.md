@@ -1,6 +1,6 @@
 # APEX
 
-APEX is a JUPEB study dashboard for Mathematics, Physics, Chemistry, and Biology. It helps students track syllabus topics, build study plans, complete assessments, and review personalized academic guidance.
+APEX is an academic planning workspace for JUPEB, JAMB and WAEC students. It helps learners organize syllabus topics, build study plans, complete assessments and review personalized academic guidance.
 
 ## Project structure
 

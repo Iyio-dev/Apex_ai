@@ -2,7 +2,7 @@
   "name": "apex-server",
   "version": "1.0.0",
   "private": true,
-  "description": "APEX JUPEB learning dashboard API",
+  "description": "APEX academic planning API for JUPEB, JAMB and WAEC students",
   "main": "src/server.js",
   "scripts": {
     "dev": "nodemon src/server.js",

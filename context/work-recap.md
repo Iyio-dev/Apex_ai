@@ -17,3 +17,5 @@
 
 ## Interface checks
 Client build and 141 tests passed. Local Chromium with fixture responses covered 320–1280px layouts, light and dark themes, saved and empty plans, setup toggling, overview selection and progress, and December/January branding. Live student records and provider generation were outside this UI check.
+
+- Extended shared APEX branding into loading screens and updated the HTML title, public description, README, API package description and engineering audience for JUPEB, JAMB and WAEC students. No application or database behavior changed.

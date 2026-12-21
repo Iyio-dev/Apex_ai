@@ -56,3 +56,5 @@ This inventory reflects the current workspace, including the programme compatibi
 
 ## Student interface
 The dashboard links to plans when sessions remain. Guided setup starts collapsed for returning planners with saved plans. AI Overview highlights selected examples and shows progress. The shared mark displays a Christmas cap each December in local time.
+
+- Shared APEX branding uses one reusable logo mark across the landing, authentication, student workspace and loading screens. The browser title and public description identify the JUPEB, JAMB and WAEC audience.
