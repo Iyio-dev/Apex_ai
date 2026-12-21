@@ -66,3 +66,11 @@ Client build and 141 tests passed. Local Chromium with fixture responses covered
 - Offline navigation falls back to the cached root app shell. The app shows connectivity status and explains that sign-in and student data require a network. Updates remain waiting until the user chooses Reload.
 - Both Vercel production deployments for commit `253e2be1b3c60408ab7dfc132a7e2b39aca66800` are Ready; both deployment-specific service-worker URLs returned HTTP 200.
 - No local build/tests or browser/device offline, logout/account-switch, or update checks were run. Production serving is verified; runtime offline guarantees remain open for Phase 5.
+
+
+## APEX PWA — Phase 4 initial mobile review (apex-ai-blue only)
+
+- The owner narrowed the target to `apex-ai-blue.vercel.app`; no other Vercel deployment or custom domain was inspected.
+- Live `/ready` reported the database connected. The root page stayed on “Getting your academic space ready” in the unsigned browser session. The observed auth request returned 401; a direct endpoint fetch returned expected JSON saying authentication is required. Source says session restore clears loading in a `finally` block, so the live stuck state is unresolved.
+- Source-only review found responsive landing and auth layouts, plus a mobile workspace quick-navigation bar and collapsible More menu. The browser run did not provide a narrow viewport or installed-device check, so mobile appearance and authenticated student flows are not verified.
+- No code change was made. Resolve the live startup discrepancy before continuing Phase 4 runtime checks. Continue using only the requested alias.
