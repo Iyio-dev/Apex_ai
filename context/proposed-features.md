@@ -213,7 +213,7 @@ Make the existing APEX student web app installable and dependable on Android as 
 - Confirm API calls still use the existing secure HTTPS origins and existing authentication behavior from an installed app.
 - **Exit check:** core account and study flows remain usable in a narrow mobile browser and installed PWA, including refresh and protected deep links.
 
-**Phase 5 status** — Public production and authentication round-trip checks passed on `apex-ai-blue.vercel.app`. Installation, actual offline behavior, and update activation remain unverified in the available browser.
+**Phase 5 status** — Public production and authentication round-trip checks passed on `apex-ai-blue.vercel.app`. Installation, actual offline behavior, and update activation remain unverified. The owner explicitly directs proceeding to Capacitor packaging without more PWA checks.
 
 #### Phase 5 — PWA verification and web rollout
 
@@ -232,6 +232,16 @@ Make the existing APEX student web app installable and dependable on Android as 
 - The deployed browser exposed a compact workspace layout with bottom quick navigation and a More control. The sign-in screen rendered and was exercised on the desktop-width view. No app code change was needed in this brief Phase 4 review.
 - Not verified: installing the PWA, going offline and checking shell/cache behavior, signing out while offline, applying a waiting service-worker update, or reconnect recovery. The available browser session did not expose offline controls or a standalone installed mode. No local build or automated test suite ran in this environment.
 - **Phase 5 remains open** until offline and update behavior are exercised in a browser/device that supports those checks. Continue to Phase 6 only after the owner accepts this limitation or those runtime checks become available.
+
+**Phase 6 status** — In progress. Owner requested an Android APK and accepted the remaining Phase 5 gaps. Produce a debug APK for direct testing; a signed store release is out of scope.
+
+#### Phase 6 implementation plan
+
+- Use app ID `com.apexai.app` and name `APEX AI`.
+- Point the debug WebView at `https://apex-ai-blue.vercel.app` so the existing same-origin HTTPS API proxy and cookie session remain in use. This hosted-content debug wrapper requires internet and is not a store-ready release; Capacitor documents `server.url` for live reload rather than production.
+- Do not add native permissions or plugins.
+- Build through GitHub Actions because this workspace has Java and Node but no Android SDK or adb. Upload the debug APK as a workflow artifact and retrieve it for the owner.
+- Keep source files limited to the Capacitor config and a reproducible APK build workflow; preserve the existing web/PWA setup.
 
 #### Phase 6 — Capacitor Android wrapper (follow-on)
 
