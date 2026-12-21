@@ -72,3 +72,10 @@ BrandMark uses the device month. The guided planner stays mounted inside details
 - It caches the root shell and assets referenced by its HTML, plus the manifest and APEX icons. Student data and writes remain network-dependent. The offline status notice says so directly.
 - Worker updates wait for the student to choose Reload. The current cache name is `apex-public-shell-v1`; bump it when changing cache rules so activation can remove the previous APEX shell cache.
 - Both Vercel production worker paths returned HTTP 200 and builds were Ready. Offline behavior, cache boundaries in a browser, sign-out/account switching, and update activation still need runtime verification.
+
+
+## PWA Phase 4 initial review
+
+- Phase 4 is scoped only to `apex-ai-blue.vercel.app`. Avoid checks or deployment work on the other Vercel project or the custom domains unless the owner changes scope.
+- The focused production `/ready` endpoint reports MongoDB connected, but the unsigned root browser remains on the session-restoration loader. The auth endpoint returns an expected 401 JSON response, and source `App.jsx` has a `finally` that should release loading. This runtime/source mismatch needs diagnosis before relying on mobile flows.
+- Mobile layout code exists for landing, auth, and the workspace bottom navigation. Its behavior has not been verified at a narrow viewport or in standalone mode.
