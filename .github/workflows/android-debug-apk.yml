@@ -51,6 +51,7 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
+          grep -R "capacitor-local-notifications" android/capacitor.settings.gradle android/app/capacitor.build.gradle
 
       - name: Apply APEX launcher icon
         run: |
