@@ -41,9 +41,9 @@ Set these variables in Render's environment settings:
 
 ### Vercel frontend
 
-Create a Vercel project from the project root. `vercel.json` installs the client dependencies, builds `client/`, publishes `client/dist/`, proxies `/api/v1`, `/health`, and `/ready` to Render, and sends app routes to the frontend entry page.
+Create the Vercel project with `apex_work/` as its Root Directory to use `vercel.json`. It installs the client dependencies, builds `client/`, publishes `client/dist/`, proxies `/api/v1`, `/health`, and `/ready` to Render, and sends app routes to the frontend entry page. If the Vercel Root Directory is instead `apex_work/client/`, that folder's `vercel.json` has equivalent routes and the same Render API target, with build paths relative to the client directory.
 
-The proxy currently points to `https://apex-api-anjola.onrender.com`. Confirm that this is the hostname Render assigns. If it differs, update the three destinations in `vercel.json` before deploying Vercel. Then set Render's `CLIENT_URL` to the exact Vercel HTTPS origin and redeploy the API. Leave `VITE_API_URL` unset so the browser uses the same-origin proxy.
+Both Vercel configs currently proxy to `https://apex-api-anjola.onrender.com`. Confirm that this is the hostname Render assigns. If it differs, update the three destinations in both config files before deploying Vercel. Then set Render's `CLIENT_URL` to the exact Vercel HTTPS origin and redeploy the API. Leave `VITE_API_URL` unset so the browser uses the same-origin proxy.
 
 Restrict staging access with the access controls available on the selected hosting plans. Configure Atlas network access for the Render service using the narrowest supported rule; do not allow access from every IP address.
 
