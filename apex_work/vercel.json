@@ -1,5 +1,5 @@
 {
-  "installCommand": "npm ci --prefix client",
+  "installCommand": "npm ci --prefix client && npm install --no-save --package-lock=false --prefix client @capacitor/core@8 @capacitor/local-notifications@8",
   "buildCommand": "npm run build --prefix client",
   "outputDirectory": "client/dist",
   "rewrites": [
