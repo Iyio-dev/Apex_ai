@@ -58,3 +58,10 @@ This inventory reflects the current workspace, including the programme compatibi
 The dashboard links to plans when sessions remain. Guided setup starts collapsed for returning planners with saved plans. AI Overview highlights selected examples and shows progress. The shared mark displays a Christmas cap each December in local time.
 
 - Shared APEX branding uses one reusable logo mark across the landing, authentication, student workspace and loading screens. The browser title and public description identify the JUPEB, JAMB and WAEC audience.
+
+
+## Public information and search
+
+- The public landing page explains the current OAU JUPEB and shared JAMB / WAEC tracks, the study tools, an account walkthrough, and the distinction between illustrative preview content and real student data.
+- The client HTML provides a concise title and description, canonical URL, social share metadata, Organization and WebSite structured data, and an APEX favicon. Public robots.txt and sitemap.xml files identify the public homepage for crawlers.
+- Personal and APEX social profile links are not yet published; the owner deferred supplying the profile URLs.
