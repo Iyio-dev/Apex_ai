@@ -100,9 +100,9 @@ Complete. Polished dashboard, plans and AI Overview on mobile and desktop. Added
 
 ### Repository-only Vercel config alignment
 
-**Status** — Implemented in repository configuration and documented. Both config files use the same Render API target. The active Vercel Root Directory and live deployment behavior remain unverified.
+**Status** — Implemented in repository configuration and documented. Both config files use the connected live Render API target (`apex-k15z.onrender.com`). The active Vercel Root Directory and live deployment behavior remain unverified.
 
-- Use `https://apex-api-anjola.onrender.com` for `/api/v1/*`, `/health`, and `/ready` in both `apex_work/vercel.json` and `apex_work/client/vercel.json`.
+- Use `https://apex-k15z.onrender.com` for `/api/v1/*`, `/health`, and `/ready` in both `apex_work/vercel.json` and `apex_work/client/vercel.json`.
 - Preserve each file's build/output paths relative to its own possible Vercel Root Directory. Use the client lockfile for deterministic install where the nested client config is active.
 - Keep the README's documented expected setup consistent with the root config.
 - Do not change Render services, Vercel dashboard settings, API code, or runtime environment variables. Live Vercel Root Directory and live API target remain unverified because dashboard access is unavailable here.
@@ -215,6 +215,16 @@ Make the existing APEX student web app installable and dependable on Android as 
 - **Student data:** do not alter models, database records, or API contracts for PWA installability. Cache invalidation must not affect saved plans, attempts, progress, or assessments.
 - **Accessibility and device behavior:** verify keyboard/viewport, safe areas, color/theme behavior, and screen-reader labels for any install/update/offline UI.
 - **Deployment:** make manifest, icons, and service-worker paths work under the actual site base path and hosting rewrites; confirm releases and rollbacks replace cached code safely.
+
+
+
+### Connected deployment inspection — 21 December 2026
+
+- Vercel lists two production projects linked to `Iyio-dev/Apex_ai`: `apex-ai` (aliases include `apex-ai-blue.vercel.app`) and `client` (aliases include `apexai.app` and `www.apexai.app`). Both latest production deployments are Ready from the config-alignment commit.
+- Both latest build logs show `npm ci` and `vite build`, matching the nested client config's effective commands. The Vercel project details tool did not return the configured Root Directory, so its exact setting remains unconfirmed.
+- Render lists `Apex` at `apex-k15z.onrender.com`, with its newest live backend deployment from 20 December and automatic deploys on commits. A separate `Apex_ai` service at `apex-ai-d7sd.onrender.com` is live on an older November release and has auto deploy disabled. The current Vercel custom-domain project is already associated in source with `apex-k15z`.
+- Updated both Vercel proxy configs to the existing `Apex` service at `apex-k15z.onrender.com`. Updated README to distinguish that live service from the separate `apex-api-anjola` Blueprint definition. No Render or Vercel dashboard settings were changed.
+- A read-only `/ready` request through `apex-ai-blue.vercel.app` returned 404 before the proxy target correction. The request through `apexai.app` was blocked by a Cloudflare challenge, so neither endpoint has a successful live health result yet.
 
 ### Working agreement for phases
 
