@@ -58,3 +58,9 @@ BrandMark uses the device month. The guided planner stays mounted inside details
 - Connected Render account shows `Apex` at `apex-k15z.onrender.com` with recent live deployment and auto deploy enabled. The separate `Apex_ai` at `apex-ai-d7sd.onrender.com` is an older live release with auto deploy off. Vercel config now targets `Apex`.
 - Project detail responses omit the Root Directory. Build logs show `npm ci` and Vite build, consistent with the client-root config, but do not establish the dashboard field conclusively.
 - After correcting both proxies to `apex-k15z.onrender.com`, both Vercel production deployments reached Ready, and `/ready` through `apex-ai-blue.vercel.app` returned 200 with `database: connected`. The apexai.app domain itself was not independently health-checked because its request received a Cloudflare challenge.
+
+## PWA Phase 2 notes
+
+- The manifest's relative `id` and root `start_url` establish an app identity per origin. The Vercel aliases `apexai.app` and `apex-ai-blue.vercel.app` therefore remain separate install identities.
+- PNG icons are generated from the shared APEX SVG mark: 192×192 any, 512×512 any, and 512×512 maskable with a full-bleed background and centered safe mark.
+- Production asset checks passed on the Vercel alias and latest client deployment URL. Device installation and visual rendering on Android/iOS are still open. No offline behavior yet.
