@@ -138,7 +138,7 @@ export function ReminderSettings() {
   );
 
   return (
-    <section className="panel max-w-3xl space-y-4" aria-labelledby="apex-reminders-title">
+    <section className="panel max-w-3xl space-y-4 mt-5" aria-labelledby="apex-reminders-title">
       <div className="flex items-start gap-3">
         <span className="activity-symbol"><Bell size={20} /></span>
         <div>
