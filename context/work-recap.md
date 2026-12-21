@@ -27,3 +27,11 @@ Client build and 141 tests passed. Local Chromium with fixture responses covered
 - Added a canonical homepage, clearer title and description, Open Graph/Twitter share metadata, Organization and WebSite JSON-LD, an SVG favicon, robots.txt, and a homepage sitemap.
 - Personal and APEX social links remain deferred as requested by the owner.
 - Source review completed through GitHub. A local clone/build was unavailable because the GitHub HTTPS connection failed certificate validation. Both Vercel checks (client and apex-ai) succeeded on the PR and merged commit; no separate automated test workflow ran.
+
+## APEX PWA — Phase 1 baseline
+
+- Source inspection completed on 21 December 2026. The client is React 19 / React Router 7 / Vite 6; the inspected client entry, package and public paths show no PWA plugin, manifest, or service-worker registration. Search indexing was unavailable, so this finding is limited to inspected paths.
+- Auth uses a seven-day HttpOnly `apex_session` JWT cookie, Secure in production, SameSite=Lax; client fetch includes credentials and startup checks `/auth/me`. Theme preference uses localStorage; auth token is not written there in the inspected flow.
+- The root Vercel config proxies API/health routes to `apex-api-anjola.onrender.com`; `client/vercel.json` points to `apex-k15z.onrender.com`. Active Vercel root directory/config and live host behavior remain unverified and must be resolved before Phase 2.
+- Source-based decisions: keep same-origin deployment and cookie auth; offer cached public shell/static assets only while offline; do not cache private API traffic or queue student writes.
+- No build, tests, live deployment checks, or device installation were run in this documentation-only phase. No product behavior or source code changed.
