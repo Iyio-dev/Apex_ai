@@ -23,17 +23,10 @@ function readSettings() {
     return defaults;
   }
 }
-function futureTime(time, dayOffset = 0) {
-  const [hour, minute] = time.split(":").map(Number);
-  const date = new Date();
-  date.setHours(hour, minute, 0, 0);
-  if (dayOffset || date <= new Date()) date.setDate(date.getDate() + dayOffset + (date <= new Date() && dayOffset === 0 ? 1 : 0));
-  return date;
-}
 function activityTime(activity, sessionTime) {
   const [hour, minute] = sessionTime.split(":").map(Number);
-  const date = new Date(activity.date);
-  date.setHours(hour, minute, 0, 0);
+  const [year, month, day] = String(activity.date).slice(0, 10).split("-").map(Number);
+  const date = new Date(year, month - 1, day, hour, minute, 0, 0);
   date.setMinutes(date.getMinutes() - 15);
   return date;
 }
@@ -82,14 +75,14 @@ export function ReminderSettings() {
       id: 810001,
       title: "Time for your APEX study session",
       body: "Your daily study reminder is here. Open APEX and keep moving toward your goal.",
-      schedule: { at: futureTime(next.studyTime), repeats: true, every: "day" },
+      schedule: { on: { hour: Number(next.studyTime.slice(0, 2)), minute: Number(next.studyTime.slice(3, 5)) }, repeats: true },
       isExactNotification: false,
     });
     if (next.dailyAssessment) notifications.push({
       id: 810002,
       title: "Your APEX daily assessment is ready",
       body: "Take today’s five-question assessment and keep track of your progress.",
-      schedule: { at: futureTime(next.assessmentTime), repeats: true, every: "day" },
+      schedule: { on: { hour: Number(next.assessmentTime.slice(0, 2)), minute: Number(next.assessmentTime.slice(3, 5)) }, repeats: true },
       isExactNotification: false,
     });
 
