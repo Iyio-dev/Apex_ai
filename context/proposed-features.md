@@ -281,9 +281,11 @@ Make the existing APEX student web app installable and dependable on Android as 
 ### Android personalization follow-on — requested 21 December 2026
 
 - Replace the generic Capacitor launcher icon with the same APEX brand icon used by the frontend.
-- Add a user-facing study notification timer/reminder to the Android experience. The owner selected all three: a daily study reminder at a chosen time, a reminder before study-plan sessions, and a daily-assessment reminder. Plan activities currently store dates but no start time; the app will provide a default session-time setting and schedule each plan reminder 15 minutes before that time on its activity date.
+- Add a user-facing study notification timer/reminder to the Android experience. The owner selected all three: a daily study reminder at a chosen time, a reminder before study-plan sessions, and a daily-assessment reminder. Plan activities currently store dates but no start time; the app provides an editable usual session-time setting and schedules each plan reminder 15 minutes before that time on its activity date.
 - Keep the approved app origin `apex-ai-blue.vercel.app`. Do not add unrelated native features.
-- Before completion, verify icon assets are used in the generated Android package, ensure reminder permission and scheduling behavior match Android requirements, and build a refreshed APK. Device notification delivery remains a runtime concern.
+- Completed: Android build uses the frontend APEX icon; Capacitor Local Notifications powers daily study, daily assessment, and plan-session reminders. The settings screen requests Android notification permission, uses inexact schedules to avoid special exact-alarm access, stores preferences locally, and explains the date-only plan timing model.
+- GitHub Actions APK build passed on commit `0dea689401c06b05cdb6aae43ed1dc4ff9c02093`; Vercel deployment reached Ready. The refreshed APK was delivered to the owner.
+- Device notification permission, actual delivery, reboot persistence, and reminder rescheduling after plan edits were not runtime-verified. The user can resave reminders from Academic Profile after editing a plan.
 
 ### Working agreement for phases
 
