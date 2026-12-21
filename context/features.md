@@ -83,3 +83,10 @@ The dashboard links to plans when sessions remain. Guided setup starts collapsed
 
 - On `apex-ai-blue.vercel.app`, sign-in succeeded, refresh restored the session, app sign-out returned to the public landing page, and opening the protected `/plans` path after sign-out redirected to login.
 - The signed-out `/api/v1/auth/me` request returned the expected 401 JSON. Student data and API traffic are not cached by the service worker according to source review; this cache boundary has not yet been exercised offline in a browser.
+
+
+## Capacitor Android package
+
+- Added a Capacitor 8 Android debug wrapper with application ID `com.apexai.app` and app name `APEX AI`. Its WebView targets only `https://apex-ai-blue.vercel.app` and keeps the existing same-origin HTTPS API and cookie authentication flow.
+- GitHub Actions built and uploaded the debug APK successfully on commit `ec7de337ecd9e619e58cd1cfa032a72a8eb53338` (run 50767466006). The APK is available as a direct test package; it is not release-signed or ready for Play Store publication.
+- The wrapper loads hosted content and therefore requires an internet connection. Android installation, WebView sign-in, navigation, and runtime behavior were not tested on a device.
