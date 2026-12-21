@@ -25,3 +25,12 @@
 BrandMark uses the device month. The guided planner stays mounted inside details to preserve drafts on collapse. Existing profile, dashboard, plan and overview API contracts and stored records are unchanged.
 
 - Product-facing title: “APEX | Study Planner for JUPEB, JAMB & WAEC”. Keep the student logo in the reusable BrandMark component, including loading states.
+
+
+## Public landing and search improvements
+
+- The public landing page now explains the supported OAU JUPEB and shared JAMB / WAEC study tracks and the current assessment, practice, planning, progress, and academic AI guidance features in student-facing language.
+- Search setup includes title and description metadata, a canonical homepage, Open Graph/Twitter metadata, Organization and WebSite structured data, a favicon, robots.txt, and a sitemap with the canonical homepage.
+- Social profile links are intentionally pending. The owner asked to discuss the exact personal and APEX profile URLs later; add only URLs they provide.
+- Google determines whether to show particular snippets, sitelinks, and AI Overviews. These changes clarify page content and discovery hints but do not guarantee a specific search result.
+- The GitHub API was used to inspect and update source. A local clone failed TLS certificate validation, so the frontend production build and automated checks have not yet run.
