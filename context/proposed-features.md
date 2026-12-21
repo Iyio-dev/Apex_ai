@@ -67,13 +67,13 @@ Complete. Polished dashboard, plans and AI Overview on mobile and desktop. Added
 
 ## Customer-focused landing page and search visibility
 
-**Status** — In progress.
+**Status** — Public landing and search improvements implemented. Personal and APEX social profile URLs were deferred by the owner and remain open for a later update.
 
 ### Requested scope
 
 - Rework the public landing page to clearly explain APEX to students and customers, including JUPEB, JAMB and WAEC audiences, what they can do, and how to get started.
 - Improve search and sharing metadata, semantic page content, crawlable site identity, and navigation cues so search engines can understand APEX and students can reach important public information.
-- Add verified personal and APEX social profiles to the site and organization identity once the owner supplies the public profile URLs.
+- Add verified personal and APEX social profiles to the site and organization identity once the owner supplies the public profile URLs. (Deferred by the owner for a later conversation.)
 
 ### Proposed design
 
@@ -82,6 +82,14 @@ Complete. Polished dashboard, plans and AI Overview on mobile and desktop. Added
 - Improve the HTML title, description, canonical and social preview metadata, brand identity markup, and crawler discovery files as supported by the current deployment.
 - Structure the public landing content with clear headings, direct internal links, readable text, accessible controls, and a descriptive FAQ or feature explanation only where it reflects current behavior.
 - Include social profile URLs only after they are provided and verified; do not publish guessed handles.
+
+### Implementation and verification
+
+- Expanded the public landing page with the current OAU JUPEB and shared JAMB / WAEC tracks, practical feature descriptions, an account walkthrough, and clear registration/login links.
+- Updated the HTML title, description, canonical URL, Open Graph and Twitter metadata, Organization and WebSite structured data, favicon, robots.txt, and sitemap.xml.
+- Social URLs were not added because the owner asked to discuss them later.
+- Source files were inspected through the GitHub connector. The execution environment could not clone the repository because its GitHub HTTPS connection failed certificate validation; the frontend build and automated checks therefore remain unverified.
+- Google chooses its snippet, sitelinks, and AI Overview. The page content and technical hints can improve clarity and discoverability but cannot guarantee a particular result.
 
 ### Compatibility review
 
