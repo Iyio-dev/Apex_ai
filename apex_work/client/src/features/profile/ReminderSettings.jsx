@@ -66,6 +66,8 @@ export function ReminderSettings() {
     let permission = await LocalNotifications.checkPermissions();
     if (permission.display !== "granted" && requestPermission) permission = await LocalNotifications.requestPermissions();
     if (permission.display !== "granted") throw new Error("Allow notifications for APEX in Android settings to turn reminders on.");
+    const enabledState = await LocalNotifications.areEnabled();
+    if (!enabledState.value) throw new Error("Notifications are turned off for APEX in Android settings. Turn them on, then save reminders again.");
 
     const previous = JSON.parse(localStorage.getItem(IDS_KEY) || "[]");
     if (previous.length) await LocalNotifications.cancel({ notifications: previous.map((id) => ({ id })) });
@@ -77,6 +79,7 @@ export function ReminderSettings() {
       body: "Your daily study reminder is here. Open APEX and keep moving toward your goal.",
       schedule: { on: { hour: Number(next.studyTime.slice(0, 2)), minute: Number(next.studyTime.slice(3, 5)) }, repeats: true },
       isExactNotification: false,
+      allowWhileIdle: true,
     });
     if (next.dailyAssessment) notifications.push({
       id: 810002,
@@ -84,6 +87,7 @@ export function ReminderSettings() {
       body: "Take today’s five-question assessment and keep track of your progress.",
       schedule: { on: { hour: Number(next.assessmentTime.slice(0, 2)), minute: Number(next.assessmentTime.slice(3, 5)) }, repeats: true },
       isExactNotification: false,
+      allowWhileIdle: true,
     });
 
     if (next.planSessions) {
@@ -102,13 +106,46 @@ export function ReminderSettings() {
             body: activity.title || "Open your study plan and get ready to study.",
             schedule: { at },
             isExactNotification: false,
+      allowWhileIdle: true,
           });
         }
       }
     }
 
     if (notifications.length) await LocalNotifications.schedule({ notifications });
+    const pending = await LocalNotifications.getPending();
+    const pendingIds = new Set((pending.notifications || []).map(({ id }) => id));
+    const scheduledCount = notifications.filter(({ id }) => pendingIds.has(id)).length;
+    if (scheduledCount !== notifications.length) throw new Error("Android did not keep all reminders scheduled. Check APEX notification settings and try again.");
     localStorage.setItem(IDS_KEY, JSON.stringify(notifications.map(({ id }) => id)));
+    return scheduledCount;
+  };
+
+  const sendTest = async () => {
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      let permission = await LocalNotifications.checkPermissions();
+      if (permission.display !== "granted") permission = await LocalNotifications.requestPermissions();
+      if (permission.display !== "granted") throw new Error("Allow notifications for APEX in Android settings, then try the test again.");
+      const enabledState = await LocalNotifications.areEnabled();
+      if (!enabledState.value) throw new Error("Notifications are turned off for APEX in Android settings.");
+      await LocalNotifications.cancel({ notifications: [{ id: 810099 }] });
+      await LocalNotifications.schedule({ notifications: [{
+        id: 810099,
+        title: "APEX test notification",
+        body: "Notifications are working on this phone.",
+        schedule: { at: new Date(Date.now() + 5000) },
+        isExactNotification: false,
+        allowWhileIdle: true,
+      }] });
+      setMessage("Test notification scheduled. It should appear in about 5 seconds.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not schedule a test notification.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const update = (key, value) => setSettings((current) => ({ ...current, [key]: value }));
@@ -118,9 +155,9 @@ export function ReminderSettings() {
     setError("");
     setMessage("");
     try {
-      await sync(settings);
+      const scheduledCount = await sync(settings);
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-      setMessage("Your APEX reminders are saved on this device.");
+      setMessage(`${scheduledCount} APEX reminder${scheduledCount === 1 ? "" : "s"} scheduled on this phone.`);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not save reminders.");
     } finally {
@@ -164,7 +201,10 @@ export function ReminderSettings() {
         </label>
         {timeField("Usual study session start time", "sessionTime")}
         <p className="muted text-xs">Study plans currently set a date, not a start time. Session reminders use this usual start time and fire 15 minutes before it. Times follow this phone’s local clock. Save reminders again after changing your study plan to refresh its session alerts.</p>
-        <button className="btn" disabled={!native || busy}><Clock3 size={16} className="mr-2" />{busy ? "Saving…" : "Save reminders"}</button>
+        <div className="flex flex-wrap gap-2">
+          <button className="btn" disabled={!native || busy}><Clock3 size={16} className="mr-2" />{busy ? "Saving…" : "Save reminders"}</button>
+          <button type="button" className="btn-secondary" disabled={!native || busy} onClick={sendTest}>Send test notification</button>
+        </div>
         {message && <p role="status" className="text-sm">{message}</p>}
         {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
       </form>
