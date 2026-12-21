@@ -8,6 +8,51 @@ import { Login } from "./features/auth/Login";
 import { Landing } from "./features/Landing";
 import { Shell } from "./layouts/Shell";
 import { ApexLoader } from "./components/ui/ApexLoader";
+function PwaStatusNotice() {
+  const [offline, setOffline] = useState(() => !navigator.onLine);
+  const [updateReady, setUpdateReady] = useState(false);
+
+  useEffect(() => {
+    const handleOnline = () => setOffline(false);
+    const handleOffline = () => setOffline(true);
+    const handleUpdateReady = () => setUpdateReady(true);
+
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+    window.addEventListener("apex:pwa-update-ready", handleUpdateReady);
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+      window.removeEventListener("apex:pwa-update-ready", handleUpdateReady);
+    };
+  }, []);
+
+  if (!offline && !updateReady) return null;
+
+  return (
+    <div
+      className="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-xl items-center justify-between gap-4 rounded-xl bg-slate-900 px-4 py-3 text-sm text-white shadow-xl"
+      role="status"
+      aria-live="polite"
+    >
+      <span>
+        {offline
+          ? "You're offline. The app shell may load, but sign-in and study data need a connection."
+          : "An APEX update is ready to install."}
+      </span>
+      {updateReady && (
+        <button
+          type="button"
+          className="shrink-0 rounded-lg bg-white/15 px-3 py-2 font-semibold hover:bg-white/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          onClick={() => window.dispatchEvent(new Event("apex:pwa-apply-update"))}
+        >
+          Reload
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function App() {
   const [user, setUser] = useState(null),
     [loading, setLoading] = useState(true);
@@ -29,6 +74,7 @@ export function App() {
   if (loading) return <ApexLoader fullscreen message="Getting your academic space ready" />;
   return (
     <Auth.Provider value={{ user, setUser, logout }}>
+      <PwaStatusNotice />
       <ToastHost />
       <BrowserRouter>
         <Routes>
