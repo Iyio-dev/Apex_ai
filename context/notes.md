@@ -34,3 +34,11 @@ BrandMark uses the device month. The guided planner stays mounted inside details
 - Social profile links are intentionally pending. The owner asked to discuss the exact personal and APEX profile URLs later; add only URLs they provide.
 - Google determines whether to show particular snippets, sitelinks, and AI Overviews. These changes clarify page content and discovery hints but do not guarantee a specific search result.
 - The GitHub API was used to inspect and update source. Local cloning failed TLS certificate validation, but both Vercel checks (client and apex-ai) passed on the merged commit. No separate automated test workflow ran.
+
+## APEX PWA baseline decisions
+
+- Keep current same-origin API proxy and HttpOnly cookie authentication for the PWA. Do not move session credentials to localStorage.
+- Limit initial offline behavior to safe static shell/assets. Protected API responses and student writes remain network-dependent.
+- Resolve the Vercel config mismatch before implementation: root `apex_work/vercel.json` targets `apex-api-anjola.onrender.com`, while `client/vercel.json` targets `apex-k15z.onrender.com`. The live project root and active target have not been checked.
+- Capacitor must be treated as separate follow-on validation because Android WebView cookie behavior and origin-security compatibility were not established by source inspection.
+- Phase 1 was source inspection only. No build, tests, production checks or code changes were made.
