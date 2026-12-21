@@ -1,0 +1,9 @@
+{
+  "appId": "com.apexai.app",
+  "appName": "APEX AI",
+  "webDir": "dist",
+  "server": {
+    "url": "https://apex-ai-blue.vercel.app",
+    "allowNavigation": ["apex-ai-blue.vercel.app"]
+  }
+}
