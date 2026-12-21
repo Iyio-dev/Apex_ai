@@ -79,3 +79,11 @@ BrandMark uses the device month. The guided planner stays mounted inside details
 - Phase 4 is scoped only to `apex-ai-blue.vercel.app`. Avoid checks or deployment work on the other Vercel project or the custom domains unless the owner changes scope.
 - The focused production `/ready` endpoint reports MongoDB connected. The unsigned root first showed the session-restoration loader while `/auth/me` returned the expected 401 JSON, then later loaded the public landing page. The cause of the delay is unknown.
 - Login and registration rendered. Mobile layout code exists for landing, auth, and workspace bottom navigation, but no narrow viewport or standalone behavior was verified.
+
+
+## PWA Phase 5 verification notes
+
+- Focused production target: `apex-ai-blue.vercel.app` only. Manifest, worker, and icons served successfully; `/ready` reports connected database.
+- Secure sign-in succeeded; session survived a reload; sign-out returned to the public landing; a post-sign-out visit to protected `/plans` redirected to `/login`. Signed-out `/auth/me` returned 401 as designed.
+- Source auth design uses a 7-day HttpOnly cookie, Secure in production and SameSite=Lax. Logout increments `tokenVersion` and clears the cookie. Do not repeat sign-in tests or expose credentials in notes.
+- Actual install, offline/cache isolation, update activation and reconnect recovery are still open. Current browser did not provide offline emulation or standalone mode; no local build/test ran. Keep Phase 5 open until those runtime checks are done.
