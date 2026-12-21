@@ -160,6 +160,8 @@ Make the existing APEX student web app installable and dependable on Android as 
 
 **Phase 1 decision:** keep the PWA on the current same-origin web deployment and retain the HttpOnly-cookie auth flow; use a static-shell-only offline promise. The two repository Vercel configs now agree on API/health/readiness proxy targets. Before rollout, verify which Vercel Root Directory is active and confirm that the production site and API use the expected HTTPS origin.
 
+**Phase 2 status** — Implementation in progress. Scope is the install manifest, matching APEX icons, and HTML platform metadata only. Service worker registration, caching, offline UI, install-specific UI, and native Capacitor files remain out of this phase.
+
 #### Phase 2 — PWA identity and installability
 
 - Add or correct the web app manifest, product name/short name, description, start URL, scope, display mode, orientation if justified, and app/theme colors.
