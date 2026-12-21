@@ -74,3 +74,12 @@ Client build and 141 tests passed. Local Chromium with fixture responses covered
 - Live `/ready` reported the database connected. The unsigned root initially displayed the session-restoration loader while `/api/v1/auth/me` returned 401; the page later cleared and rendered the public landing page. A direct auth endpoint read returned expected JSON requiring authentication. Cause of the observed delay is unknown.
 - The login and registration routes rendered in the same live session. Source review found responsive landing/auth layouts and a mobile workspace quick-navigation bar with a collapsible More menu. No narrow viewport or installed-device check was available, so these layouts and authenticated student flows remain unverified.
 - No code change was made. Phase 4 remains in progress for narrow-screen/standalone checks. Continue using only the requested alias.
+
+
+## APEX PWA — Phases 4–5 focused checks (apex-ai-blue only)
+
+- Kept all checks on `apex-ai-blue.vercel.app`. Its root, manifest, service worker, and three PNG icons returned HTTP 200; `/ready` returned 200 with database connected. Vercel's latest deployment for the docs commit is Ready; the source PWA commit was already production Ready.
+- Brief mobile pass showed a compact workspace dashboard with bottom quick navigation and More. Login/registration rendered; no clear PWA-specific fix was required. No code changed.
+- Secure browser sign-in succeeded. Refresh restored the signed-in session. Sign out returned to the public landing page, and opening `/plans` afterward redirected to login. The unsigned auth endpoint returned the expected 401 JSON. Source review confirms HttpOnly/Secure production cookie settings and token-version revocation on logout.
+- Still open: real PWA installation, offline shell/cache behavior, account/session behavior offline, service-worker update activation, and reconnect recovery. The available browser did not expose offline or standalone mode. No local tests/build ran.
+- Phase 5 remains open for those runtime checks. Do not move to Capacitor until they are verified or the owner explicitly accepts the remaining gap.
