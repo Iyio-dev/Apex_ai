@@ -58,3 +58,11 @@ Client build and 141 tests passed. Local Chromium with fixture responses covered
 - Added 192px and 512px PNG icons plus a 512px maskable icon based on the existing logo. Linked the manifest from `client/index.html`, kept the SVG favicon, and added the PNG Apple touch icon and standalone metadata.
 - Both latest Vercel production builds from the implementation commit reached Ready. On `apex-ai-blue.vercel.app` and the latest client deployment URL, the manifest returned 200 with `application/manifest+json`; PNG icon requests returned 200 with `image/png`.
 - No local tests or build were run. Android/iOS install prompts and icon rendering have not been manually verified. No service worker, offline cache, or offline UI was added. Continue with Phase 3.
+
+
+## APEX PWA — Phase 3 service worker and safe offline behavior
+
+- Added a production-only service worker and registration helper. It caches the public root shell, build assets linked from the shell, and explicit public manifest/icon files. API, health, readiness, cross-origin, and non-GET requests are excluded from cache handling.
+- Offline navigation falls back to the cached root app shell. The app shows connectivity status and explains that sign-in and student data require a network. Updates remain waiting until the user chooses Reload.
+- Both Vercel production deployments for commit `253e2be1b3c60408ab7dfc132a7e2b39aca66800` are Ready; both deployment-specific service-worker URLs returned HTTP 200.
+- No local build/tests or browser/device offline, logout/account-switch, or update checks were run. Production serving is verified; runtime offline guarantees remain open for Phase 5.
