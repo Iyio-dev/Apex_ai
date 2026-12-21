@@ -202,9 +202,9 @@ Make the existing APEX student web app installable and dependable on Android as 
 #### Phase 4 initial check — focused deployment
 
 - Browser inspection was limited to `https://apex-ai-blue.vercel.app`. The readiness route returned `{"success":true,"database":"connected"}`.
-- The home page remained on “Getting your academic space ready” for the unsigned session. The browser observed `/api/v1/auth/me` returning HTTP 401. A direct read of that endpoint returned valid JSON stating that authentication is required; source inspection of `App.jsx` shows session restoration should clear its loading state in `finally`. The mismatch needs investigation before student-facing mobile flows can be checked live.
-- Source review confirms responsive landing/auth classes and a mobile workspace quick-navigation bar with a collapsible “More” menu. This is source evidence only; no narrow viewport or installed-device check was available in the browser session.
-- No application code was changed. Continue Phase 4 after resolving the observed startup behavior; do not switch to the separate client project or custom domains.
+- The unsigned home page first showed “Getting your academic space ready” while `/api/v1/auth/me` returned HTTP 401. The endpoint returned valid JSON saying authentication is required. On a later observation, the loading state had cleared and the landing page rendered. The signed-out 401 is expected; the initial delay is observed but its cause was not established.
+- The login and registration routes rendered in the same live browser session. Source review confirms responsive landing/auth classes and a mobile workspace quick-navigation bar with a collapsible “More” menu. The browser did not provide a narrow viewport or installed-device view, so those layouts and authenticated student flows are not runtime-verified.
+- No application code was changed. Continue Phase 4 mobile/standalone checks on this alias only; do not switch to the separate client project or custom domains.
 
 #### Phase 4 — Mobile and installed-app behavior
 
