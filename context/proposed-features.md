@@ -224,7 +224,7 @@ Make the existing APEX student web app installable and dependable on Android as 
 - Both latest build logs show `npm ci` and `vite build`, matching the nested client config's effective commands. The Vercel project details tool did not return the configured Root Directory, so its exact setting remains unconfirmed.
 - Render lists `Apex` at `apex-k15z.onrender.com`, with its newest live backend deployment from 20 December and automatic deploys on commits. A separate `Apex_ai` service at `apex-ai-d7sd.onrender.com` is live on an older November release and has auto deploy disabled. The current Vercel custom-domain project is already associated in source with `apex-k15z`.
 - Updated both Vercel proxy configs to the existing `Apex` service at `apex-k15z.onrender.com`. Updated README to distinguish that live service from the separate `apex-api-anjola` Blueprint definition. No Render or Vercel dashboard settings were changed.
-- A read-only `/ready` request through `apex-ai-blue.vercel.app` returned 404 before the proxy target correction. The request through `apexai.app` was blocked by a Cloudflare challenge, so neither endpoint has a successful live health result yet.
+- The initial read-only `/ready` request through `apex-ai-blue.vercel.app` returned 404 before correcting the target. After both config files were changed to `apex-k15z.onrender.com`, the newest production deployments for both Vercel projects reached Ready and `/ready` through `apex-ai-blue.vercel.app` returned 200 with `database: connected`. The separate `apexai.app` request was blocked by a Cloudflare challenge, so its own domain was not independently health-checked.
 
 ### Working agreement for phases
 
