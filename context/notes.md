@@ -77,5 +77,5 @@ BrandMark uses the device month. The guided planner stays mounted inside details
 ## PWA Phase 4 initial review
 
 - Phase 4 is scoped only to `apex-ai-blue.vercel.app`. Avoid checks or deployment work on the other Vercel project or the custom domains unless the owner changes scope.
-- The focused production `/ready` endpoint reports MongoDB connected, but the unsigned root browser remains on the session-restoration loader. The auth endpoint returns an expected 401 JSON response, and source `App.jsx` has a `finally` that should release loading. This runtime/source mismatch needs diagnosis before relying on mobile flows.
-- Mobile layout code exists for landing, auth, and the workspace bottom navigation. Its behavior has not been verified at a narrow viewport or in standalone mode.
+- The focused production `/ready` endpoint reports MongoDB connected. The unsigned root first showed the session-restoration loader while `/auth/me` returned the expected 401 JSON, then later loaded the public landing page. The cause of the delay is unknown.
+- Login and registration rendered. Mobile layout code exists for landing, auth, and workspace bottom navigation, but no narrow viewport or standalone behavior was verified.
