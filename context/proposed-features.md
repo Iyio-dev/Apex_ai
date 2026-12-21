@@ -110,7 +110,7 @@ Complete. Polished dashboard, plans and AI Overview on mobile and desktop. Added
 
 ## APEX PWA and Android app readiness
 
-**Status** — Phase 1 source inspection is complete and recorded below. No PWA or application source code has been changed. The configured deployment route is understood from repository files, but the active Vercel project root, live host configuration, and live PWA headers have not been verified. Confirm those before Phase 2.
+**Status** — Phases 1 and 2 are complete. Phase 3 service-worker code is implemented and served by both Vercel production projects; production builds are Ready. Runtime offline, account-switching, and update behavior still need browser/device verification. The six-phase scope and evidence are recorded below.
 
 ### Goal
 
@@ -178,7 +178,7 @@ Make the existing APEX student web app installable and dependable on Android as 
 - No local build or test suite was run. A user installation on Android/iOS was not performed, so browser install UI and device icon rendering remain to be checked in Phase 5. No service worker or offline behavior was added.
 - The relative manifest ID `/` is scoped to each origin. Installing from `apexai.app` and `apex-ai-blue.vercel.app` creates separate origin identities; domain migration must be handled deliberately.
 
-**Phase 3 status** — Implementation in progress. The worker will use network-only behavior for API, health, and readiness requests; cache only the app shell and explicit static files; and show a clear offline state plus a user-controlled update/reload notice.
+**Phase 3 status** — Implemented and production-served. Both Vercel production projects built the Phase 3 commit successfully, and both serve `/service-worker.js` with HTTP 200. Offline navigation, cache isolation after sign-out/account switching, and update activation have not been runtime-tested.
 
 #### Phase 3 — Service worker and safe offline behavior
 
@@ -186,7 +186,16 @@ Make the existing APEX student web app installable and dependable on Android as 
 - Cache the app shell and explicitly selected versioned static assets only. Do not cache authenticated API responses, credentials, student profiles, plans, tests, answers, or AI output.
 - Handle offline navigation with a clear, branded status or fallback page that does not imply that private or server-backed features are available.
 - Ensure service worker registration and failures cannot block normal browser use, sign-in, or app startup.
-- **Exit check:** offline launch works for the defined shell case, protected data is not served from a stale shared cache, and a new deployment can replace old cached assets predictably.
+- **Exit check:** source review confirms only public shell/static assets are cached and API paths bypass the worker; production worker delivery is verified. Full offline launch, protected-route behavior, and update lifecycle remain pending the browser/device checks in Phase 5.
+
+#### Phase 3 implementation and production check
+
+- Added `client/public/service-worker.js`. It caches the root app shell, Vite assets referenced from the shell, and an explicit list of public icons/manifest files. API, health, readiness, non-GET requests, and cross-origin requests bypass cache handling.
+- Navigation is network-first. The root shell is saved for network failure; hashed build assets use cache-first; explicit stable public files use network-first with cached fallback. Activation removes older APEX shell caches when the cache name is advanced.
+- Added production-only, non-blocking registration in `client/src/pwa.js`. A waiting worker is announced to the app; the student chooses Reload to apply it.
+- Added an accessible connectivity/update status notice in `client/src/App.jsx`. It explicitly says sign-in and study data need a connection. No offline writes, private API caching, or background submission queue was added.
+- Both Vercel production projects built commit `253e2be1b3c60408ab7dfc132a7e2b39aca66800` with state Ready. The service-worker URL returned HTTP 200 from each project deployment.
+- No local build, automated tests, browser offline simulation, sign-out/account-switch check, or installed-device check was run. Production delivery is observed; cache behavior and user experience while offline still need runtime verification.
 
 #### Phase 4 — Mobile and installed-app behavior
 
@@ -244,4 +253,4 @@ Make the existing APEX student web app installable and dependable on Android as 
 - Keep this proposal as the shared source of intent. At the start of each follow-on session, read the four context files and update the phase status here before touching source code.
 - Work one phase at a time. Record decisions, exact files/flows affected, checks run, and unresolved limitations in the context records before moving to the next phase.
 - Do not treat a planned check as completed evidence. State whether a finding came from source review, local build/test, browser/device runtime, or production observation.
-- Phase 1 source baseline and Phase 2 install identity are documented and complete. The next implementation phase is Phase 3 service worker and safe offline behavior.
+- Phase 1 source baseline and Phase 2 install identity are complete. Phase 3 is implemented and served from both Vercel production projects; its offline/update runtime checks remain open. Continue to Phase 4 mobile and installed-app behavior, then complete the consolidated runtime checks in Phase 5.
