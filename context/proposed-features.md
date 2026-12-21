@@ -63,3 +63,28 @@ Implemented — three editable suggestions, adaptive wording and follow-up quest
 
 ## Workspace polish and festive branding
 Complete. Polished dashboard, plans and AI Overview on mobile and desktop. Added a December cap to the shared APEX mark. Follow-up complete: the shared mark now appears in loading screens. The app title, public description, README, API package description and engineering audience now cover JUPEB, JAMB and WAEC students.
+
+
+## Customer-focused landing page and search visibility
+
+**Status** — In progress.
+
+### Requested scope
+
+- Rework the public landing page to clearly explain APEX to students and customers, including JUPEB, JAMB and WAEC audiences, what they can do, and how to get started.
+- Improve search and sharing metadata, semantic page content, crawlable site identity, and navigation cues so search engines can understand APEX and students can reach important public information.
+- Add verified personal and APEX social profiles to the site and organization identity once the owner supplies the public profile URLs.
+
+### Proposed design
+
+- Preserve the current registration and sign-in paths, use student-focused copy and clear calls to action, and describe the existing syllabus, practice, study planning, progress, and AI guidance features without promising exam results.
+- Keep the app’s actual programme scope explicit: OAU JUPEB and the shared JAMB / WAEC track. Avoid inventing standalone programme pages or feature behavior that the current app does not provide.
+- Improve the HTML title, description, canonical and social preview metadata, brand identity markup, and crawler discovery files as supported by the current deployment.
+- Structure the public landing content with clear headings, direct internal links, readable text, accessible controls, and a descriptive FAQ or feature explanation only where it reflects current behavior.
+- Include social profile URLs only after they are provided and verified; do not publish guessed handles.
+
+### Compatibility review
+
+- Trace the public route, account routes, landing interactions, metadata source and Vercel routing. Keep authentication and protected student routes unchanged.
+- Check that crawlable public information does not expose private student data or claim that illustrative preview data is live.
+- Verify the frontend production build and any available SEO or route checks. Google controls actual snippets, sitelinks, and AI Overview presentation; code changes can improve clarity and crawlability but cannot guarantee those display features.
