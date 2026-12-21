@@ -51,3 +51,10 @@ Client build and 141 tests passed. Local Chromium with fixture responses covered
 - Render's live `Apex` service is `apex-k15z.onrender.com`; its latest backend deployment is from 20 December and auto-deploy is enabled. A separate `Apex_ai` service (`apex-ai-d7sd.onrender.com`) is an older live release with auto-deploy disabled. The frontend configs now target `Apex`.
 - Vercel project metadata did not expose Root Directory. Build commands match the nested client config, but the exact dashboard setting remains unconfirmed.
 - After correcting both Vercel configs to `apex-k15z.onrender.com`, both latest Vercel production deployments reached Ready. A follow-up `/ready` request through `apex-ai-blue.vercel.app` returned 200 with `database: connected`. The `apexai.app` domain itself was not independently checked because its request received a Cloudflare challenge.
+
+## APEX PWA — Phase 2 identity and installability
+
+- Added `client/public/manifest.webmanifest` with stable per-origin ID, standalone display, root start URL/scope, colors, and APEX branding.
+- Added 192px and 512px PNG icons plus a 512px maskable icon based on the existing logo. Linked the manifest from `client/index.html`, kept the SVG favicon, and added the PNG Apple touch icon and standalone metadata.
+- Both latest Vercel production builds from the implementation commit reached Ready. On `apex-ai-blue.vercel.app` and the latest client deployment URL, the manifest returned 200 with `application/manifest+json`; PNG icon requests returned 200 with `image/png`.
+- No local tests or build were run. Android/iOS install prompts and icon rendering have not been manually verified. No service worker, offline cache, or offline UI was added. Continue with Phase 3.
