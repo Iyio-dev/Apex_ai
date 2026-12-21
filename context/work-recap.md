@@ -32,14 +32,22 @@ Client build and 141 tests passed. Local Chromium with fixture responses covered
 
 - Source inspection completed on 21 December 2026. The client is React 19 / React Router 7 / Vite 6; the inspected client entry, package and public paths show no PWA plugin, manifest, or service-worker registration. Search indexing was unavailable, so this finding is limited to inspected paths.
 - Auth uses a seven-day HttpOnly `apex_session` JWT cookie, Secure in production, SameSite=Lax; client fetch includes credentials and startup checks `/auth/me`. Theme preference uses localStorage; auth token is not written there in the inspected flow.
-- Both `apex_work/vercel.json` and `apex_work/client/vercel.json` now proxy API/health/readiness routes to `apex-api-anjola.onrender.com`. Their JSON parses and route targets match. The nested client config uses `npm ci`; active Vercel Root Directory and live host behavior remain unverified.
+- Both `apex_work/vercel.json` and `apex_work/client/vercel.json` now proxy API/health/readiness routes to the live Render `Apex` service at `apex-k15z.onrender.com`. Their JSON parses and route targets match. The nested client config uses `npm ci`; active Vercel Root Directory and live host behavior remain unverified.
 - Source-based decisions: keep same-origin deployment and cookie auth; offer cached public shell/static assets only while offline; do not cache private API traffic or queue student writes.
 - No build, tests, live deployment checks, or device installation were run in this documentation-only phase. No product behavior or source code changed.
 
 
 ## Vercel config alignment follow-up
 
-- Aligned the API, health and readiness proxy destinations in both Vercel config files to `https://apex-api-anjola.onrender.com`.
+- Aligned the API, health and readiness proxy destinations in both Vercel config files to the connected live Render `Apex` service at `https://apex-k15z.onrender.com`.
 - Changed the nested client config from `npm install` to `npm ci`, using the existing client lockfile.
 - Updated the README to explain the root-directory-specific config paths and keep both pointed at the same API.
 - Parsed both files as JSON and confirmed all three proxy destinations match. No deploy or live Vercel dashboard check was performed; no production settings were changed.
+
+
+## Connected Vercel and Render check
+
+- Vercel has two production projects linked to the repo: `apex-ai` (including `apex-ai-blue.vercel.app`) and `client` (including `apexai.app` and `www.apexai.app`). Their latest production builds are Ready from the config-alignment commit; build logs show `npm ci` and `vite build`.
+- Render's live `Apex` service is `apex-k15z.onrender.com`; its latest backend deployment is from 20 December and auto-deploy is enabled. A separate `Apex_ai` service (`apex-ai-d7sd.onrender.com`) is an older live release with auto-deploy disabled. The frontend configs now target `Apex`.
+- Vercel project metadata did not expose Root Directory. Build commands match the nested client config, but the exact dashboard setting remains unconfirmed.
+- A `/ready` request on `apex-ai-blue.vercel.app` returned 404 before the proxy target was corrected; `apexai.app` health checking hit a Cloudflare challenge. Live health is not verified yet.
