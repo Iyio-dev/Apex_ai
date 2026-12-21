@@ -100,3 +100,12 @@ Client build and 141 tests passed. Local Chromium with fixture responses covered
 - Added Capacitor Local Notifications to the GitHub Actions build and Vercel install commands so the remote frontend can call the Android bridge. The latest Vercel project deployment reached Ready for commit `0dea689401c06b05cdb6aae43ed1dc4ff9c02093`.
 - GitHub Actions run 50875169070 successfully built the web bundle, generated Android, applied the APEX icon, and assembled/uploaded the APK. APK: `apex-ai-android-reminders.apk` (5,375,341 bytes; SHA-256 `82b67ddbc24ffb520c8dbf0cfd7d004057f6cd8fee5f083f97a5726384348a52`).
 - No device-side notification permission, delivery, reboot persistence, or plan-change refresh check was performed for this new build. Users should save reminders again after editing their study plan to refresh one-time session alerts.
+
+
+## LocalNotifications plugin registration fix — 21 December 2026
+
+- Root cause: `@capacitor/local-notifications` had been installed with `--no-save`, so Capacitor sync did not discover/register its Android plugin. The frontend import compiled, but native calls failed with “plugin is not implemented on android.”
+- Declared `@capacitor/core` and `@capacitor/local-notifications` as client dependencies and added the complete npm lockfile. Restored reproducible `npm ci` installs in the Android workflow and both Vercel configs.
+- The Android workflow now verifies that `capacitor-local-notifications` appears in generated Android Gradle plugin settings before building.
+- Clean `npm ci`, Vite build, Capacitor sync, Android plugin compile, launcher-icon application, and debug APK build succeeded in run 50879137893 on commit `5d35dcc0aa59eee50ff97e1e10bdf51b4e343496`. Gradle logs show the `capacitor-local-notifications` module compiling. The fixed APK replaced the prior Library version.
+- Remaining: install this fixed APK (uninstall the earlier debug build first if Android rejects the update because the debug signing key changed) and confirm the Android permission prompt and a delivered test reminder. No device runtime check was performed here.
