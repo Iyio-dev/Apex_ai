@@ -96,3 +96,104 @@ Complete. Polished dashboard, plans and AI Overview on mobile and desktop. Added
 - Trace the public route, account routes, landing interactions, metadata source and Vercel routing. Keep authentication and protected student routes unchanged.
 - Check that crawlable public information does not expose private student data or claim that illustrative preview data is live.
 - Verify the frontend production build and any available SEO or route checks. Google controls actual snippets, sitelinks, and AI Overview presentation; code changes can improve clarity and crawlability but cannot guarantee those display features.
+
+
+## APEX PWA and Android app readiness
+
+**Status** — Proposed and documented. No PWA or application source code has been changed in this step. Start implementation only after Phase 1 confirms the current frontend, deployment, authentication, and asset details.
+
+### Goal
+
+Make the existing APEX student web app installable and dependable on Android as a Progressive Web App (PWA), while preparing a later Capacitor Android wrapper that reuses the same web application. Preserve the current student experience, account records, API behavior, and production web deployment.
+
+### Existing context and facts
+
+- APEX already has a public landing page, student registration and sign-in, session restoration, sign-out, protected student workspace, responsive mobile navigation, and light/dark/system themes.
+- The student product includes profiles, syllabuses, study plans, assessments, practice, progress, and AI guidance. Most of these features depend on the existing API and network.
+- Existing production and API hosting are already part of the web application. The PWA should use the existing HTTPS deployment and API origins; do not introduce a second backend or move the database.
+- The project context does not establish whether a web app manifest, service worker, install prompt, or PWA-specific icons already exist. It also does not state how the current session token is stored. Verify these in the repository before choosing implementation details.
+- Existing sign-in and session restoration should remain the source of truth. A service worker must not cache authenticated API responses, tokens, profile data, assessments, or other private student content by default.
+- Installability and an app-like shell do not make server-backed study tasks available offline. Offline support must clearly distinguish cached public/static resources from actions that require a connection.
+
+### Scope and user-facing behavior
+
+- Add the metadata and assets needed for supported browsers to recognize APEX as an installable app, using the existing product name and branding.
+- Give an installed app a useful launch route, standalone display where supported, correct status-bar/theme colors, and icons at the required sizes.
+- Provide an app shell that loads reliably and a clear offline/connection state. Preserve sign-in requirements for protected pages.
+- Cache only safe static application resources. Define update behavior so students do not remain on stale client code after a release.
+- Keep all current student features and web navigation usable in ordinary browser tabs.
+- Prepare a separate Android packaging phase with Capacitor only after the PWA works on the deployed HTTPS site and the native build requirements are confirmed.
+
+### Six-phase implementation plan
+
+#### Phase 1 — Repository and deployment baseline
+
+- Read and follow the APEX project workflow and current four context files before every implementation session.
+- Trace the actual client framework/build output, route fallback behavior, public asset pipeline, existing icons/brand assets, deployment rewrites, canonical site origin, and API origin.
+- Trace sign-in, token/cookie storage, session restoration, logout, and API request behavior in their real callers. Decide which paths must never be cached and how protected deep links should behave on launch.
+- Check for any existing manifest, service worker, browser install handling, Capacitor files, or PWA dependencies before adding duplicates.
+- Record supported devices/browsers and a minimal offline promise: public shell/resources can load when cached; login, AI, database-backed reads/writes, and assessment submissions require connectivity unless a separate safe offline data design is approved.
+- **Exit check:** a written source-backed baseline and implementation choices are recorded in this proposal or project notes. No implementation assumptions are carried forward without verification.
+
+#### Phase 2 — PWA identity and installability
+
+- Add or correct the web app manifest, product name/short name, description, start URL, scope, display mode, orientation if justified, and app/theme colors.
+- Prepare valid brand icons for standard, maskable, and Apple touch-icon use where the chosen browser support requires them. Reuse APEX visual assets and verify the resulting crops and contrast.
+- Add document metadata and platform install guidance only where needed. Keep registration and sign-in paths intact, and make the standalone launch route resolve correctly after authentication.
+- **Exit check:** the deployed HTTPS site has valid manifest/icon responses and browsers can install and launch the app to the intended APEX route.
+
+#### Phase 3 — Service worker and safe offline behavior
+
+- Add a service worker through the approach supported by the current client build. Define cache versioning, activation, old-cache cleanup, and user-visible update/reload behavior.
+- Cache the app shell and explicitly selected versioned static assets only. Do not cache authenticated API responses, credentials, student profiles, plans, tests, answers, or AI output.
+- Handle offline navigation with a clear, branded status or fallback page that does not imply that private or server-backed features are available.
+- Ensure service worker registration and failures cannot block normal browser use, sign-in, or app startup.
+- **Exit check:** offline launch works for the defined shell case, protected data is not served from a stale shared cache, and a new deployment can replace old cached assets predictably.
+
+#### Phase 4 — Mobile and installed-app behavior
+
+- Review mobile layouts and key student flows in browser and standalone modes: landing, registration, login, session restore, dashboard, plans, assessments, syllabus, and AI pages.
+- Check safe-area spacing, keyboard and viewport behavior, scroll handling, touch target sizes, dialogs, back navigation, loading states, and connection/error messaging. Fix only issues relevant to the PWA scope while preserving the ordinary web experience.
+- Confirm API calls still use the existing secure HTTPS origins and existing authentication behavior from an installed app.
+- **Exit check:** core account and study flows remain usable in a narrow mobile browser and installed PWA, including refresh and protected deep links.
+
+#### Phase 5 — PWA verification and web rollout
+
+- Verify manifest and icon loading, install/launch, online navigation, offline shell, protected-route behavior, cache boundaries, sign-out, app update, and recovery after reconnect.
+- Run the existing project checks and production build, plus browser/device checks available in the environment. Report source-inspected behavior separately from runtime-verified behavior.
+- Deploy through the existing web release process after checks. Confirm the live HTTPS origin serves the intended manifest and service worker scope, then retain a rollback path by reverting the PWA assets/registration and clearing the service worker cache if needed.
+- Review hosting impact: static assets add some bandwidth/storage and build work; API, database, and AI usage continue under current providers. No new backend is planned for PWA installation.
+- **Exit check:** a deployed PWA passes the agreed checks on supported Android browsers and the web app remains usable without installation.
+
+#### Phase 6 — Capacitor Android wrapper (follow-on)
+
+- Begin only after Phase 5. Confirm Android application ID, display name, icons/splash assets, minimum Android version, signing/release ownership, and whether any native capabilities are genuinely needed.
+- Wrap the existing client with Capacitor and keep API/authentication origins explicit. If the current authentication flow depends on browser cookies, redirect origins, or browser-only storage, verify that flow in an Android WebView and add the smallest compatible change.
+- Keep native permissions out unless a specific student feature requires them. Do not add push notifications, offline assessment submission, or other new behavior as part of packaging.
+- Build and install a debug APK on a real Android device, check login/session/deep links and core study routes, then decide separately whether to publish to Google Play or distribute the APK. Confirm current store account and release requirements before publication.
+- **Exit check:** a signed, reproducible Android build can use the existing APEX account and API, with documented build/release steps and no unintended native permissions.
+
+### Costs, limits, and risks
+
+- PWA installation uses the existing website and does not require a separate app-store release. Ongoing costs remain the current hosting, database, and AI provider costs; additional static asset traffic may have a small hosting impact.
+- Capacitor itself is an open-source wrapper, but Android build/signing and store distribution add maintenance work and may involve account, device, or release costs. Confirm current requirements before any store publication.
+- Offline support is deliberately limited to the static shell unless a later feature explicitly designs encrypted, user-scoped offline data and conflict handling.
+- Service worker cache mistakes can expose old or cross-account information; default to no private API caching and test logout/account switching.
+- WebView behavior can differ from Chrome. Do not assume successful PWA installation proves the Capacitor app's authentication, navigation, or keyboard behavior.
+- A browser can change installation UI and support over time. Treat install prompts as browser-controlled where required and provide a clear route for users to install through browser menus.
+
+### Cross-feature compatibility checks
+
+- **Authentication:** trace token/cookie persistence, expiry, refresh, logout, and multi-account switching. Ensure caches never restore a logged-out user's private screen or share data across accounts.
+- **Routing:** test direct navigation and refresh for public and protected paths, query/hash routes, and the standalone start URL against production fallback rules.
+- **API and AI:** preserve current API URLs, CORS rules, credentials, timeouts, and error handling. Offline requests should fail visibly and safely; do not queue study submissions or AI requests silently.
+- **Student data:** do not alter models, database records, or API contracts for PWA installability. Cache invalidation must not affect saved plans, attempts, progress, or assessments.
+- **Accessibility and device behavior:** verify keyboard/viewport, safe areas, color/theme behavior, and screen-reader labels for any install/update/offline UI.
+- **Deployment:** make manifest, icons, and service-worker paths work under the actual site base path and hosting rewrites; confirm releases and rollbacks replace cached code safely.
+
+### Working agreement for phases
+
+- Keep this proposal as the shared source of intent. At the start of each follow-on session, read the four context files and update the phase status here before touching source code.
+- Work one phase at a time. Record decisions, exact files/flows affected, checks run, and unresolved limitations in the context records before moving to the next phase.
+- Do not treat a planned check as completed evidence. State whether a finding came from source review, local build/test, browser/device runtime, or production observation.
+- Keep this request at documentation and planning scope. The next implementation step is Phase 1 baseline inspection; implementation follows only after that baseline has been written down.
