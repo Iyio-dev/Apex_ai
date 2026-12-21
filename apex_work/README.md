@@ -43,7 +43,7 @@ Set these variables in Render's environment settings:
 
 Create the Vercel project with `apex_work/` as its Root Directory to use `vercel.json`. It installs the client dependencies, builds `client/`, publishes `client/dist/`, proxies `/api/v1`, `/health`, and `/ready` to Render, and sends app routes to the frontend entry page. If the Vercel Root Directory is instead `apex_work/client/`, that folder's `vercel.json` has equivalent routes and the same Render API target, with build paths relative to the client directory.
 
-Both Vercel configs currently proxy to `https://apex-api-anjola.onrender.com`. Confirm that this is the hostname Render assigns. If it differs, update the three destinations in both config files before deploying Vercel. Then set Render's `CLIENT_URL` to the exact Vercel HTTPS origin and redeploy the API. Leave `VITE_API_URL` unset so the browser uses the same-origin proxy.
+Both Vercel configs proxy to the connected live Render `Apex` service at `https://apex-k15z.onrender.com`. The `render.yaml` Blueprint is separately named `apex-api-anjola`; do not point the frontend at a Blueprint-created service unless that service is intentionally selected and its actual URL is confirmed. Set Render's `CLIENT_URL` to the exact Vercel HTTPS origin and redeploy the API when that value changes. Leave `VITE_API_URL` unset so the browser uses the same-origin proxy.
 
 Restrict staging access with the access controls available on the selected hosting plans. Configure Atlas network access for the Render service using the narrowest supported rule; do not allow access from every IP address.
 
