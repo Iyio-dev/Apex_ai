@@ -197,6 +197,8 @@ Make the existing APEX student web app installable and dependable on Android as 
 - Both Vercel production projects built commit `253e2be1b3c60408ab7dfc132a7e2b39aca66800` with state Ready. The service-worker URL returned HTTP 200 from each project deployment.
 - No local build, automated tests, browser offline simulation, sign-out/account-switch check, or installed-device check was run. Production delivery is observed; cache behavior and user experience while offline still need runtime verification.
 
+**Phase 4 status** — In progress, scoped to `apex-ai-blue.vercel.app` only per the owner's direction. The separate `client` Vercel deployment and custom domains are out of scope for this phase.
+
 #### Phase 4 — Mobile and installed-app behavior
 
 - Review mobile layouts and key student flows in browser and standalone modes: landing, registration, login, session restore, dashboard, plans, assessments, syllabus, and AI pages.
