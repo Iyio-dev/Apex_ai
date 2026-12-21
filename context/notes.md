@@ -33,4 +33,4 @@ BrandMark uses the device month. The guided planner stays mounted inside details
 - Search setup includes title and description metadata, a canonical homepage, Open Graph/Twitter metadata, Organization and WebSite structured data, a favicon, robots.txt, and a sitemap with the canonical homepage.
 - Social profile links are intentionally pending. The owner asked to discuss the exact personal and APEX profile URLs later; add only URLs they provide.
 - Google determines whether to show particular snippets, sitelinks, and AI Overviews. These changes clarify page content and discovery hints but do not guarantee a specific search result.
-- The GitHub API was used to inspect and update source. A local clone failed TLS certificate validation, so the frontend production build and automated checks have not yet run.
+- The GitHub API was used to inspect and update source. Local cloning failed TLS certificate validation, but both Vercel checks (client and apex-ai) passed on the merged commit. No separate automated test workflow ran.
