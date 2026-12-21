@@ -98,6 +98,16 @@ Complete. Polished dashboard, plans and AI Overview on mobile and desktop. Added
 - Verify the frontend production build and any available SEO or route checks. Google controls actual snippets, sitelinks, and AI Overview presentation; code changes can improve clarity and crawlability but cannot guarantee those display features.
 
 
+### Repository-only Vercel config alignment
+
+**Requested follow-up** — Make the Vercel files in the repository agree on the Render API target so the owner does not need to reconcile them manually.
+
+- Use `https://apex-api-anjola.onrender.com` for `/api/v1/*`, `/health`, and `/ready` in both `apex_work/vercel.json` and `apex_work/client/vercel.json`.
+- Preserve each file's build/output paths relative to its own possible Vercel Root Directory. Use the client lockfile for deterministic install where the nested client config is active.
+- Keep the README's documented expected setup consistent with the root config.
+- Do not change Render services, Vercel dashboard settings, API code, or runtime environment variables. Live Vercel Root Directory and live API target remain unverified because dashboard access is unavailable here.
+- Verify the resulting JSON and compare the proxy destinations after editing; do not deploy as part of this follow-up.
+
 ## APEX PWA and Android app readiness
 
 **Status** — Phase 1 source inspection is complete and recorded below. No PWA or application source code has been changed. The configured deployment route is understood from repository files, but the active Vercel project root, live host configuration, and live PWA headers have not been verified. Confirm those before Phase 2.
@@ -143,7 +153,7 @@ Make the existing APEX student web app installable and dependable on Android as 
 - **Authentication:** the browser calls `/auth/me` during startup and sends API requests with `credentials: "include"`. The API issues a seven-day JWT in an HttpOnly `apex_session` cookie, marked Secure in production and SameSite=Lax. Sign-out clears the cookie and increments the account token version. Production API origins are explicitly configured and must be HTTPS. The client does not store the auth token in localStorage in the inspected flow; the appearance preference is stored there under `apex-theme`.
 - **PWA authentication implication:** the current same-origin Vercel API proxy and cookie flow are a good fit for an installed browser PWA if the deployed origin and cookie behavior remain the same. Do not change auth storage for the PWA. Capacitor WebView cookie persistence and the current origin-security checks remain unverified and must be tested separately in Phase 6.
 - **Routing:** the client uses BrowserRouter; the root and unknown app routes resolve to the student shell or login based on the startup user check. The root Vercel config proxies `/api/v1/*`, `/health`, and `/ready` before rewriting other paths to `index.html`. Deep links rely on that fallback. A service worker should be scoped only to the frontend origin and must not intercept/cache API or health/readiness requests.
-- **Deployment configuration:** `apex_work/vercel.json` builds `client/` and proxies to `apex-api-anjola.onrender.com`. A separate `client/vercel.json` points to the different `apex-k15z.onrender.com` host and has its own build settings. The README describes using the project-root config from the `apex_work` folder, but repository source alone does not prove which Vercel Root Directory or config is active in the live project. Resolve this mismatch before adding deployment-dependent PWA routes or checking the API origin.
+- **Deployment configuration:** `apex_work/vercel.json` builds `client/` and proxies to `apex-api-anjola.onrender.com`. A separate `client/vercel.json` initially pointed to `apex-k15z.onrender.com`; the repository configs are being aligned to the root config's API host while retaining commands relative to each possible Vercel Root Directory. Repository source alone does not prove which Root Directory is active in the live project.
 - **Assets and mobile:** the public asset inspected is an SVG APEX favicon; the HTML references it as both favicon and Apple touch icon. The inspected public paths do not include a web manifest or raster/maskable app icon set. Existing responsive layout and theme support are present; no PWA-specific mobile UI was found in the inspected entry/auth files.
 - **Network/offline behavior:** the shared API helper already surfaces a connection error and does not queue requests. Student plans, assessments, profiles, and AI features are API-backed. The safe first offline promise remains cached public shell/static assets with an explicit offline state; student data and writes require network access.
 - **Runtime evidence:** no build, automated tests, browser/device install, live Vercel settings, response headers, or live API checks were performed in this documentation-only Phase 1. The configured route statements above come from source inspection. Live deployment state remains an explicit open check.
