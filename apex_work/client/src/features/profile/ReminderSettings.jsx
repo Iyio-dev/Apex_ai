@@ -163,7 +163,7 @@ export function ReminderSettings() {
           <input type="checkbox" checked={settings.planSessions} disabled={!native} onChange={(event) => update("planSessions", event.target.checked)} />
         </label>
         {timeField("Usual study session start time", "sessionTime")}
-        <p className="muted text-xs">Study plans currently set a date, not a start time. Session reminders use this usual start time and fire 15 minutes before it. Times follow this phone’s local clock.</p>
+        <p className="muted text-xs">Study plans currently set a date, not a start time. Session reminders use this usual start time and fire 15 minutes before it. Times follow this phone’s local clock. Save reminders again after changing your study plan to refresh its session alerts.</p>
         <button className="btn" disabled={!native || busy}><Clock3 size={16} className="mr-2" />{busy ? "Saving…" : "Save reminders"}</button>
         {message && <p role="status" className="text-sm">{message}</p>}
         {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
