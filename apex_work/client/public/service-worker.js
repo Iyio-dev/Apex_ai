@@ -1,4 +1,5 @@
 const CACHE_PREFIX = "apex-public-shell-";
+// Bump this name when changing cache rules so activation can remove the previous shell cache.
 const CACHE_NAME = "apex-public-shell-v1";
 const SHELL_PATHS = [
   "/manifest.webmanifest",
@@ -78,7 +79,8 @@ self.addEventListener("fetch", (event) => {
         }
         return response;
       } catch {
-        const cachedShell = await caches.match(sameOriginUrl("/"));
+        const cache = await caches.open(CACHE_NAME);
+        const cachedShell = await cache.match(sameOriginUrl("/"));
         return cachedShell || Response.error();
       }
     })());
