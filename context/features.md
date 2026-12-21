@@ -96,4 +96,4 @@ The dashboard links to plans when sessions remain. Guided setup starts collapsed
 
 - The Capacitor Android build uses the APEX PWA icon as its launcher icon.
 - The Academic Profile includes native reminder controls for a daily study reminder, a daily assessment reminder, and study-plan sessions. Users can choose reminder times; session alerts use an app-level usual study start time and fire 15 minutes before sessions on scheduled dates because activities currently store dates without start times.
-- Reminders use Android local notifications and save preferences on the device. The site explains that notifications are available in the Android app. Delivery and plan-update rescheduling were not verified on a physical device.
+- Reminders use the declared Capacitor Local Notifications dependency, included in generated Android Gradle settings, and save preferences on-device. The site explains that notifications are available in the Android app. Delivery and plan-update rescheduling were not verified on a physical device.
