@@ -90,3 +90,10 @@ The dashboard links to plans when sessions remain. Guided setup starts collapsed
 - Added a Capacitor 8 Android debug wrapper with application ID `com.apexai.app` and app name `APEX AI`. Its WebView targets only `https://apex-ai-blue.vercel.app` and keeps the existing same-origin HTTPS API and cookie authentication flow.
 - GitHub Actions built and uploaded the debug APK successfully on commit `ec7de337ecd9e619e58cd1cfa032a72a8eb53338` (run 50767466006). The APK is available as a direct test package; it is not release-signed or ready for Play Store publication.
 - The wrapper loads hosted content and therefore requires an internet connection. Android installation, WebView sign-in, navigation, and runtime behavior were not tested on a device.
+
+
+## Android branding and study reminders
+
+- The Capacitor Android build uses the APEX PWA icon as its launcher icon.
+- The Academic Profile includes native reminder controls for a daily study reminder, a daily assessment reminder, and study-plan sessions. Users can choose reminder times; session alerts use an app-level usual study start time and fire 15 minutes before sessions on scheduled dates because activities currently store dates without start times.
+- Reminders use Android local notifications and save preferences on the device. The site explains that notifications are available in the Android app. Delivery and plan-update rescheduling were not verified on a physical device.
