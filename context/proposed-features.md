@@ -88,7 +88,7 @@ Complete. Polished dashboard, plans and AI Overview on mobile and desktop. Added
 - Expanded the public landing page with the current OAU JUPEB and shared JAMB / WAEC tracks, practical feature descriptions, an account walkthrough, and clear registration/login links.
 - Updated the HTML title, description, canonical URL, Open Graph and Twitter metadata, Organization and WebSite structured data, favicon, robots.txt, and sitemap.xml.
 - Social URLs were not added because the owner asked to discuss them later.
-- Source files were inspected through the GitHub connector. The execution environment could not clone the repository because its GitHub HTTPS connection failed certificate validation; the frontend build and automated checks therefore remain unverified.
+- Source files were inspected through the GitHub connector. The execution environment could not clone the repository because its GitHub HTTPS connection failed certificate validation. Both Vercel checks (client and apex-ai) passed for the PR and merged commit; no separate automated test workflow ran.
 - Google chooses its snippet, sitelinks, and AI Overview. The page content and technical hints can improve clarity and discoverability but cannot guarantee a particular result.
 
 ### Compatibility review
