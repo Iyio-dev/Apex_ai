@@ -83,3 +83,11 @@ Client build and 141 tests passed. Local Chromium with fixture responses covered
 - Secure browser sign-in succeeded. Refresh restored the signed-in session. Sign out returned to the public landing page, and opening `/plans` afterward redirected to login. The unsigned auth endpoint returned the expected 401 JSON. Source review confirms HttpOnly/Secure production cookie settings and token-version revocation on logout.
 - Still open: real PWA installation, offline shell/cache behavior, account/session behavior offline, service-worker update activation, and reconnect recovery. The available browser did not expose offline or standalone mode. No local tests/build ran.
 - Phase 5 remains open for those runtime checks. Do not move to Capacitor until they are verified or the owner explicitly accepts the remaining gap.
+
+
+## APEX Android debug APK — 21 December 2026
+
+- Added `apex_work/client/capacitor.config.json` for `com.apexai.app` / `APEX AI`, targeting only `https://apex-ai-blue.vercel.app` so requests and cookie auth stay on the existing web origin.
+- Added `.github/workflows/android-debug-apk.yml`. GitHub Actions run 50767466006 completed successfully on commit `ec7de337ecd9e619e58cd1cfa032a72a8eb53338`; the workflow installed Node/Java/Android SDK, built the client, generated/synced the Android project, assembled the debug APK, and uploaded the artifact.
+- Returned the extracted `app-debug.apk` (5,341,590 bytes) to the owner. This is an unsigned debug build; the WebView loads hosted content and requires internet. It is not a Play Store release.
+- No Android device install or runtime WebView/authentication test was performed. PWA installation, offline caching, update activation, and reconnect behavior also remain unverified by the owner's direction to proceed without further checks.
