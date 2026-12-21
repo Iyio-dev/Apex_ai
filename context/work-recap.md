@@ -71,6 +71,6 @@ Client build and 141 tests passed. Local Chromium with fixture responses covered
 ## APEX PWA — Phase 4 initial mobile review (apex-ai-blue only)
 
 - The owner narrowed the target to `apex-ai-blue.vercel.app`; no other Vercel deployment or custom domain was inspected.
-- Live `/ready` reported the database connected. The root page stayed on “Getting your academic space ready” in the unsigned browser session. The observed auth request returned 401; a direct endpoint fetch returned expected JSON saying authentication is required. Source says session restore clears loading in a `finally` block, so the live stuck state is unresolved.
-- Source-only review found responsive landing and auth layouts, plus a mobile workspace quick-navigation bar and collapsible More menu. The browser run did not provide a narrow viewport or installed-device check, so mobile appearance and authenticated student flows are not verified.
-- No code change was made. Resolve the live startup discrepancy before continuing Phase 4 runtime checks. Continue using only the requested alias.
+- Live `/ready` reported the database connected. The unsigned root initially displayed the session-restoration loader while `/api/v1/auth/me` returned 401; the page later cleared and rendered the public landing page. A direct auth endpoint read returned expected JSON requiring authentication. Cause of the observed delay is unknown.
+- The login and registration routes rendered in the same live session. Source review found responsive landing/auth layouts and a mobile workspace quick-navigation bar with a collapsible More menu. No narrow viewport or installed-device check was available, so these layouts and authenticated student flows remain unverified.
+- No code change was made. Phase 4 remains in progress for narrow-screen/standalone checks. Continue using only the requested alias.
