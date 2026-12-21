@@ -95,3 +95,12 @@ BrandMark uses the device month. The guided planner stays mounted inside details
 - Android tooling is generated in GitHub Actions using Capacitor 8 and Android API 36. Capacitor 9 requested API 37, unavailable from the runner SDK package feed; the successful build uses Capacitor 8.
 - Workflow run 50767466006 succeeded on commit `ec7de337ecd9e619e58cd1cfa032a72a8eb53338`. The APK is an internet-dependent, hosted-content debug package, not a release-signed store app. Device installation and WebView runtime/auth behavior remain untested.
 - The PWA runtime gaps were accepted for packaging: install, actual offline/cache isolation, service-worker update activation, and reconnect recovery were not checked.
+
+
+## Android icon and reminder implementation — 21 December 2026
+
+- Launcher icon comes from the existing frontend `apex_work/client/public/icons/apex-512.png`; the APK workflow copies it to Android resources and updates the generated manifest icon.
+- Reminder UI lives in `client/src/features/profile/ReminderSettings.jsx`. It uses `@capacitor/local-notifications`, permission checks, non-exact alarms, device-local preference storage, daily local-clock reminders for study and assessment, and one-shot session alerts 15 minutes before the selected usual study time on planned activity dates.
+- Study plan activities have a date but no start-time field. The UI makes this explicit and lets the student set a usual session time. Saving the reminder form refreshes alerts from the current saved plans. Save again after plan edits to update session alerts.
+- Capacitor notifications are installed during the GitHub Actions Android build and Vercel install via `npm install --no-save --package-lock=false`; no package manifest/lockfile dependency was added. Both Vercel root configurations were updated because the active Root Directory is not confirmed.
+- Build run 50875169070 succeeded on commit `0dea689401c06b05cdb6aae43ed1dc4ff9c02093`; artifact was extracted and saved as `apex-ai-android-reminders.apk`. Device permission/delivery behavior remains unverified.
