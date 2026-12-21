@@ -52,6 +52,12 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Apply APEX launcher icon
+        run: |
+          mkdir -p android/app/src/main/res/drawable-nodpi
+          cp public/icons/apex-512.png android/app/src/main/res/drawable-nodpi/apex_launcher.png
+          sed -i 's#android:icon="@mipmap/ic_launcher"#android:icon="@drawable/apex_launcher"#' android/app/src/main/AndroidManifest.xml
+
       - name: Build debug APK
         run: |
           cd android
