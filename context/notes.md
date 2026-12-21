@@ -39,6 +39,14 @@ BrandMark uses the device month. The guided planner stays mounted inside details
 
 - Keep current same-origin API proxy and HttpOnly cookie authentication for the PWA. Do not move session credentials to localStorage.
 - Limit initial offline behavior to safe static shell/assets. Protected API responses and student writes remain network-dependent.
-- Resolve the Vercel config mismatch before implementation: root `apex_work/vercel.json` targets `apex-api-anjola.onrender.com`, while `client/vercel.json` targets `apex-k15z.onrender.com`. The live project root and active target have not been checked.
+- Both repository Vercel configs now point to `apex-api-anjola.onrender.com` for API, health and readiness routes. The active live project root and target have not been checked.
 - Capacitor must be treated as separate follow-on validation because Android WebView cookie behavior and origin-security compatibility were not established by source inspection.
 - Phase 1 was source inspection only. No build, tests, production checks or code changes were made.
+
+
+## Vercel config alignment
+
+- The root and nested client Vercel config files retain build paths relative to their respective Root Directory options, but share the same three proxy destinations.
+- The nested client config uses `npm ci` because `client/package-lock.json` is present.
+- The README tells operators which config applies to `apex_work/` versus `apex_work/client/`.
+- JSON parsing and equality checks passed. No live Vercel settings or deployment were changed.
