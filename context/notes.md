@@ -39,14 +39,22 @@ BrandMark uses the device month. The guided planner stays mounted inside details
 
 - Keep current same-origin API proxy and HttpOnly cookie authentication for the PWA. Do not move session credentials to localStorage.
 - Limit initial offline behavior to safe static shell/assets. Protected API responses and student writes remain network-dependent.
-- Both repository Vercel configs now point to `apex-api-anjola.onrender.com` for API, health and readiness routes. The active live project root and target have not been checked.
+- Both repository Vercel configs now point to the live Render `Apex` service at `apex-k15z.onrender.com` for API, health and readiness routes. The active live project root and target have not been checked.
 - Capacitor must be treated as separate follow-on validation because Android WebView cookie behavior and origin-security compatibility were not established by source inspection.
 - Phase 1 was source inspection only. No build, tests, production checks or code changes were made.
 
 
 ## Vercel config alignment
 
-- The root and nested client Vercel config files retain build paths relative to their respective Root Directory options, but share the same three proxy destinations.
+- The root and nested client Vercel config files retain build paths relative to their respective Root Directory options and share the same three proxy destinations at `apex-k15z.onrender.com`.
 - The nested client config uses `npm ci` because `client/package-lock.json` is present.
 - The README tells operators which config applies to `apex_work/` versus `apex_work/client/`.
 - JSON parsing and equality checks passed. No live Vercel settings or deployment were changed.
+
+
+## Live host mapping
+
+- Connected Vercel account shows two production projects from this repo: `apex-ai` (apex-ai-blue alias) and `client` (apexai.app / www.apexai.app). Both latest builds are Ready from the alignment commit.
+- Connected Render account shows `Apex` at `apex-k15z.onrender.com` with recent live deployment and auto deploy enabled. The separate `Apex_ai` at `apex-ai-d7sd.onrender.com` is an older live release with auto deploy off. Vercel config now targets `Apex`.
+- Project detail responses omit the Root Directory. Build logs show `npm ci` and Vite build, consistent with the client-root config, but do not establish the dashboard field conclusively.
+- Live health check remains open: one `/ready` request to apex-ai-blue returned 404 before target correction, and apexai.app was blocked by Cloudflare challenge.
