@@ -64,3 +64,11 @@ BrandMark uses the device month. The guided planner stays mounted inside details
 - The manifest's relative `id` and root `start_url` establish an app identity per origin. The Vercel aliases `apexai.app` and `apex-ai-blue.vercel.app` therefore remain separate install identities.
 - PNG icons are generated from the shared APEX SVG mark: 192×192 any, 512×512 any, and 512×512 maskable with a full-bleed background and centered safe mark.
 - Production asset checks passed on the Vercel alias and latest client deployment URL. Device installation and visual rendering on Android/iOS are still open. No offline behavior yet.
+
+
+## PWA Phase 3 notes
+
+- The service worker is registered only in production and its registration errors do not block app startup. It handles same-origin GET navigation and public static paths; API, health, readiness, non-GET and cross-origin traffic are not intercepted for caching.
+- It caches the root shell and assets referenced by its HTML, plus the manifest and APEX icons. Student data and writes remain network-dependent. The offline status notice says so directly.
+- Worker updates wait for the student to choose Reload. The current cache name is `apex-public-shell-v1`; bump it when changing cache rules so activation can remove the previous APEX shell cache.
+- Both Vercel production worker paths returned HTTP 200 and builds were Ready. Offline behavior, cache boundaries in a browser, sign-out/account switching, and update activation still need runtime verification.
