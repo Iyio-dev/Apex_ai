@@ -1,6 +1,6 @@
 # Existing APEX features
 
-This inventory reflects the current workspace, including the programme compatibility update. Deployment and live availability are unverified.
+This inventory reflects the current workspace, including the programme compatibility update. Live PWA checks have covered `apex-ai-blue.vercel.app` only; do not infer status for other domains.
 
 ## Accounts and academic profile
 
@@ -69,7 +69,7 @@ The dashboard links to plans when sessions remain. Guided setup starts collapsed
 ## PWA identity
 
 - The Vite client serves a linked web app manifest with APEX name, standalone display, root launch/scope, theme colors, 192px and 512px PNG icons, and a maskable icon. Apple standalone metadata and touch icon are included.
-- Manifest, icon, and service-worker requests returned successful production responses from both Vercel projects. Browser installation, device icon rendering, offline cache behavior, and update activation have not been manually tested.
+- On `apex-ai-blue.vercel.app`, the manifest, three PNG icons, and service-worker script returned HTTP 200. A compact workspace view and public auth routes rendered. PWA installation, actual offline cache behavior, and update activation remain unverified.
 
 
 ## PWA offline shell and status
@@ -77,3 +77,9 @@ The dashboard links to plans when sessions remain. Guided setup starts collapsed
 - Production-only service-worker registration caches the public root app shell, its Vite build assets, and listed public manifest/icon files. API, health/readiness, cross-origin, and non-GET requests bypass service-worker caching.
 - Offline navigation can return the previously cached root shell. The UI states that sign-in and study data require a connection. No private response caching or offline write queue is provided.
 - A waiting worker is announced in the app and applied after the user selects Reload. Offline recovery, logout/account switching, and update behavior remain to be runtime-verified.
+
+
+## PWA authentication check
+
+- On `apex-ai-blue.vercel.app`, sign-in succeeded, refresh restored the session, app sign-out returned to the public landing page, and opening the protected `/plans` path after sign-out redirected to login.
+- The signed-out `/api/v1/auth/me` request returned the expected 401 JSON. Student data and API traffic are not cached by the service worker according to source review; this cache boundary has not yet been exercised offline in a browser.
