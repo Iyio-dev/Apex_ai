@@ -281,7 +281,7 @@ Make the existing APEX student web app installable and dependable on Android as 
 ### Android personalization follow-on — requested 21 December 2026
 
 - Replace the generic Capacitor launcher icon with the same APEX brand icon used by the frontend.
-- Add a user-facing study notification timer/reminder to the Android experience. Exact reminder behavior is awaiting the owner's selection (daily chosen time, before plan sessions, or both).
+- Add a user-facing study notification timer/reminder to the Android experience. The owner selected all three: a daily study reminder at a chosen time, a reminder before study-plan sessions, and a daily-assessment reminder. Plan activities currently store dates but no start time; the app will provide a default session-time setting and schedule each plan reminder 15 minutes before that time on its activity date.
 - Keep the approved app origin `apex-ai-blue.vercel.app`. Do not add unrelated native features.
 - Before completion, verify icon assets are used in the generated Android package, ensure reminder permission and scheduling behavior match Android requirements, and build a refreshed APK. Device notification delivery remains a runtime concern.
 
