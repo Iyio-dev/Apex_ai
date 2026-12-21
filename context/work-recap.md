@@ -91,3 +91,12 @@ Client build and 141 tests passed. Local Chromium with fixture responses covered
 - Added `.github/workflows/android-debug-apk.yml`. GitHub Actions run 50767466006 completed successfully on commit `ec7de337ecd9e619e58cd1cfa032a72a8eb53338`; the workflow installed Node/Java/Android SDK, built the client, generated/synced the Android project, assembled the debug APK, and uploaded the artifact.
 - Returned the extracted `app-debug.apk` (5,341,590 bytes) to the owner. This is an unsigned debug build; the WebView loads hosted content and requires internet. It is not a Play Store release.
 - No Android device install or runtime WebView/authentication test was performed. PWA installation, offline caching, update activation, and reconnect behavior also remain unverified by the owner's direction to proceed without further checks.
+
+
+## Android branding and study reminders — 21 December 2026
+
+- Reused `client/public/icons/apex-512.png` for the generated Android launcher icon in the APK workflow.
+- Added native local reminder controls in Academic Profile: daily study reminder, daily assessment reminder, and plan-session reminders 15 minutes before the user-configured usual session time. Reminder preferences and notification IDs are stored locally on the device; session activities have dates but no individual start times.
+- Added Capacitor Local Notifications to the GitHub Actions build and Vercel install commands so the remote frontend can call the Android bridge. The latest Vercel project deployment reached Ready for commit `0dea689401c06b05cdb6aae43ed1dc4ff9c02093`.
+- GitHub Actions run 50875169070 successfully built the web bundle, generated Android, applied the APEX icon, and assembled/uploaded the APK. APK: `apex-ai-android-reminders.apk` (5,375,341 bytes; SHA-256 `82b67ddbc24ffb520c8dbf0cfd7d004057f6cd8fee5f083f97a5726384348a52`).
+- No device-side notification permission, delivery, reboot persistence, or plan-change refresh check was performed for this new build. Users should save reminders again after editing their study plan to refresh one-time session alerts.
