@@ -100,7 +100,7 @@ Complete. Polished dashboard, plans and AI Overview on mobile and desktop. Added
 
 ## APEX PWA and Android app readiness
 
-**Status** — Proposed and documented. No PWA or application source code has been changed in this step. Start implementation only after Phase 1 confirms the current frontend, deployment, authentication, and asset details.
+**Status** — Phase 1 source inspection is complete and recorded below. No PWA or application source code has been changed. The configured deployment route is understood from repository files, but the active Vercel project root, live host configuration, and live PWA headers have not been verified. Confirm those before Phase 2.
 
 ### Goal
 
@@ -134,6 +134,21 @@ Make the existing APEX student web app installable and dependable on Android as 
 - Check for any existing manifest, service worker, browser install handling, Capacitor files, or PWA dependencies before adding duplicates.
 - Record supported devices/browsers and a minimal offline promise: public shell/resources can load when cached; login, AI, database-backed reads/writes, and assessment submissions require connectivity unless a separate safe offline data design is approved.
 - **Exit check:** a written source-backed baseline and implementation choices are recorded in this proposal or project notes. No implementation assumptions are carried forward without verification.
+
+#### Phase 1 source inspection findings — 21 December 2026
+
+**Inspected from GitHub source:** `apex_work/client/package.json`, `client/index.html`, `client/vite.config.js`, `client/src/main.jsx`, `client/src/App.jsx`, `client/src/api.js`, `client/src/context/AuthContext.jsx`, `client/src/context/ThemeContext.jsx`, the client public assets, `apex_work/vercel.json`, `client/vercel.json`, `apex_work/src/app.js`, auth routes/controller/middleware, origin security, `render.yaml`, `.env.example`, and the project README.
+
+- **Frontend/build:** React 19, React Router 7 and Vite 6. The client has `dev`, `build`, and `preview` scripts. The entry point mounts the app and theme provider. No PWA plugin or service-worker code appeared in the inspected client package, entry point, or deployment config. The checked manifest and service-worker candidate paths were absent. A repository-wide indexed code search was unavailable, so this is a source-backed check of the configured paths, not proof that no other PWA file exists anywhere.
+- **Authentication:** the browser calls `/auth/me` during startup and sends API requests with `credentials: "include"`. The API issues a seven-day JWT in an HttpOnly `apex_session` cookie, marked Secure in production and SameSite=Lax. Sign-out clears the cookie and increments the account token version. Production API origins are explicitly configured and must be HTTPS. The client does not store the auth token in localStorage in the inspected flow; the appearance preference is stored there under `apex-theme`.
+- **PWA authentication implication:** the current same-origin Vercel API proxy and cookie flow are a good fit for an installed browser PWA if the deployed origin and cookie behavior remain the same. Do not change auth storage for the PWA. Capacitor WebView cookie persistence and the current origin-security checks remain unverified and must be tested separately in Phase 6.
+- **Routing:** the client uses BrowserRouter; the root and unknown app routes resolve to the student shell or login based on the startup user check. The root Vercel config proxies `/api/v1/*`, `/health`, and `/ready` before rewriting other paths to `index.html`. Deep links rely on that fallback. A service worker should be scoped only to the frontend origin and must not intercept/cache API or health/readiness requests.
+- **Deployment configuration:** `apex_work/vercel.json` builds `client/` and proxies to `apex-api-anjola.onrender.com`. A separate `client/vercel.json` points to the different `apex-k15z.onrender.com` host and has its own build settings. The README describes using the project-root config from the `apex_work` folder, but repository source alone does not prove which Vercel Root Directory or config is active in the live project. Resolve this mismatch before adding deployment-dependent PWA routes or checking the API origin.
+- **Assets and mobile:** the public asset inspected is an SVG APEX favicon; the HTML references it as both favicon and Apple touch icon. The inspected public paths do not include a web manifest or raster/maskable app icon set. Existing responsive layout and theme support are present; no PWA-specific mobile UI was found in the inspected entry/auth files.
+- **Network/offline behavior:** the shared API helper already surfaces a connection error and does not queue requests. Student plans, assessments, profiles, and AI features are API-backed. The safe first offline promise remains cached public shell/static assets with an explicit offline state; student data and writes require network access.
+- **Runtime evidence:** no build, automated tests, browser/device install, live Vercel settings, response headers, or live API checks were performed in this documentation-only Phase 1. The configured route statements above come from source inspection. Live deployment state remains an explicit open check.
+
+**Phase 1 decision:** keep the PWA on the current same-origin web deployment and retain the HttpOnly-cookie auth flow; use a static-shell-only offline promise. Before Phase 2, verify which Vercel root config and API host are active and confirm that the production site and API use the expected HTTPS origin. Do not add app code until that configuration is resolved.
 
 #### Phase 2 — PWA identity and installability
 
