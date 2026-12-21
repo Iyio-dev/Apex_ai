@@ -197,14 +197,14 @@ Make the existing APEX student web app installable and dependable on Android as 
 - Both Vercel production projects built commit `253e2be1b3c60408ab7dfc132a7e2b39aca66800` with state Ready. The service-worker URL returned HTTP 200 from each project deployment.
 - No local build, automated tests, browser offline simulation, sign-out/account-switch check, or installed-device check was run. Production delivery is observed; cache behavior and user experience while offline still need runtime verification.
 
-**Phase 4 status** — Do a brief mobile-oriented review and fix only clear PWA usability issues on `apex-ai-blue.vercel.app`. Then proceed directly to Phase 5 verification on this alias; skip extended device polish. The separate `client` Vercel deployment and custom domains are out of scope.
+**Phase 4 status** — Brief mobile-oriented check completed on `apex-ai-blue.vercel.app`; no clear PWA-specific defect required a code change. Proceeded to Phase 5 checks on this alias only. The separate `client` Vercel deployment and custom domains are out of scope.
 
 #### Phase 4 initial check — focused deployment
 
 - Browser inspection was limited to `https://apex-ai-blue.vercel.app`. The readiness route returned `{"success":true,"database":"connected"}`.
 - The unsigned home page first showed “Getting your academic space ready” while `/api/v1/auth/me` returned HTTP 401. The endpoint returned valid JSON saying authentication is required. On a later observation, the loading state had cleared and the landing page rendered. The signed-out 401 is expected; the initial delay is observed but its cause was not established.
-- The login and registration routes rendered in the same live browser session. Source review confirms responsive landing/auth classes and a mobile workspace quick-navigation bar with a collapsible “More” menu. The browser did not provide a narrow viewport or installed-device view, so those layouts and authenticated student flows are not runtime-verified.
-- No application code was changed. Continue Phase 4 mobile/standalone checks on this alias only; do not switch to the separate client project or custom domains.
+- The login and registration routes rendered in the same live browser session. A compact workspace view showed the dashboard, bottom quick navigation, and More menu. The login screen and student pages were not all checked in a phone-sized viewport; installed-device behavior remains unverified.
+- No clear mobile-specific PWA defect was found in this brief pass, so no application code changed. Standalone checks remain part of Phase 5.
 
 #### Phase 4 — Mobile and installed-app behavior
 
@@ -213,7 +213,7 @@ Make the existing APEX student web app installable and dependable on Android as 
 - Confirm API calls still use the existing secure HTTPS origins and existing authentication behavior from an installed app.
 - **Exit check:** core account and study flows remain usable in a narrow mobile browser and installed PWA, including refresh and protected deep links.
 
-**Phase 5 status** — Verification is underway on `apex-ai-blue.vercel.app` only. Check production delivery, browser install/offline/update behavior where the available browser supports it, and trace authentication/sign-out through source and safe live requests. An authenticated round-trip requires an owner-provided test account or session; do not create an account or use the owner's credentials.
+**Phase 5 status** — Public production and authentication round-trip checks passed on `apex-ai-blue.vercel.app`. Installation, actual offline behavior, and update activation remain unverified in the available browser.
 
 #### Phase 5 — PWA verification and web rollout
 
@@ -222,6 +222,16 @@ Make the existing APEX student web app installable and dependable on Android as 
 - Deploy through the existing web release process after checks. Confirm the live HTTPS origin serves the intended manifest and service worker scope, then retain a rollback path by reverting the PWA assets/registration and clearing the service worker cache if needed.
 - Review hosting impact: static assets add some bandwidth/storage and build work; API, database, and AI usage continue under current providers. No new backend is planned for PWA installation.
 - **Exit check:** a deployed PWA passes the agreed checks on supported Android browsers and the web app remains usable without installation.
+
+#### Phase 5 checks completed so far — 21 December 2026
+
+- Only `https://apex-ai-blue.vercel.app` was checked. Root, manifest, worker, 192px icon, 512px icon, and maskable icon returned HTTP 200 with expected content types. `/ready` returned HTTP 200 and reported the database connected.
+- Unsigned `/api/v1/auth/me` returned HTTP 401 with JSON `UNAUTHENTICATED`, as expected. The browser sign-in form accepted the user's secure sign-in; the protected dashboard rendered with the signed-in account.
+- Refresh restored the signed-in session. Using the app's Sign out control returned to the public landing page. A direct visit to `/plans` after sign-out redirected to `/login`.
+- Source review confirms the session cookie is HttpOnly, Secure in production, SameSite=Lax, and expires after seven days. Logout increments the user's token version and clears the cookie; API routes require the auth middleware. These source findings align with the observed login/session/logout/redirect flow.
+- The deployed browser exposed a compact workspace layout with bottom quick navigation and a More control. The sign-in screen rendered and was exercised on the desktop-width view. No app code change was needed in this brief Phase 4 review.
+- Not verified: installing the PWA, going offline and checking shell/cache behavior, signing out while offline, applying a waiting service-worker update, or reconnect recovery. The available browser session did not expose offline controls or a standalone installed mode. No local build or automated test suite ran in this environment.
+- **Phase 5 remains open** until offline and update behavior are exercised in a browser/device that supports those checks. Continue to Phase 6 only after the owner accepts this limitation or those runtime checks become available.
 
 #### Phase 6 — Capacitor Android wrapper (follow-on)
 
