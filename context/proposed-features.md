@@ -100,13 +100,13 @@ Complete. Polished dashboard, plans and AI Overview on mobile and desktop. Added
 
 ### Repository-only Vercel config alignment
 
-**Requested follow-up** — Make the Vercel files in the repository agree on the Render API target so the owner does not need to reconcile them manually.
+**Status** — Implemented in repository configuration and documented. Both config files use the same Render API target. The active Vercel Root Directory and live deployment behavior remain unverified.
 
 - Use `https://apex-api-anjola.onrender.com` for `/api/v1/*`, `/health`, and `/ready` in both `apex_work/vercel.json` and `apex_work/client/vercel.json`.
 - Preserve each file's build/output paths relative to its own possible Vercel Root Directory. Use the client lockfile for deterministic install where the nested client config is active.
 - Keep the README's documented expected setup consistent with the root config.
 - Do not change Render services, Vercel dashboard settings, API code, or runtime environment variables. Live Vercel Root Directory and live API target remain unverified because dashboard access is unavailable here.
-- Verify the resulting JSON and compare the proxy destinations after editing; do not deploy as part of this follow-up.
+- Verification: both files parse as JSON, and all three proxy destinations (`/api/v1/*`, `/health`, `/ready`) match. The nested client config uses `npm ci` with its lockfile. No deployment or live Vercel dashboard check was performed.
 
 ## APEX PWA and Android app readiness
 
@@ -158,7 +158,7 @@ Make the existing APEX student web app installable and dependable on Android as 
 - **Network/offline behavior:** the shared API helper already surfaces a connection error and does not queue requests. Student plans, assessments, profiles, and AI features are API-backed. The safe first offline promise remains cached public shell/static assets with an explicit offline state; student data and writes require network access.
 - **Runtime evidence:** no build, automated tests, browser/device install, live Vercel settings, response headers, or live API checks were performed in this documentation-only Phase 1. The configured route statements above come from source inspection. Live deployment state remains an explicit open check.
 
-**Phase 1 decision:** keep the PWA on the current same-origin web deployment and retain the HttpOnly-cookie auth flow; use a static-shell-only offline promise. Before Phase 2, verify which Vercel root config and API host are active and confirm that the production site and API use the expected HTTPS origin. Do not add app code until that configuration is resolved.
+**Phase 1 decision:** keep the PWA on the current same-origin web deployment and retain the HttpOnly-cookie auth flow; use a static-shell-only offline promise. The two repository Vercel configs now agree on API/health/readiness proxy targets. Before rollout, verify which Vercel Root Directory is active and confirm that the production site and API use the expected HTTPS origin.
 
 #### Phase 2 — PWA identity and installability
 
