@@ -1,4 +1,5 @@
 import {MIN_SUBJECTS,MAX_SUBJECTS,validSubjectCount} from "../../lib/subjectPolicy";
+import { ReminderSettings } from "./ReminderSettings";
 import { ApexLoader } from "../../components/ui/ApexLoader";
 import React, { useEffect, useState } from "react";
 import { api, errorText } from "../../api";
@@ -167,6 +168,7 @@ export function Profile() {
           </button>
         </form>
       )}
+      <ReminderSettings />
     </>
   );
 }
