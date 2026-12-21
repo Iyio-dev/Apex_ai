@@ -178,6 +178,8 @@ Make the existing APEX student web app installable and dependable on Android as 
 - No local build or test suite was run. A user installation on Android/iOS was not performed, so browser install UI and device icon rendering remain to be checked in Phase 5. No service worker or offline behavior was added.
 - The relative manifest ID `/` is scoped to each origin. Installing from `apexai.app` and `apex-ai-blue.vercel.app` creates separate origin identities; domain migration must be handled deliberately.
 
+**Phase 3 status** — Implementation in progress. The worker will use network-only behavior for API, health, and readiness requests; cache only the app shell and explicit static files; and show a clear offline state plus a user-controlled update/reload notice.
+
 #### Phase 3 — Service worker and safe offline behavior
 
 - Add a service worker through the approach supported by the current client build. Define cache versioning, activation, old-cache cleanup, and user-visible update/reload behavior.
