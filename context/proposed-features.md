@@ -197,7 +197,7 @@ Make the existing APEX student web app installable and dependable on Android as 
 - Both Vercel production projects built commit `253e2be1b3c60408ab7dfc132a7e2b39aca66800` with state Ready. The service-worker URL returned HTTP 200 from each project deployment.
 - No local build, automated tests, browser offline simulation, sign-out/account-switch check, or installed-device check was run. Production delivery is observed; cache behavior and user experience while offline still need runtime verification.
 
-**Phase 4 status** — In progress, scoped to `apex-ai-blue.vercel.app` only per the owner's direction. The separate `client` Vercel deployment and custom domains are out of scope for this phase.
+**Phase 4 status** — Do a brief mobile-oriented review and fix only clear PWA usability issues on `apex-ai-blue.vercel.app`. Then proceed directly to Phase 5 verification on this alias; skip extended device polish. The separate `client` Vercel deployment and custom domains are out of scope.
 
 #### Phase 4 initial check — focused deployment
 
@@ -212,6 +212,8 @@ Make the existing APEX student web app installable and dependable on Android as 
 - Check safe-area spacing, keyboard and viewport behavior, scroll handling, touch target sizes, dialogs, back navigation, loading states, and connection/error messaging. Fix only issues relevant to the PWA scope while preserving the ordinary web experience.
 - Confirm API calls still use the existing secure HTTPS origins and existing authentication behavior from an installed app.
 - **Exit check:** core account and study flows remain usable in a narrow mobile browser and installed PWA, including refresh and protected deep links.
+
+**Phase 5 status** — Verification is underway on `apex-ai-blue.vercel.app` only. Check production delivery, browser install/offline/update behavior where the available browser supports it, and trace authentication/sign-out through source and safe live requests. An authenticated round-trip requires an owner-provided test account or session; do not create an account or use the owner's credentials.
 
 #### Phase 5 — PWA verification and web rollout
 
