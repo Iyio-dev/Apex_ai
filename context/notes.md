@@ -107,3 +107,10 @@ BrandMark uses the device month. The guided planner stays mounted inside details
 - Build run 50875169070 succeeded on commit `0dea689401c06b05cdb6aae43ed1dc4ff9c02093`; artifact was extracted and saved as `apex-ai-android-reminders.apk`. Device permission/delivery behavior remains unverified.
 
 - Final replacement APK is run 50879137893 / commit `5d35dcc0aa59eee50ff97e1e10bdf51b4e343496`, SHA-256 `5a521ca6481a9bc6e4cf86beea71b811af46d623962ebd3703743409c40fc774`, 5,420,635 bytes. Library file `apex-ai-android-reminders.apk` updated to version 1. Physical-device notification delivery remains to be checked.
+
+
+## Android beta release and download verification
+
+- Public release: `Iyio-dev/Apex_ai` tag `v1.0.0`; APK asset is `APEX-AI-Android-debug.apk`. The landing page links to GitHub's latest-release download endpoint.
+- CI validates archive integrity, APK v2 signature, and package `com.apexai.app`. Public download GET succeeded and `cmp` confirmed exact match with the release asset. SHA-256 is `d252e498649496fd2ee2e95b4d57ea13779bdd135f7f3c8bd8bde5286fdcee98`.
+- The owner reports Android install/runtime checks passed. Label this build as debug-signed beta: internet required, not Play Store ready, and future debug-key changes can prevent in-place upgrades.
