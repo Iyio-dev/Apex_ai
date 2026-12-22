@@ -316,3 +316,7 @@ Make the existing APEX student web app installable and dependable on Android as 
 - The owner reports that Android install/runtime checks pass. The APK remains debug-signed, is not a Play Store package, and future builds may not install as in-place updates unless they use a stable release key.
 - Release `v1.0.0` asset `APEX-AI-Android-debug.apk` is 5,421,155 bytes. GitHub Actions validated the ZIP, verified APK Signature Scheme v2 and package ID `com.apexai.app`; public `curl` download plus `cmp` succeeded. SHA-256: `d252e498649496fd2ee2e95b4d57ea13779bdd135f7f3c8bd8bde5286fdcee98`.
 - Release build: Android workflow run `50941391210`; publish/verification run `50941839673`. Follow-up public-download check used Android run `50942786933` and release verification run `50943177285`; all succeeded. Landing-page PRs #9–#11 merged after successful Vercel preview checks. The production page retains its account/walkthrough actions and now shows the versioned Android beta note.
+
+### Signed-in Android download and dashboard refresh
+
+In progress. Add the same Android download beside the dashboard study action. Give the dashboard a flowing sky-blue and white finish with a dark equivalent. Preserve theme selection, study actions, account state and mobile navigation.
