@@ -320,3 +320,6 @@ Make the existing APEX student web app installable and dependable on Android as 
 ### Signed-in Android download and dashboard refresh
 
 Complete. PR #12 deployed to apex-ai-blue.vercel.app. Add the same Android download beside the dashboard study action. Give the dashboard a flowing sky-blue and white finish with a dark equivalent. Preserve theme selection, study actions, account state and mobile navigation.
+
+## Clearer student copy and defensive safeguards
+Review authored interface text, loading states, account flows, setup, study tasks, admin screens and public errors. Remove filler and private implementation details while retaining practical recovery steps, beta constraints and meaningful disclosures. Tighten error handling and browser protections without changing student records or the API success contract. Track deployment and outstanding review separately.
