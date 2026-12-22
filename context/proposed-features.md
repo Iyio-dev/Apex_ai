@@ -298,7 +298,7 @@ Make the existing APEX student web app installable and dependable on Android as 
 
 ## Android beta release and website download
 
-**Status** — In progress. The owner confirmed the Android checks passed. The latest available build is a GitHub Actions debug APK, so public copy and release notes must identify the debug-signed, internet-dependent beta accurately.
+**Status** — Complete. GitHub Release `v1.0.0` is public, the live landing page links to the APK, and the public download was fetched and byte-compared with the release asset. The owner confirmed Android install/runtime checks passed. This remains a debug-signed, internet-dependent beta.
 
 ### Requested scope
 
@@ -313,4 +313,6 @@ Make the existing APEX student web app installable and dependable on Android as 
 - Gate the one-time release workflow on the specific release-preparation commit and successful Android build. Do not publish from unrelated future APK builds.
 - Link the landing-page button to the versioned GitHub Release asset and identify the package as a beta/debug build. State that the wrapper needs internet because it loads hosted APEX content.
 - Verify the release metadata and asset URL, compare the downloaded asset checksum with the built APK, and inspect the live landing page for the new button and existing calls to action.
-- The owner reports that the device checks pass. The APK remains debug-signed, is not a Play Store package, and future builds may not install as in-place updates unless they use a stable release key.
+- The owner reports that Android install/runtime checks pass. The APK remains debug-signed, is not a Play Store package, and future builds may not install as in-place updates unless they use a stable release key.
+- Release `v1.0.0` asset `APEX-AI-Android-debug.apk` is 5,421,155 bytes. GitHub Actions validated the ZIP, verified APK Signature Scheme v2 and package ID `com.apexai.app`; public `curl` download plus `cmp` succeeded. SHA-256: `d252e498649496fd2ee2e95b4d57ea13779bdd135f7f3c8bd8bde5286fdcee98`.
+- Release build: Android workflow run `50941391210`; publish/verification run `50941839673`. Follow-up public-download check used Android run `50942786933` and release verification run `50943177285`; all succeeded. Landing-page PRs #9–#11 merged after successful Vercel preview checks. The production page retains its account/walkthrough actions and now shows the versioned Android beta note.
