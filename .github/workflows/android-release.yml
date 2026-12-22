@@ -1,0 +1,64 @@
+name: Publish APEX AI Android v1.0.0
+
+on:
+  workflow_run:
+    workflows: ["Build APEX Android debug APK"]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish-android-release:
+    if: >-
+      ${{ github.event.workflow_run.conclusion == 'success' &&
+          github.event.workflow_run.head_branch == 'main' &&
+          contains(github.event.workflow_run.head_commit.message, 'release: apex-android-v1.0.0') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools build-tools;36.0.0"
+
+      - name: Download APK from the successful build
+        uses: actions/download-artifact@v4
+        with:
+          name: apex-ai-android-debug-apk
+          path: release
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ github.event.workflow_run.id }}
+
+      - name: Verify APK structure, signature, and package identity
+        run: |
+          test -s release/app-debug.apk
+          unzip -t release/app-debug.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose release/app-debug.apk
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging release/app-debug.apk | grep -F "package: name='com.apexai.app'"
+          sha256sum release/app-debug.apk | tee release/APEX-AI-Android-debug.apk.sha256
+          mv release/app-debug.apk release/APEX-AI-Android-debug.apk
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          cat > release-notes.md <<'EOF'
+          ## APEX AI Android beta
+
+          This is the debug-signed Android beta for APEX AI. It was built by the successful GitHub Actions run for the source commit shown below, and the release workflow verified the APK archive, Android signature, and package ID.
+
+          The app loads APEX AI from its hosted website, so it needs an internet connection. This is a sideloadable beta APK, not a Play Store release. Future debug builds may require uninstalling this version before installing an update because the debug signing key is not a managed release key.
+
+          The owner reports that installation and runtime checks passed on an Android device.
+
+          Source commit: ${SOURCE_SHA}
+          EOF
+          gh release create v1.0.0 \
+            release/APEX-AI-Android-debug.apk \
+            release/APEX-AI-Android-debug.apk.sha256 \
+            --target "$SOURCE_SHA" \
+            --title "APEX AI Android v1.0.0 (beta)" \
+            --notes-file release-notes.md
