@@ -97,3 +97,10 @@ The dashboard links to plans when sessions remain. Guided setup starts collapsed
 - The Capacitor Android build uses the APEX PWA icon as its launcher icon.
 - The Academic Profile includes native reminder controls for a daily study reminder, a daily assessment reminder, and study-plan sessions. Users can choose reminder times; session alerts use an app-level usual study start time and fire 15 minutes before sessions on scheduled dates because activities currently store dates without start times.
 - Reminders use the declared Capacitor Local Notifications dependency, included in generated Android Gradle settings, and save preferences on-device. The site explains that notifications are available in the Android app. Delivery and plan-update rescheduling were not verified on a physical device.
+
+
+## Android beta download
+
+- GitHub Release [`v1.0.0`](https://github.com/Iyio-dev/Apex_ai/releases/tag/v1.0.0) provides the `APEX-AI-Android-debug.apk` package. The live landing page has a Download Android App button pointing to GitHub's latest-release asset URL.
+- The public asset URL was fetched successfully and its bytes matched the release asset. The archive, APK v2 signature, and package identity `com.apexai.app` also passed CI checks. The owner reports Android installation/runtime checks passed.
+- This is a debug-signed beta, not a Play Store app. It loads hosted APEX content and needs internet; future builds may require removing this version before installing an update if the debug signature changes.
