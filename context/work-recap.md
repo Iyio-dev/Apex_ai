@@ -129,3 +129,7 @@ Production retry succeeded on 22 December 2026. Vercel deployment `dpl_FXYpzNSeh
 ## Interface copy and response privacy
 
 PR #13 revises authored copy across the student and admin screens, limits raw error details and applies browser and API privacy controls. Both initial Vercel previews passed. Review did not include signed-in regression testing, a penetration test or a dependency audit. Check hosted deployment status separately.
+
+## Public student guide
+
+Expanded the four-step introduction into a public guide. Added links from the header, introduction, FAQ and footer. The guide includes concrete examples, mobile navigation and Android limitations. Registration and study routes remain intact.

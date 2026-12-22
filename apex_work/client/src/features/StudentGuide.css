@@ -1,0 +1,79 @@
+.student-guide {
+  --guide-link: #065e96;
+  --guide-line: #247ab632;
+  --guide-wash: #e2f3ff;
+  color: var(--lp-text);
+}
+html.dark .student-guide {
+  --guide-link: #90d5ff;
+  --guide-line: #86c9fc40;
+  --guide-wash: #1e4261;
+}
+.guide-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  margin-top: 1.75rem;
+  align-items: start;
+}
+.guide-kicker {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: .78rem;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--guide-link);
+  font-weight: 750;
+}
+.guide-index, .guide-body article {
+  background: var(--lp-surface);
+  border: 1px solid var(--guide-line);
+  border-radius: 1.35rem;
+  box-shadow: 0 8px 28px #12568c0a;
+}
+.guide-index {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: .5rem;
+}
+.guide-index a {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 48px;
+  padding: .5rem;
+  border-radius: .8rem;
+  font-size: .91rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.guide-index span { font-size: .76rem; color: var(--guide-link); font-variant-numeric: tabular-nums }
+.guide-index a:hover, .guide-index a:focus-visible { background: var(--guide-wash) }
+.guide-body article {
+  scroll-margin-top: 1rem;
+  margin-bottom: 1.25rem;
+  padding: clamp(1.1rem, 3vw, 2rem);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.guide-body article:target { border-color: var(--guide-link) }
+.guide-body ol { list-style: decimal; padding-left: 1.35rem; margin: 1rem 0 }
+.guide-body li { padding-left: .25rem; margin-bottom: .8rem }
+.guide-body li::marker { font-weight: bold; color: var(--guide-link) }
+.guide-note { background: var(--guide-wash); padding: .9rem 1rem; border-radius: .9rem; font-size: .94rem }
+.guide-body article a { text-decoration: underline; text-underline-offset: .18em; color: var(--guide-link); font-weight: 650 }
+.guide-top { display: inline-flex; gap: .35rem; align-items: center; min-height: 44px; margin-top: .5rem; font-size: .86rem }
+.student-guide a:focus-visible { outline: 3px solid var(--guide-link); outline-offset: 2px }
+@media (min-width: 900px) {
+  .guide-layout { grid-template-columns: 16rem minmax(0, 1fr); gap: 2rem }
+  .guide-index { grid-template-columns: 1fr; position: sticky; top: 1rem; max-height: calc(100dvh - 2rem); overflow: auto }
+}
+@media (max-width: 700px) {
+  .landing-nav { flex-wrap: wrap; position: relative }
+  .landing-nav nav { width: 100%; flex-wrap: wrap; justify-content: space-between }
+  .landing-nav .landing-theme { position: absolute; top: 1rem; right: 1.25rem }
+}
+@media (max-width: 374px) {
+  .guide-index { grid-template-columns: 1fr }
+}

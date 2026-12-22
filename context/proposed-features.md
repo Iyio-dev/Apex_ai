@@ -327,4 +327,4 @@ Review authored interface text, loading states, account flows, setup, study task
 Implemented in PR #13. Review covered authored copy and privacy controls. No claim of exhaustive vulnerability coverage.
 
 ### Public landing page — first visit guide
-In progress. Expand the short walkthrough into a public, readable guide from account creation through the first study session and ongoing use. Cover phone navigation, both programmes, assessment history, AI data sharing and Android reminders. Preserve registration, login, download, theme controls and the existing walkthrough anchor.
+Implemented. Expand the short walkthrough into a public, readable guide from account creation through the first study session and ongoing use. Cover phone navigation, both programmes, assessment history, AI data sharing and Android reminders. Preserve registration, login, download, theme controls and the existing walkthrough anchor.

@@ -125,3 +125,7 @@ Production retry succeeded on 22 December 2026. Vercel deployment `dpl_FXYpzNSeh
 ## Interface copy and response privacy
 
 Keep planning diagnostics out of the student response. API and browser requests use no-store. Public 5xx responses omit internal service messages and codes. Validation details use an approved set of fields. Both Vercel configs restrict framing, plugins, referrers and unused device permissions.
+
+## Public student guide
+
+The guide uses native section links and supports direct links after session restoration. Keep profile limits in sync through lib/subjectPolicy and review navigation labels when student flows change.
