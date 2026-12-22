@@ -64,7 +64,7 @@ async function generateDaily(user,day,requestId,scope){
  ]);
  const evidence=await loadTopicEvidence(user,eligible);
  const topics=selectDailyTopics({profile,syllabuses,progress,plans,evidence});
- if(!topics.length)throw new AppError("No syllabus topics are available for your academic selection.",409);
+ if(!topics.length)throw new AppError("There are no topics for your subjects yet. Check your academic profile.",409);
 
 
  const generated=[];let lastError;
@@ -111,7 +111,7 @@ export async function submit(user,{answers}){
  const qs=record.generatedQuestions;
  if(qs.length!==5||answers.length!==5||new Set(answers.map(a=>a.question)).size!==5||answers.some(a=>!/^[0-4]$/.test(a.question)))throw new AppError("Submit answers for all five questions",400);
  const ordered=[...answers].sort((a,b)=>Number(a.question)-Number(b.question));
- const results=ordered.map((a,i)=>{const index=qs[i].options.findIndex(o=>o.trim()===a.answer.trim());if(index<0)throw new AppError("Invalid answer option",400);return {question:a.question,answer:a.answer,correct:index===qs[i].correctIndex};});
+ const results=ordered.map((a,i)=>{const index=qs[i].options.findIndex(o=>o.trim()===a.answer.trim());if(index<0)throw new AppError("Choose one of the answers shown.",400);return {question:a.question,answer:a.answer,correct:index===qs[i].correctIndex};});
  const score=results.filter(x=>x.correct).length;
  // Only the first submission wins, including under concurrent requests.
  const saved=await Assessment.findOneAndUpdate(

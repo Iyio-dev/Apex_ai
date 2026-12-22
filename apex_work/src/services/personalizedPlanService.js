@@ -3,7 +3,7 @@ import {loadTopicEvidence} from "./learningData/loadEvidence.js";
 import {needsPractice,evidencePriority} from "./learningData/topicEvidence.js";
 import {studentScope,requireTopic} from "./studentScope.js";
 import {coveredProfileTopics,coveredScope} from "./curriculumScope.js";
-import {findStudentSyllabuses, syllabusDiagnostics} from "./syllabusLookupService.js";
+import {findStudentSyllabuses} from "./syllabusLookupService.js";
 import AcademicProfile from "../models/AcademicProfile.js";
 import TopicProgress from "../models/TopicProgress.js";
 import StudyPlan from "../models/StudyPlan.js";
@@ -22,7 +22,7 @@ export async function planningContext(user){
  const map=new Map(progress.map(x=>[String(x.topic),x]));
  const evidence=await loadTopicEvidence(user,eligible);
  const topics=syllabuses.flatMap(s=>s.topics.map(t=>({subject:s.subject,topic:t,progress:map.get(String(t._id)),evidence:evidence.get(String(t._id)),weak:profile.weaknesses.includes(s.subject)||profile.weaknesses.includes(t.name)||needsPractice(evidence.get(String(t._id)))})));
- return {profile,topics,summary:{today:dateKey(),syllabusDiagnostics:syllabusDiagnostics(records,profile),programme:profile.programme,subjects:profile.subjects,goal:profile.goal,examDate:profile.examDate,weeklyHours:profile.weeklyHours,strengths:profile.strengths,weaknesses:profile.weaknesses,topics:topics.map(t=>({id:String(t.topic._id),subject:t.subject,name:t.topic.name,understanding:t.progress?.understanding??null,covered:t.topic.lectureCovered??false,predictedNext:t.topic.predictedNext??false,difficulty:t.topic.difficulty,estimatedHours:t.topic.estimatedHours,subtopics:(t.topic.subtopics||[]).map(s=>s.name),objectives:t.topic.objectives||[],practiceEvidence:t.evidence,weak:t.weak}))}};
+ return {profile,topics,summary:{today:dateKey(),programme:profile.programme,subjects:profile.subjects,goal:profile.goal,examDate:profile.examDate,weeklyHours:profile.weeklyHours,strengths:profile.strengths,weaknesses:profile.weaknesses,topics:topics.map(t=>({id:String(t.topic._id),subject:t.subject,name:t.topic.name,understanding:t.progress?.understanding??null,covered:t.topic.lectureCovered??false,predictedNext:t.topic.predictedNext??false,difficulty:t.topic.difficulty,estimatedHours:t.topic.estimatedHours,subtopics:(t.topic.subtopics||[]).map(s=>s.name),objectives:t.topic.objectives||[],practiceEvidence:t.evidence,weak:t.weak}))}};
 }
 
 export async function createPersonalizedPlan(user,preferences){
@@ -35,10 +35,10 @@ export async function createPersonalizedPlan(user,preferences){
  const requestedMinutes=preferences.minutesPerDay;
  const weeklyMinutes=Math.floor(profile.weeklyHours*60);
  const maxPerDay=Math.min(requestedMinutes,weeklyMinutes);
- if(maxPerDay<15)throw new AppError("Your profile has too few weekly study hours for this schedule",400,"INSUFFICIENT_HOURS");
+ if(maxPerDay<15)throw new AppError("Increase your weekly study hours in Academic profile or choose fewer days.",400,"INSUFFICIENT_HOURS");
  const start=dateKey();
  const slots=availableSlots(start,preferences);
- if(!slots.length)throw new AppError("Choose an available date before your deadline within the plan horizon.",400,"NO_AVAILABLE_STUDY_TIME");
+ if(!slots.length)throw new AppError("Choose a day within your plan dates and before your deadline.",400,"NO_AVAILABLE_STUDY_TIME");
  const dates=slots.map(day=>addCalendarDays(start,day));
  preferences={...preferences,start,weeklyMinutes,availableDates:dates};
  let ai;
@@ -54,7 +54,7 @@ export async function createPersonalizedPlan(user,preferences){
   activities=scheduleSessions({sessions:fallbackSessions(candidates,preferences,maxPerDay),candidates,preferences,start,maxPerDay,weeklyMinutes});
   source="rule-based";
  }
- if(!activities.length)throw new AppError("No valid study sessions fit your selected rest days and available hours. Please adjust your preferences.",400,"NO_AVAILABLE_STUDY_TIME");
+ if(!activities.length)throw new AppError("No sessions fit. Change your days off or study hours.",400,"NO_AVAILABLE_STUDY_TIME");
  const scheduled=new Set(activities.map(a=>String(a.topic)));
  preferences.omittedTopics=preferences.focusTopicIds?.length ? candidates.filter(c=>!scheduled.has(String(c.topic._id))).map(c=>c.topic.name) : [];
  preferences.unusedDates=slots.filter(day=>!activities.some(a=>a.day===day)).map(day=>addCalendarDays(start,day));

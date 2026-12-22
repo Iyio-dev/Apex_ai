@@ -101,9 +101,9 @@ export function plannerPrompts(form,topics) {
     obstacle:`What makes it difficult to ${task}?`,
     topics:exam?"Which topics will be tested? Select the highest priority first.":catchUp?"Which lessons did you miss or leave unfinished?":project?"Which topics does your assignment cover?":"Which subjects and topics should come first?",
     confidence:practice?"Where do you get stuck when solving questions independently?":catchUp?"How much of the missed material have you already covered?":"How comfortable are you with the topics you selected?",
-    format:`How should APEX organise your time to help you ${task}?`,
+    format:`How would you like to plan your time to ${task}?`,
     notes:[
-      exam?`Give me timed exam questions on ${focus} and a short readiness check.`:catchUp?`Start with the foundations of ${focus} and build up one lesson at a time.`:project?`Break the work on ${focus} into milestones with time to review.`:`Break ${focus} into small goals and show me how to check each one.`,
+      exam?`Give me timed exam questions on ${focus} and help me review my mistakes.`:catchUp?`Start with the foundations of ${focus} and build up one lesson at a time.`:project?`Break the work on ${focus} into milestones with time to review.`:`Break ${focus} into small goals and show me how to check each one.`,
       practice || form.topicSituation.includes("struggle")?`Walk me through one example on ${focus}, then let me solve another without hints.`:`Help me recall the key ideas in ${focus} without notes.`,
       `Use the last ${Math.min(10,Math.floor(form.minutesPerDay/3))} minutes to mark my work and retry a missed question.`
     ]

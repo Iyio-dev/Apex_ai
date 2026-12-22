@@ -82,8 +82,7 @@ export function Plans() {
         <div className="panel">
           <p className="font-semibold">No study plans yet</p>
           <p className="muted mt-2">
-            Complete your academic profile and syllabus setup, then generate
-            your first plan.
+            Choose your subjects in Academic profile, then create your first plan.
           </p>
         </div>
       ) : (
@@ -156,7 +155,7 @@ export function Plans() {
                         ),
                       )}
                     </select>
-                    {a.continued ? <span>Remaining work scheduled</span> : a.status!=="completed" &&
+                    {a.continued ? <span>Remaining work rescheduled</span> : a.status!=="completed" &&
                       <Recovery key={a.status+a.date} activity={a} planId={p._id} refresh={refresh}/>}
                   </div>
                 </div>
@@ -175,14 +174,14 @@ export function Plans() {
 function SessionEditor({activity,onCancel,onSave}){
  const [form,setForm]=useState({title:activity.title,date:dateISO(activity.date),estimatedMinutes:activity.estimatedMinutes,personalSubtopics:activity.personalSubtopics||[],personalObjectives:activity.personalObjectives||[],interestNote:activity.interestNote||""});
  const change=(key,value)=>setForm(f=>({...f,[key]:value}));
- return <div className="w-full apex-topic-card space-y-3" aria-label="Customize study session"><h4 className="font-bold">Personalize this session</h4><label className="block text-sm">Session title<input className="field" value={form.title} onChange={e=>change("title",e.target.value)}/></label><div className="grid sm:grid-cols-2 gap-3"><label className="block text-sm">Study date<input className="field" type="date" value={form.date} onChange={e=>change("date",e.target.value)}/></label><label className="block text-sm">Minutes<input className="field" type="number" min="15" max="240" value={form.estimatedMinutes} onChange={e=>change("estimatedMinutes",Number(e.target.value))}/></label></div><label className="block text-sm">Your subtopics (one per line)<textarea className="field" value={form.personalSubtopics.join("\n")} onChange={e=>change("personalSubtopics",e.target.value.split("\n").filter(Boolean))}/></label><label className="block text-sm">Your actionable study steps (one per line)<textarea className="field" value={form.personalObjectives.join("\n")} onChange={e=>change("personalObjectives",e.target.value.split("\n").filter(Boolean))}/></label><label className="block text-sm">Interests and personal notes<textarea className="field" maxLength={500} value={form.interestNote} onChange={e=>change("interestNote",e.target.value)}/></label><p className="muted text-xs">These are your personal additions; the official syllabus is unchanged.</p><div className="flex gap-2"><button className="btn" onClick={()=>onSave(form)}>Save changes</button><button className="btn-secondary" onClick={onCancel}>Cancel</button></div></div>;
+ return <div className="w-full apex-topic-card space-y-3" aria-label="Customize study session"><h4 className="font-bold">Personalize this session</h4><label className="block text-sm">Session title<input className="field" value={form.title} onChange={e=>change("title",e.target.value)}/></label><div className="grid sm:grid-cols-2 gap-3"><label className="block text-sm">Study date<input className="field" type="date" value={form.date} onChange={e=>change("date",e.target.value)}/></label><label className="block text-sm">Minutes<input className="field" type="number" min="15" max="240" value={form.estimatedMinutes} onChange={e=>change("estimatedMinutes",Number(e.target.value))}/></label></div><label className="block text-sm">Your subtopics (one per line)<textarea className="field" value={form.personalSubtopics.join("\n")} onChange={e=>change("personalSubtopics",e.target.value.split("\n").filter(Boolean))}/></label><label className="block text-sm">Study steps (one per line)<textarea className="field" value={form.personalObjectives.join("\n")} onChange={e=>change("personalObjectives",e.target.value.split("\n").filter(Boolean))}/></label><label className="block text-sm">Interests and personal notes<textarea className="field" maxLength={500} value={form.interestNote} onChange={e=>change("interestNote",e.target.value)}/></label><p className="muted text-xs">Your edits apply only to this session.</p><div className="flex gap-2"><button className="btn" onClick={()=>onSave(form)}>Save changes</button><button className="btn-secondary" onClick={onCancel}>Cancel</button></div></div>;
 }
 
 function ActivityObjectives({topicId}){
  const [topic,setTopic]=useState(null);
  useEffect(()=>{let active=true;api("/academic/syllabuses").then(list=>{if(active)setTopic((list||[]).flatMap(s=>s.topics||[]).find(t=>String(t._id)===String(topicId))||null);}).catch(()=>{});return()=>{active=false};},[topicId]);
  if(!topic)return null;
- return <div className="text-sm space-y-1">{[ ["What you should achieve",topic.objectives],["Skills you should demonstrate",topic.requiredSkills],["Question competencies",topic.questionTypes]].filter(([,items])=>items?.length).map(([label,items])=><div key={label}><strong>{label}</strong><ul className="list-disc pl-5">{items.map((x,i)=><li key={i}>{x}</li>)}</ul></div>)}</div>;
+ return <div className="text-sm space-y-1">{[ ["What you should achieve",topic.objectives],["Skills you should demonstrate",topic.requiredSkills],["Skills tested",topic.questionTypes]].filter(([,items])=>items?.length).map(([label,items])=><div key={label}><strong>{label}</strong><ul className="list-disc pl-5">{items.map((x,i)=><li key={i}>{x}</li>)}</ul></div>)}</div>;
 }
 
 function Recovery({activity,planId,refresh}) {

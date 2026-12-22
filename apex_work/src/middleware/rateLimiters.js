@@ -12,9 +12,9 @@ export const LIMITS = Object.freeze({
   writes: { windowMs: 15 * 60_000, limit: 100 },
 });
 
-const response = (name, req) => ({
+const response = (req) => ({
   success: false,
-  message: `Too many ${name} requests. Please retry later.`,
+  message: "Too many attempts. Wait a moment and try again.",
   code: "RATE_LIMITED",
   requestId: req.id,
 });
@@ -23,7 +23,7 @@ const createLimiter = (name, options = {}) => rateLimit({
   ...LIMITS[name],
   standardHeaders: 'draft-7',
   legacyHeaders: false,
-  handler: (req, res) => res.status(429).json(response(name, req)),
+  handler: (req, res) => res.status(429).json(response(req)),
   ...options,
 });
 

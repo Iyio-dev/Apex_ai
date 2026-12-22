@@ -18,6 +18,10 @@ export function Login({ register = false }) {
     [busy, setBusy] = useState(false);
   const submit = async (e) => {
     e.preventDefault();
+    if (register && new TextEncoder().encode(form.password).length > 72) {
+      setError("Choose a shorter password. Some symbols and emoji take up extra space.");
+      return;
+    }
     if (register && form.password !== confirmPassword) { setError("Passwords do not match."); return; }
     setBusy(true);
     setError("");
@@ -39,8 +43,7 @@ export function Login({ register = false }) {
       <div className="auth-wrap w-full max-w-5xl grid md:grid-cols-2 overflow-hidden rounded-3xl">
       <section className="auth-intro hidden md:flex flex-col justify-between p-12">
         <div className="flex items-center gap-3 text-2xl font-black"><BrandMark/> <span>APEX<span className="text-sky-300">.</span></span></div>
-        <div><Sparkles className="mb-6" size={36}/><h2 className="text-4xl font-bold leading-tight">A clearer path to academic excellence.</h2><p className="mt-5 text-sky-100/90 leading-relaxed">Your academic profile, assessments, study plans and personalized AI guidance, together in one intelligent workspace.</p></div>
-        <p className="text-sm text-sky-100/70">Plan smarter. Learn confidently. Grow every day.</p>
+        <div><Sparkles className="mb-6" size={36}/><h2 className="text-4xl font-bold leading-tight">Plan your next study session.</h2><p className="mt-5 text-sky-100/90 leading-relaxed">Pick a topic, practise questions and review the answers you missed.</p></div>
       </section>
       <div className="auth-card p-7 sm:p-10 md:p-12">
         <div className="flex justify-end gap-1 mb-5" role="group" aria-label="Appearance">{[["light",Sun],["dark",Moon],["system",Monitor]].map(([value,Icon])=><button type="button" title={value} aria-label={`${value} theme`} aria-pressed={theme===value} onClick={()=>setTheme(value)} className={`theme-icon ${theme===value?"active":""}`} key={value}><Icon size={17}/></button>)}</div>
@@ -51,7 +54,7 @@ export function Login({ register = false }) {
           {register ? "Create your account" : "Welcome back"}
         </h1>
         <p className="muted mt-2 mb-7">
-          Personalized preparation for your JUPEB examinations.
+          {register ? "For OAU JUPEB, JAMB and WAEC students." : "Sign in to continue studying."}
         </p>
         <Notice error={error} />
         <form onSubmit={submit} className="space-y-4">

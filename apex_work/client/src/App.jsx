@@ -37,8 +37,8 @@ function PwaStatusNotice() {
     >
       <span>
         {offline
-          ? "You're offline. The app shell may load, but sign-in and study data need a connection."
-          : "An APEX update is ready to install."}
+          ? "You’re offline. Reconnect to sign in or access your study materials."
+          : "Reload to use the latest version of APEX."}
       </span>
       {updateReady && (
         <button
@@ -71,7 +71,7 @@ export function App() {
       else toast("Sign-out failed. Please try again.", "error");
     }
   };
-  if (loading) return <ApexLoader fullscreen message="Getting your academic space ready" />;
+  if (loading) return <ApexLoader fullscreen message="Opening APEX…" />;
   return (
     <Auth.Provider value={{ user, setUser, logout }}>
       <PwaStatusNotice />

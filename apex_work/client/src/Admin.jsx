@@ -16,7 +16,7 @@ import {
   CircleHelp,
   CheckCircle2,
 } from "lucide-react";
-import { api, errorText } from "./api";
+import { api, ApiError, errorText } from "./api";
 
 const SUBJECTS = ["Mathematics", "Physics", "Chemistry"];
 const emptySyllabus = () => ({
@@ -246,7 +246,7 @@ export default function Admin() {
             item.subject === syllabusForm.subject,
         )
       ) {
-        throw new Error(
+        throw new ApiError(
           "A syllabus already exists for this programme and subject. Edit the existing syllabus instead.",
         );
       }
@@ -430,7 +430,7 @@ export default function Admin() {
             Admin dashboard
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Manage the academic content students use across APEX.
+            Update syllabuses, topic coverage and questions.
           </p>
         </div>
         <Button secondary onClick={load}>
@@ -576,7 +576,7 @@ export default function Admin() {
             </div>
           ) : (
             <div className="rounded-xl bg-slate-50 p-8 text-center text-sm text-slate-500">
-              No syllabus records found. Add your first subject syllabus.
+              No syllabuses yet. Add a subject to get started.
             </div>
           )}
         </section>
@@ -590,7 +590,7 @@ export default function Admin() {
                 {editingSyllabus ? "Edit syllabus" : "Create syllabus"}
               </h2>
               <p className="muted">
-                Add the verified programme content students will follow.
+                Add the approved syllabus for this subject.
               </p>
             </div>
             <Button

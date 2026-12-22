@@ -32,13 +32,3 @@ export async function programmeCatalogue() {
   }));
 }
 
-export function syllabusDiagnostics(records, profile) {
-  const matches = matchSyllabuses(records, profile);
-  return {
-    requestedProgramme: profile.programme,
-    requestedSubjects: profile.subjects,
-    matchedSubjects: matches.map(s => ({ subject: s.subject, topics: s.topics?.length || 0 })),
-    totalTopics: matches.reduce((sum, s) => sum + (s.topics?.length || 0), 0),
-    availableRecords: records.map(s => ({ programme: s.programme, subject: s.subject, topics: s.topics?.length || 0 })),
-  };
-}

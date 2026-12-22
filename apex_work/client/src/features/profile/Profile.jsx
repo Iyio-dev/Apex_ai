@@ -97,10 +97,10 @@ export function Profile() {
             </select>
           </label>
           {currentProgramme && subjects.length < MIN_SUBJECTS &&
-            <p className="muted">There are not enough syllabus subjects available for this programme yet.</p>}
+            <p className="muted">This programme doesn’t have enough subjects to choose from yet.</p>}
           <fieldset disabled={!currentProgramme || busy}>
             <legend className="font-medium text-sm mb-2">Select {MIN_SUBJECTS} or {MAX_SUBJECTS} subjects ({form.subjects.length}/{MAX_SUBJECTS})</legend>
-            <p className="muted text-sm mb-3">Your previous results and progress are saved. If you already opened today’s assessment, a new academic selection can take effect for daily practice tomorrow.</p>
+            <p className="muted text-sm mb-3">You’ll keep your results and progress. If you’ve opened today’s assessment, your changes will apply to daily practice tomorrow.</p>
             <div className="flex flex-wrap gap-4">
               {subjects.map((s) => (
                 <label key={s} className="flex gap-2 items-center">
@@ -130,7 +130,7 @@ export function Profile() {
               maxLength="500"
               value={form.goal}
               onChange={(e) => update("goal", e.target.value)}
-              placeholder="e.g. Complete core topics before the final examination"
+              placeholder="e.g. Revise algebra before Friday"
             />
           </label>
           <div className="grid sm:grid-cols-2 gap-4">

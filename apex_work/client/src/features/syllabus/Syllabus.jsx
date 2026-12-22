@@ -35,7 +35,7 @@ export function Syllabus() {
     <>
       <Header
         title="Your syllabus"
-        subtitle="Browse the topics available for your programme and selected subjects."
+        subtitle="Choose a subject to see its topics."
         action={
           <select
             className="field w-auto"
@@ -55,7 +55,7 @@ export function Syllabus() {
       ) : records.filter((s) => selected === "All" || s.subject === selected)
           .length === 0 ? (
         <div className="panel">
-          No syllabus content is available for your current academic profile.
+          No topics are available for your subjects yet.
         </div>
       ) : (
         records

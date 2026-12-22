@@ -11,14 +11,14 @@ const authMiddleware = asyncHandler(async (req, res, next) => {
   try {
     decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
   } catch {
-    throw new AppError("Your session is invalid or has expired. Please log in again.", 401);
+    throw new AppError("Please sign in again.", 401);
   }
 
   const user = await User.findById(decoded.id).select("+tokenVersion");
-  if (!user) throw new AppError("The account for this token no longer exists.", 401);
+  if (!user) throw new AppError("Please sign in again.", 401);
 
   if (!Number.isInteger(decoded.version) || decoded.version !== (user.tokenVersion ?? 0)) {
-    throw new AppError("Session revoked. Please log in again.", 401);
+    throw new AppError("Please sign in again.", 401);
   }
 
   req.user = user;
