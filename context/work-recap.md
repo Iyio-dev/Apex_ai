@@ -125,3 +125,7 @@ Client build and 141 tests passed. Local Chromium with fixture responses covered
 Merged PR #12 at 251498c. Both Vercel previews passed. The apex-ai preview bundle includes the download and theme styles with the same API base as production. Signed-in visual checks are outstanding. Vercel blocked production with api-deployments-free-per-day (402).
 
 Production retry succeeded on 22 December 2026. Vercel deployment `dpl_FXYpzNSehzbk2rxVH3GxS9KPtbGo` from `1d74deb` reached Ready on apex-ai-blue.vercel.app. The live JS and CSS match the mobile preview asset names and contain the dashboard download link and both themes. `/ready` returned 200 with the database connected. Mobile previews used sample data. No signed-in production session was exercised.
+
+## Interface copy and response privacy
+
+PR #13 revises authored copy across the student and admin screens, limits raw error details and applies browser and API privacy controls. Both initial Vercel previews passed. Review did not include signed-in regression testing, a penetration test or a dependency audit. Check hosted deployment status separately.

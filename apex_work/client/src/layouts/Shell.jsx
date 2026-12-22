@@ -22,7 +22,7 @@ export function Shell(){
  const [open,setOpen]=useState(false);const location=useLocation();
  useEffect(()=>setOpen(false),[location.pathname]);
  useEffect(()=>{if(!open)return;const close=e=>{if(e.key==='Escape')setOpen(false)};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close)},[open]);
- const current=groups.flatMap(x=>x[1]).find(x=>x[0]===location.pathname)?.[1] || (location.pathname==='/admin/data'?'Learning data engine':location.pathname==='/admin'?'Content admin':'Workspace');
+ const current=groups.flatMap(x=>x[1]).find(x=>x[0]===location.pathname)?.[1] || (location.pathname==='/admin/data'?'Learning data':location.pathname==='/admin'?'Content admin':'Workspace');
  return <div className="apex-app workspace-shell">
   {open&&<button className="workspace-overlay" aria-label="Close navigation" onClick={()=>setOpen(false)}/>}
   <aside id="workspace-navigation" className={`apex-sidebar workspace-sidebar ${open?'workspace-sidebar-open':''}`}>
