@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Download,
   ClipboardCheck,
   GraduationCap,
   Moon,
@@ -160,8 +161,18 @@ export function Landing() {
               <a href="#how-apex-works" className="landing-outline px-6 py-3.5 rounded-xl font-semibold">
                 <Play size={16} className="inline mr-2" /> See how APEX works
               </a>
+              <a
+                href="https://github.com/Iyio-dev/Apex_ai/releases/latest/download/APEX-AI-Android-debug.apk"
+                className="landing-outline px-6 py-3.5 rounded-xl font-semibold"
+                aria-label="Download APEX AI for Android (beta)"
+              >
+                <Download size={16} className="inline mr-2" /> Download Android App
+              </a>
             </div>
             <p className="landing-subtitle text-sm mt-5">
+              Android beta. An internet connection is required.
+            </p>
+            <p className="landing-subtitle text-sm mt-2">
               Read the walkthrough without creating an account.
             </p>
           </div>
