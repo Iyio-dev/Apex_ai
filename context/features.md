@@ -107,4 +107,4 @@ The dashboard links to plans when sessions remain. Guided setup starts collapsed
 
 ## Dashboard Android download and colors
 
-The Overview welcome area includes Download Android App alongside the current study action in source and preview. It shares the landing link and supports narrow screens and light, dark and system themes. Production rollout is pending.
+The Overview welcome area includes Download Android App alongside the current study action on the live APEX site. It shares the landing link and supports narrow screens and light, dark and system themes. Production verified on apex-ai-blue.vercel.app.

@@ -123,3 +123,5 @@ Client build and 141 tests passed. Local Chromium with fixture responses covered
 ## Dashboard Android download and colors
 
 Merged PR #12 at 251498c. Both Vercel previews passed. The apex-ai preview bundle includes the download and theme styles with the same API base as production. Signed-in visual checks are outstanding. Vercel blocked production with api-deployments-free-per-day (402).
+
+Production retry succeeded on 22 December 2026. Vercel deployment `dpl_FXYpzNSehzbk2rxVH3GxS9KPtbGo` from `1d74deb` reached Ready on apex-ai-blue.vercel.app. The live JS and CSS match the mobile preview asset names and contain the dashboard download link and both themes. `/ready` returned 200 with the database connected. Mobile previews used sample data. No signed-in production session was exercised.

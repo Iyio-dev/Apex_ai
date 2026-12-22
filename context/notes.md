@@ -119,3 +119,5 @@ BrandMark uses the device month. The guided planner stays mounted inside details
 ## Dashboard Android download and colors
 
 PR #12 uses the shared AndroidDownload component and dashboard CSS in workspace.css. Vercel requires a production rebuild of preview dpl_zznhKiSDrepXXqqnBGB9uHhHzmSJ. The free deployment quota blocked the build. Check production before retrying to avoid replacing newer changes.
+
+Production retry succeeded on 22 December 2026. Vercel deployment `dpl_FXYpzNSehzbk2rxVH3GxS9KPtbGo` from `1d74deb` reached Ready on apex-ai-blue.vercel.app. The live JS and CSS match the mobile preview asset names and contain the dashboard download link and both themes. `/ready` returned 200 with the database connected. Mobile previews used sample data. No signed-in production session was exercised.
