@@ -10,7 +10,7 @@ export function rateLimitError(error) {
     const parsed = Number.isFinite(delay) ? delay : (Date.parse(raw) - Date.now()) / 1000;
     if (Number.isFinite(parsed)) seconds = Math.max(1, Math.ceil(parsed));
   }
-  const result = new AppError('AI usage limit reached. Please wait before trying again.', 429, 'AI_RATE_LIMITED');
+  const result = new AppError('Please wait a moment before trying again.', 429, 'AI_RATE_LIMITED');
   result.retryAfterSeconds = seconds;
   return result;
 }

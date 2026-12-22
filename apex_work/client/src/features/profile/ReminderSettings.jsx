@@ -4,6 +4,8 @@ import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { api } from "../../api";
 
+class ReminderError extends Error {}
+
 const SETTINGS_KEY = "apex-native-reminder-settings-v1";
 const IDS_KEY = "apex-native-reminder-ids-v1";
 const defaults = {
@@ -55,7 +57,7 @@ export function ReminderSettings() {
   }, []);
 
   const sync = async (next, requestPermission = true) => {
-    if (!native) throw new Error("Reminders are available in the APEX Android app.");
+    if (!native) throw new ReminderError("Reminders are available in the APEX Android app.");
     const enabled = next.dailyStudy || next.dailyAssessment || next.planSessions;
     if (!enabled) {
       const ids = JSON.parse(localStorage.getItem(IDS_KEY) || "[]");
@@ -65,9 +67,9 @@ export function ReminderSettings() {
     }
     let permission = await LocalNotifications.checkPermissions();
     if (permission.display !== "granted" && requestPermission) permission = await LocalNotifications.requestPermissions();
-    if (permission.display !== "granted") throw new Error("Allow notifications for APEX in Android settings to turn reminders on.");
+    if (permission.display !== "granted") throw new ReminderError("Allow notifications for APEX in Android settings to turn reminders on.");
     const enabledState = await LocalNotifications.areEnabled();
-    if (!enabledState.value) throw new Error("Notifications are turned off for APEX in Android settings. Turn them on, then save reminders again.");
+    if (!enabledState.value) throw new ReminderError("Notifications are turned off for APEX in Android settings. Turn them on, then save reminders again.");
 
     const previous = JSON.parse(localStorage.getItem(IDS_KEY) || "[]");
     if (previous.length) await LocalNotifications.cancel({ notifications: previous.map((id) => ({ id })) });
@@ -76,15 +78,15 @@ export function ReminderSettings() {
     if (next.dailyStudy) notifications.push({
       id: 810001,
       title: "Time for your APEX study session",
-      body: "Your daily study reminder is here. Open APEX and keep moving toward your goal.",
+      body: "Open your plan to see what to study today.",
       schedule: { on: { hour: Number(next.studyTime.slice(0, 2)), minute: Number(next.studyTime.slice(3, 5)) }, repeats: true },
       isExactNotification: false,
       allowWhileIdle: true,
     });
     if (next.dailyAssessment) notifications.push({
       id: 810002,
-      title: "Your APEX daily assessment is ready",
-      body: "Take today’s five-question assessment and keep track of your progress.",
+      title: "Daily practice reminder",
+      body: "Have you answered today’s five questions?",
       schedule: { on: { hour: Number(next.assessmentTime.slice(0, 2)), minute: Number(next.assessmentTime.slice(3, 5)) }, repeats: true },
       isExactNotification: false,
       allowWhileIdle: true,
@@ -116,7 +118,7 @@ export function ReminderSettings() {
     const pending = await LocalNotifications.getPending();
     const pendingIds = new Set((pending.notifications || []).map(({ id }) => id));
     const scheduledCount = notifications.filter(({ id }) => pendingIds.has(id)).length;
-    if (scheduledCount !== notifications.length) throw new Error("Android did not keep all reminders scheduled. Check APEX notification settings and try again.");
+    if (scheduledCount !== notifications.length) throw new ReminderError("Android did not keep all reminders scheduled. Check APEX notification settings and try again.");
     localStorage.setItem(IDS_KEY, JSON.stringify(notifications.map(({ id }) => id)));
     return scheduledCount;
   };
@@ -128,9 +130,9 @@ export function ReminderSettings() {
     try {
       let permission = await LocalNotifications.checkPermissions();
       if (permission.display !== "granted") permission = await LocalNotifications.requestPermissions();
-      if (permission.display !== "granted") throw new Error("Allow notifications for APEX in Android settings, then try the test again.");
+      if (permission.display !== "granted") throw new ReminderError("Allow notifications for APEX in Android settings, then try the test again.");
       const enabledState = await LocalNotifications.areEnabled();
-      if (!enabledState.value) throw new Error("Notifications are turned off for APEX in Android settings.");
+      if (!enabledState.value) throw new ReminderError("Notifications are turned off for APEX in Android settings.");
       await LocalNotifications.cancel({ notifications: [{ id: 810099 }] });
       await LocalNotifications.schedule({ notifications: [{
         id: 810099,
@@ -142,7 +144,7 @@ export function ReminderSettings() {
       }] });
       setMessage("Test notification scheduled. It should appear in about 5 seconds.");
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Could not schedule a test notification.");
+      setError(reason instanceof ReminderError ? reason.message : "Could not schedule a test notification.");
     } finally {
       setBusy(false);
     }
@@ -159,7 +161,7 @@ export function ReminderSettings() {
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
       setMessage(`${scheduledCount} APEX reminder${scheduledCount === 1 ? "" : "s"} scheduled on this phone.`);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Could not save reminders.");
+      setError(reason instanceof ReminderError ? reason.message : "Could not save reminders.");
     } finally {
       setBusy(false);
     }
@@ -183,7 +185,7 @@ export function ReminderSettings() {
           <p className="muted text-sm">Choose reminders for this device. Android may ask you to allow notifications.</p>
         </div>
       </div>
-      {!native && <p className="muted text-sm">Notification scheduling is available in the APEX Android app.</p>}
+      {!native && <p className="muted text-sm">Open the APEX Android app to set reminders.</p>}
       <form className="space-y-4" onSubmit={save}>
         <label className="flex items-center justify-between gap-3 text-sm">
           <span><strong>Daily study reminder</strong><span className="block muted">A reminder each day at your chosen time.</span></span>
@@ -200,7 +202,7 @@ export function ReminderSettings() {
           <input type="checkbox" checked={settings.planSessions} disabled={!native} onChange={(event) => update("planSessions", event.target.checked)} />
         </label>
         {timeField("Usual study session start time", "sessionTime")}
-        <p className="muted text-xs">Study plans currently set a date, not a start time. Session reminders use this usual start time and fire 15 minutes before it. Times follow this phone’s local clock. Save reminders again after changing your study plan to refresh its session alerts.</p>
+        <p className="muted text-xs">We’ll remind you 15 minutes before this time on each planned study day, using your phone’s clock. Save your reminders again after editing your plan.</p>
         <div className="flex flex-wrap gap-2">
           <button className="btn" disabled={!native || busy}><Clock3 size={16} className="mr-2" />{busy ? "Saving…" : "Save reminders"}</button>
           <button type="button" className="btn-secondary" disabled={!native || busy} onClick={sendTest}>Send test notification</button>

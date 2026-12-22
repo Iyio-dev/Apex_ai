@@ -16,6 +16,11 @@ import errorMiddleware from "./middleware/errorMiddleware.js";
 const app = express();
 app.disable('x-powered-by');
 app.use(requestId);
+// Personal responses and errors should never be stored by a browser or proxy.
+app.use("/api/v1", (req, res, next) => {
+  res.set("Cache-Control", "private, no-store");
+  next();
+});
 app.use(helmet());
 app.use(cookieParser());
 // Only explicitly configured frontend origins may send credentialed requests.
@@ -26,10 +31,10 @@ app.use((req, res, next) => {
     hasSessionCookie: Boolean(req.cookies?.apex_session),
     origin: req.get('origin'),
     allowedOrigins,
-  })) return next(new AppError('Untrusted request origin', 403, 'UNTRUSTED_ORIGIN'));
+  })) return next(new AppError('Open APEX from its official website or app and try again.', 403, 'UNTRUSTED_ORIGIN'));
   if (!isTrustedSessionCreation({
     method: req.method, path: req.path, origin: req.get('origin'), allowedOrigins,
-  })) return next(new AppError('Untrusted session creation origin', 403, 'UNTRUSTED_ORIGIN'));
+  })) return next(new AppError('Open APEX from its official website or app and try again.', 403, 'UNTRUSTED_ORIGIN'));
   next();
 });
 

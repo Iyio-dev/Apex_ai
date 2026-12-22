@@ -9,7 +9,11 @@ import {corpusQuery,telemetryQuery,datasetQuery,reviewSchema,manualSchema,summar
 const router=Router();
 router.use(auth,admin);
 // Queries and writes use strict validation. Never expose raw MongoDB filters.
-const checked=(schema,value)=>{const result=schema.safeParse(value);if(!result.success)throw new AppError(result.error.issues.map(i=>`${i.path.join('.')||'Input'}: ${i.message}`).join('; '),400);return result.data;};
+const checked = (schema, value) => {
+  const result = schema.safeParse(value);
+  if (!result.success) throw new AppError('Check the fields and filters, then try again.', 400, 'VALIDATION_ERROR');
+  return result.data;
+};
 router.get('/access',handle(()=>({allowed:true})));
 router.get('/summary',handle(req=>service.summary(checked(summaryQuery,req.query))));
 router.get('/questions',handle(req=>service.listCorpus(checked(corpusQuery,req.query))));

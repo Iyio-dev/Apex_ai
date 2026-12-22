@@ -108,3 +108,7 @@ The dashboard links to plans when sessions remain. Guided setup starts collapsed
 ## Dashboard Android download and colors
 
 The Overview welcome area includes Download Android App alongside the current study action on the live APEX site. It shares the landing link and supports narrow screens and light, dark and system themes. Production verified on apex-ai-blue.vercel.app.
+
+## Interface copy and response privacy
+
+The planner guides students back to their subject selection without displaying database records. Sign-in copy covers JUPEB, JAMB and WAEC. AI sharing and Android beta notices remain visible.

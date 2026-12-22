@@ -19,7 +19,7 @@ import { recoveryDates } from "./recovery.js";
 import { dateKey, inputDateKey, addCalendarDays, calendarDate } from "../utils/date.js";
 import { assessmentTotal, buildLearningStatistics } from "./learningStatistics.js";
 const bad = (message, status = 400) => { throw new AppError(message, status) };
-const owned = async (Model, user, id) => { validateObjectId(id); const doc = await Model.findOne({ _id: id, user }); if (!doc) bad("Record not found", 404); return doc };
+const owned = async (Model, user, id) => { validateObjectId(id); const doc = await Model.findOne({ _id: id, user }); if (!doc) bad("We couldn’t find that item.", 404); return doc };
 export const profile = async user => AcademicProfile.findOne({ user });
 export async function profileDetails(user) {
  const record=await profile(user);
@@ -84,7 +84,7 @@ export const visiblePlan=async(user,id)=>{
  const scope=await studentScope(user);
  return scopedPlan(scope,(await plan(user,id,scope.profile)).toObject());
 };
-const checkActivities = async (user,activities) => { const scope=await studentScope(user); for (const a of activities) { requireTopic(scope,a.topic,a.subject); const { syllabus } = await findTopic(a.topic); if (syllabus.subject !== a.subject) bad("Activity subject does not match topic") } return scope; };
+const checkActivities = async (user,activities) => { const scope=await studentScope(user); for (const a of activities) { requireTopic(scope,a.topic,a.subject); const { syllabus } = await findTopic(a.topic); if (syllabus.subject !== a.subject) bad("Choose a topic from the selected subject.") } return scope; };
 export const createPlan = async (user,data) => {
  const {profile:current}=await checkActivities(user,data.activities);
  const programme=profileProgramme(current);
@@ -99,8 +99,8 @@ export const removeActivity = async (user, id, activityId) => { validateObjectId
 export const generatePlan = async (user, { days = 7, startDate }) => { const p = await profile(user); if (!p) bad("Create an academic profile first"); const all = coveredScope(await findStudentSyllabuses(p)).records; const covered = await progress(user); const map = new Map(covered.map(x => [String(x.topic), x])); const topics = all.flatMap(s => s.topics.map(t => ({ subject: s.subject, topic: t, progress: map.get(String(t._id)) }))).filter(x => !x.progress?.lectureCovered || x.progress.understanding < 3); topics.sort((a, b) => Number(p.weaknesses.includes(b.subject) || p.weaknesses.includes(b.topic.name)) - Number(p.weaknesses.includes(a.subject) || p.weaknesses.includes(a.topic.name)) || (a.progress?.understanding ?? 0) - (b.progress?.understanding ?? 0)); const dailyMinutes = Math.floor(p.weeklyHours * 60 / 7); const activities = []; let index = 0; const firstDay = startDate ? inputDateKey(startDate) : dateKey(); for (let d = 0; d < days && index < topics.length; d++) { let remaining = dailyMinutes; while (remaining >= 15 && index < topics.length) { const t = topics[index++]; const duration = Math.min(remaining, Math.max(15, Math.round(t.topic.estimatedHours * 60))); const day = addCalendarDays(firstDay, d); activities.push({ subject: t.subject, topic: t.topic._id, title: `Study ${t.topic.name}`, date: calendarDate(day), estimatedMinutes: duration, priority: p.weaknesses.includes(t.subject) || p.weaknesses.includes(t.topic.name) ? "high" : "medium" }); remaining -= duration } } return createPlan(user, { name: `Personalized ${days}-day plan`, activities }) };
 export const questions = async (options,user,editor=false) => paginateQuery({ model: Question, options,filter:editor?{}:{topic:{$in:[...(await studentScope(user)).topics.keys()]}} });
 export const question = async (id,user,editor=false) => { validateObjectId(id); const q = await Question.findById(id).select("+correctAnswer +explanation"); if (!q) bad("Question not found", 404); if(user&&!editor)requireTopic(await studentScope(user),q.topic,q.subject); return q };
-export const createQuestion = async data => { const { syllabus } = await findTopic(data.topic); if (syllabus.subject !== data.subject) bad("Question subject does not match topic"); return Question.create(data) };
-export const updateQuestion = async (id, data) => { const q = await question(id); if (data.topic || data.subject) { const { syllabus } = await findTopic(data.topic || q.topic); if (syllabus.subject !== (data.subject || q.subject)) bad("Question subject does not match topic") } Object.assign(q, data); return q.save() };
+export const createQuestion = async data => { const { syllabus } = await findTopic(data.topic); if (syllabus.subject !== data.subject) bad("Choose a topic from the selected subject."); return Question.create(data) };
+export const updateQuestion = async (id, data) => { const q = await question(id); if (data.topic || data.subject) { const { syllabus } = await findTopic(data.topic || q.topic); if (syllabus.subject !== (data.subject || q.subject)) bad("Choose a topic from the selected subject.") } Object.assign(q, data); return q.save() };
 export const deleteQuestion = async id => { const q = await question(id); await q.deleteOne() };
 const dayKey = (date = new Date()) => dateKey(date);
 // Daily questions are generated for this student; admin question-bank entries are not used.
@@ -155,7 +155,7 @@ export async function recoverSession(user,id,activityId,remaining,save=false){
   const activity=doc.activities.id(activityId);
   if(!activity)bad("Activity not found",404);
   requireTopic(scope,activity.topic,activity.subject);
-  if(activity.status==="completed" || activity.continued)bad("This session has already been handled",409);
+  if(activity.status==="completed" || activity.continued)bad("This session has already been updated. Refresh your plan.",409);
   const partial=activity.status==="partial";
   const minutes=partial ? remaining : activity.estimatedMinutes;
   if(partial && (!minutes || minutes>=activity.estimatedMinutes || minutes+activity.actualMinutes>activity.estimatedMinutes))
@@ -163,7 +163,7 @@ export async function recoverSession(user,id,activityId,remaining,save=false){
   const dates=recoveryDates(doc,activity,minutes);
   if(!save)return {dates};
   const day=inputDateKey(save);
-  if(!dates.includes(day))bad("That date is unavailable. Check your time budget, study dates and deadline.",409);
+  if(!dates.includes(day))bad("That day is full or outside your study dates. Choose another day.",409);
   const date=calendarDate(day);
   if(partial){
     const next=activity.toObject();

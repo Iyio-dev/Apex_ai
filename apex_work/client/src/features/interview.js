@@ -30,7 +30,7 @@ export function overviewPrompts(context,answers) {
   const {focus,course,score,minutes,budget,deadline}=interviewProfile(context,goal);
   const exam=/exam|test|mock|score|%/i.test(goal);
   const catchUp=/catch up|missed|behind|backlog/i.test(goal);
-  const task=exam?"prepare for your test":catchUp?"catch up on missed work":"build understanding";
+  const task=exam?"prepare for your test":catchUp?"catch up on missed work":"understand this topic";
   const recall=/forget|remember|recall/i.test(answers.biggestObstacle || "");
   const unfinished=context.plans?.some(plan=>plan.skipped>0);
   const target=[...goal.matchAll(/\b(100|[1-9]?\d)\s*%/g)].at(-1)?.[1];
@@ -38,7 +38,7 @@ export function overviewPrompts(context,answers) {
   const freeTime=budget<15 ? [
     "I need to make room for study before setting a timetable.",
     "Help me identify a short gap between my commitments.",
-    "My availability is uncertain. Suggest one flexible task."
+    "My timetable changes each week. Give me one task I can fit in."
   ] : [
     sessionCount===2 && !deadline?`Monday and Wednesday only, ${minutes} minutes each.`:`I can fit in one ${minutes}-minute session.`,
     `I can study for ${minutes} minutes on a free evening.`,
@@ -63,7 +63,7 @@ export function overviewPrompts(context,answers) {
       options:[
         exam?"I lose time deciding how to start exam questions.":catchUp?"I need help choosing which missed lessons to tackle first.":"I struggle to apply an example to a new question.",
         `I forget the key ideas in ${focus} after studying.`,
-        unfinished?"I want to fit skipped sessions back into my week.":"I have limited time and need a smaller first step."
+        unfinished?"I want to fit skipped sessions back into my week.":"I only have a few minutes. What should I do first?"
       ]
     },
     currentHabits:{
@@ -99,11 +99,11 @@ export function plannerPrompts(form,topics) {
   const practice=form.learningObstacle.includes("Struggle with practice questions");
   return {
     obstacle:`What makes it difficult to ${task}?`,
-    topics:exam?"Which topics will be tested? Select the highest priority first.":catchUp?"Which lessons did you miss or leave unfinished?":project?"Which topics does your assignment cover?":"Which subjects and topics should come first?",
-    confidence:practice?"Where do you get stuck when solving questions independently?":catchUp?"How much of the missed material have you already covered?":"How comfortable are you with the topics you selected?",
-    format:`How should APEX organise your time to help you ${task}?`,
+    topics:exam?"Which topics will be tested? Pick the most important one first.":catchUp?"Which lessons did you miss or leave unfinished?":project?"Which topics does your assignment cover?":"Which subjects and topics should come first?",
+    confidence:practice?"Where do you get stuck when you practise on your own?":catchUp?"How much of the missed material have you already covered?":"How comfortable are you with the topics you selected?",
+    format:`How would you like to plan your time to ${task}?`,
     notes:[
-      exam?`Give me timed exam questions on ${focus} and a short readiness check.`:catchUp?`Start with the foundations of ${focus} and build up one lesson at a time.`:project?`Break the work on ${focus} into milestones with time to review.`:`Break ${focus} into small goals and show me how to check each one.`,
+      exam?`Give me timed exam questions on ${focus} and help me review my mistakes.`:catchUp?`Start with the foundations of ${focus} and build up one lesson at a time.`:project?`Break the work on ${focus} into milestones with time to review.`:`Break ${focus} into small goals and show me how to check each one.`,
       practice || form.topicSituation.includes("struggle")?`Walk me through one example on ${focus}, then let me solve another without hints.`:`Help me recall the key ideas in ${focus} without notes.`,
       `Use the last ${Math.min(10,Math.floor(form.minutesPerDay/3))} minutes to mark my work and retry a missed question.`
     ]

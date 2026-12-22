@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { api, errorText } from "../../api";
+import { api, ApiError, errorText } from "../../api";
 import { emptySyllabus, emptyQuestion } from "./adminUI";
 export function useAdminController() {
   const [allowed, setAllowed] = useState(null);
@@ -70,7 +70,7 @@ export function useAdminController() {
         item.programmeId === syllabusForm.programme &&
         item.subject.toLowerCase() === syllabusForm.subject.trim().toLowerCase()
       )) {
-        throw new Error("A syllabus already exists for this programme and subject. Edit the existing syllabus instead.");
+        throw new ApiError("A syllabus already exists for this programme and subject. Edit the existing syllabus instead.");
       }
       const body = {
         ...syllabusForm,

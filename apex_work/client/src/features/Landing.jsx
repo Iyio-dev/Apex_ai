@@ -26,31 +26,31 @@ const steps = [
     title: "Choose your study track",
     subtitle: "Set up your academic profile.",
     detail:
-      "Choose OAU JUPEB or the shared JAMB / WAEC track, then select the subjects you are preparing for.",
+      "Pick OAU JUPEB or JAMB / WAEC, then choose your subjects.",
     Icon: UserRound,
     label: "01 / Set up",
   },
   {
     title: "See what needs attention",
-    subtitle: "Use syllabus topics and assessments.",
+    subtitle: "Find topics to revise.",
     detail:
-      "Review your topics and use practice or assessments to find areas that need more work.",
+      "Try a few questions and check which ones you missed.",
     Icon: ClipboardCheck,
     label: "02 / Review",
   },
   {
     title: "Plan your next session",
-    subtitle: "Turn priorities into study time.",
+    subtitle: "Decide what to study and when.",
     detail:
-      "Create a study plan around your subjects, goals, available time, and the topics you want to cover.",
+      "Choose a topic and a day you’re free. APEX fits the session into your schedule.",
     Icon: CalendarDays,
     label: "03 / Plan",
   },
   {
-    title: "Review practical AI guidance",
-    subtitle: "Get clear next steps.",
+    title: "Get study advice",
+    subtitle: "Ask what to change.",
     detail:
-      "Use your academic context and available performance evidence to get suggestions for what to start, stop, reduce, and reinforce.",
+      "Answer five questions about how you study. APEX uses your answers and recent results to suggest what to try next.",
     Icon: BrainCircuit,
     label: "04 / Improve",
   },
@@ -70,15 +70,15 @@ const features = [
     Icon: ClipboardCheck,
   },
   {
-    title: "Study plans you can use",
+    title: "Study plans",
     description:
-      "Build a manual, syllabus-based, or personalized plan and organize activities into study sessions.",
+      "Make your own timetable or let APEX build one from your syllabus.",
     Icon: CalendarDays,
   },
   {
     title: "Progress and AI guidance",
     description:
-      "Use your saved activity and assessment history to review progress and get practical academic suggestions.",
+      "See how your scores change and get suggestions for your next session.",
     Icon: BrainCircuit,
   },
 ];
@@ -145,14 +145,11 @@ export function Landing() {
               id="landing-heading"
               className="landing-title text-4xl sm:text-6xl font-extrabold tracking-tight leading-tight mt-6"
             >
-              Prepare with a plan that fits your{" "}
-              <span className="landing-accent">study goals.</span>
+              Know what to{" "}
+              <span className="landing-accent">study next.</span>
             </h1>
             <p className="landing-subtitle mt-6 text-lg leading-relaxed max-w-xl">
-              APEX AI brings your subjects, syllabus topics, assessments, study
-              plans, progress, and academic AI guidance together in one workspace.
-              Choose OAU JUPEB or the shared JAMB / WAEC track and decide what to
-              work on next.
+              Choose your subjects, plan your week and practise with daily questions. Check your answers to see which topics need another look.
             </p>
             <div className="flex flex-wrap gap-3 mt-8">
               <Link to="/register" className="landing-primary px-6 py-3.5 rounded-xl font-semibold">
@@ -166,9 +163,6 @@ export function Landing() {
             <p className="landing-subtitle text-sm mt-5">
               Android beta v1.0.0 (debug-signed). An internet connection is required.
             </p>
-            <p className="landing-subtitle text-sm mt-2">
-              Read the walkthrough without creating an account.
-            </p>
           </div>
 
           <div className="landing-preview rounded-3xl p-5 sm:p-7" aria-label="Illustrative APEX workspace preview">
@@ -176,17 +170,17 @@ export function Landing() {
               <div className="flex gap-2 items-center font-bold landing-title">
                 <GraduationCap className="text-sky-500" /> Your study workspace
               </div>
-              <span className="landing-pill text-xs px-3 py-1.5 rounded-full">Illustration</span>
+              <span className="landing-pill text-xs px-3 py-1.5 rounded-full">Preview</span>
             </div>
             <div className="landing-preview-card p-5 rounded-2xl mb-4">
               <div className="landing-subtitle text-xs font-semibold uppercase tracking-wider">
-                A simple study flow
+                Example
               </div>
               <div className="landing-title text-2xl font-bold mt-2">
-                Choose a topic. Make a plan. Check your progress.
+                Today’s plan: revise quadratic equations.
               </div>
               <p className="landing-subtitle text-sm mt-2">
-                The preview is illustrative and does not show live student records.
+                Spend 20 minutes solving questions, then check your mistakes.
               </p>
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -205,12 +199,10 @@ export function Landing() {
           <div className="max-w-3xl">
             <div className="landing-accent font-bold text-sm uppercase tracking-widest">Choose your track</div>
             <h2 className="landing-title text-3xl sm:text-4xl font-extrabold mt-3">
-              Made for the programme you are preparing for
+              Which exam are you preparing for?
             </h2>
             <p className="landing-subtitle mt-4 leading-relaxed">
-              Start by setting up your academic profile. Your chosen track and
-              subjects help APEX organize the study workspace and the syllabus
-              content available to you.
+              Your programme and subjects determine which topics appear in your syllabus.
             </p>
           </div>
           <div className="grid md:grid-cols-2 gap-4 mt-8">
@@ -220,9 +212,7 @@ export function Landing() {
               </div>
               <h3 className="landing-title text-xl font-bold mt-4">For OAU JUPEB students</h3>
               <p className="landing-subtitle mt-2 leading-relaxed">
-                Set your JUPEB subjects, review available course topics, record
-                your understanding, and plan study sessions around your
-                preparation.
+                Follow the topics your lecturers have covered, rate your understanding and plan your revision.
               </p>
               <Link to="/register" className="workspace-link mt-4">
                 Set up a JUPEB profile <ArrowRight size={15} />
@@ -234,9 +224,7 @@ export function Landing() {
               </div>
               <h3 className="landing-title text-xl font-bold mt-4">For JAMB and WAEC students</h3>
               <p className="landing-subtitle mt-2 leading-relaxed">
-                Choose subjects in the shared JAMB / WAEC track, browse the
-                syllabus topics available there, practise, and organize your
-                study time.
+                JAMB and WAEC share a syllabus on APEX. Select your subjects to see topics and practise questions.
               </p>
               <Link to="/register" className="workspace-link mt-4">
                 Set up a JAMB / WAEC profile <ArrowRight size={15} />
@@ -252,7 +240,7 @@ export function Landing() {
               See how APEX works
             </h2>
             <p className="landing-subtitle mt-4">
-              Follow the steps from academic setup to practical next actions.
+              Select a step to see how it works.
             </p>
           </div>
           <div className="landing-walkthrough mt-10 rounded-3xl p-5 sm:p-8 grid md:grid-cols-[.9fr_1.1fr] gap-8 items-center">
@@ -314,21 +302,14 @@ export function Landing() {
               </div>
             </div>
           </div>
-          <p className="landing-subtitle text-center text-xs mt-4">
-            The walkthrough is illustrative. It does not use a student account or display real academic data.
-          </p>
         </section>
 
         <section id="study-tools" className="max-w-6xl mx-auto px-5 sm:px-8 py-14 scroll-mt-8">
           <div className="max-w-3xl">
             <div className="landing-accent font-bold text-sm uppercase tracking-widest">What you can do</div>
             <h2 className="landing-title text-3xl sm:text-4xl font-extrabold mt-3">
-              One place to plan, practise, and review
+              Study tools
             </h2>
-            <p className="landing-subtitle mt-4 leading-relaxed">
-              APEX brings common study tasks together so you can see what you are
-              working on and choose a useful next step.
-            </p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
             {features.map(({ Icon: FeatureIcon, title, description }) => (
@@ -345,38 +326,32 @@ export function Landing() {
           <div className="max-w-3xl">
             <div className="landing-accent font-bold text-sm uppercase tracking-widest">Before you begin</div>
             <h2 className="landing-title text-3xl sm:text-4xl font-extrabold mt-3">
-              A few things to know about APEX
+              Common questions
             </h2>
           </div>
           <div className="grid md:grid-cols-2 gap-x-8 gap-y-6 mt-8">
             <article>
               <h3 className="landing-title font-bold">Who is APEX for?</h3>
               <p className="landing-subtitle mt-2 leading-relaxed">
-                APEX currently offers an OAU JUPEB track and a shared JAMB / WAEC
-                track. Students choose a track and subjects when setting up
-                their academic profile.
+                APEX supports OAU JUPEB, JAMB and WAEC students.
               </p>
             </article>
             <article>
               <h3 className="landing-title font-bold">Does the walkthrough need an account?</h3>
               <p className="landing-subtitle mt-2 leading-relaxed">
-                No. You can explore the product walkthrough on this page.
-                Creating an account is needed to use the student workspace.
+                No. You only need an account to save your subjects, plans and results.
               </p>
             </article>
             <article>
               <h3 className="landing-title font-bold">Does APEX guarantee exam results?</h3>
               <p className="landing-subtitle mt-2 leading-relaxed">
-                No. APEX provides study organization, practice, progress
-                information, and guidance. Your preparation and exam results
-                depend on many factors.
+                No. APEX helps you practise and track your progress, but it can’t predict your exam score.
               </p>
             </article>
             <article>
-              <h3 className="landing-title font-bold">Is the preview live student information?</h3>
+              <h3 className="landing-title font-bold">Can I use APEX on Android?</h3>
               <p className="landing-subtitle mt-2 leading-relaxed">
-                No. The preview is illustrative and does not show live student
-                records.
+                Yes. Use your browser or download the Android beta from this page. You’ll need internet access to study.
               </p>
             </article>
           </div>
@@ -386,10 +361,10 @@ export function Landing() {
           <div className="landing-cta text-center rounded-3xl px-6 py-12 sm:py-16">
             <CheckCircle2 size={30} className="text-sky-500 mx-auto" />
             <h2 className="landing-title text-3xl sm:text-4xl font-extrabold mt-4">
-              Choose a next step for your preparation
+              Ready to plan your week?
             </h2>
             <p className="landing-subtitle mt-3 mb-7">
-              Create an account to set up your subjects and use the APEX study workspace.
+              Choose your subjects and set aside time for your first session.
             </p>
             <Link to="/register" className="landing-primary inline-block px-7 py-3.5 rounded-xl font-semibold">
               Create your account <ArrowRight size={17} className="inline ml-2" />
@@ -408,7 +383,6 @@ export function Landing() {
             <Link to="/login">Log in</Link>
             <Link to="/register">Create account</Link>
           </nav>
-          <span>Plan smarter. Learn confidently.</span>
         </div>
       </footer>
     </div>

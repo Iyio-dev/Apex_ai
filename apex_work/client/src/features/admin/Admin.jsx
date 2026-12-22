@@ -26,9 +26,9 @@ export default function Admin() {
       <div>
         <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700"><ShieldCheck size={14}/> CONTENT MANAGEMENT</div>
         <h1 className="text-3xl font-bold tracking-tight text-slate-950">Admin dashboard</h1>
-        <p className="mt-1 text-sm text-slate-500">Manage the academic content students use across APEX.</p>
+        <p className="mt-1 text-sm text-slate-500">Update syllabuses, topic coverage and questions.</p>
       </div>
-      <div className="flex flex-wrap gap-2">{user?.role==="admin"&&<NavLink className="btn" to="/admin/data"><Database size={16}/> Learning data engine</NavLink>}<Button secondary onClick={load}><RefreshCw size={16}/> Refresh data</Button></div>
+      <div className="flex flex-wrap gap-2">{user?.role==="admin"&&<NavLink className="btn" to="/admin/data"><Database size={16}/> Learning data</NavLink>}<Button secondary onClick={load}><RefreshCw size={16}/> Refresh data</Button></div>
     </div>
     <Alert error={error} success={success}/>
     <div className="grid gap-4 sm:grid-cols-3">
@@ -65,11 +65,11 @@ export default function Admin() {
           </div>
           {!!s.topics?.length && <div className="mt-3 flex flex-wrap gap-2">{s.topics.slice(0,8).map(t=><span key={t._id} className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs text-slate-600">{t.name}</span>)}{s.topics.length>8&&<span className="text-xs text-slate-500">+{s.topics.length-8} more</span>}</div>}
         </div>)}
-      </div> : <div className="rounded-xl bg-slate-50 p-8 text-center text-sm text-slate-500">No syllabus records found. Add your first subject syllabus.</div>}
+      </div> : <div className="rounded-xl bg-slate-50 p-8 text-center text-sm text-slate-500">No syllabuses yet. Add a subject to get started.</div>}
     </section>}
 
     {syllabusEditor && <section className="panel">
-      <div className="mb-5 flex items-center justify-between gap-3"><div><h2 className="text-lg font-bold">{editingSyllabus?"Edit syllabus":"Create syllabus"}</h2><p className="muted">Add the verified programme content students will follow.</p></div><Button secondary onClick={()=>{resetSyllabus();setTab("syllabus");}}><X size={16}/> Close</Button></div>
+      <div className="mb-5 flex items-center justify-between gap-3"><div><h2 className="text-lg font-bold">{editingSyllabus?"Edit syllabus":"Create syllabus"}</h2><p className="muted">Add the approved syllabus for this subject.</p></div><Button secondary onClick={()=>{resetSyllabus();setTab("syllabus");}}><X size={16}/> Close</Button></div>
       <form onSubmit={saveSyllabus} className="space-y-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Programme"><Select required disabled={Boolean(editingSyllabus)} value={syllabusForm.programme} onChange={e=>setSyllabusForm({...syllabusForm,programme:e.target.value})}>{programmes.map(programme=><option key={programme.id} value={programme.id}>{programme.label}</option>)}</Select></Field>
@@ -101,7 +101,7 @@ export default function Admin() {
     {tab === "questions" && <section className="panel">
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="text-lg font-bold">Question bank</h2><p className="muted">Create and maintain assessment questions linked to syllabus topics.</p></div><Button onClick={()=>{resetQuestion();setTab("question-editor");}}><Plus size={17}/> Add question</Button></div>
       <div className="relative mb-4"><Search size={17} className="absolute left-3 top-3 text-slate-400"/><input className="field pl-10" placeholder="Search question text, subject or difficulty…" value={search} onChange={e=>setSearch(e.target.value)}/></div>
-      {filteredQuestions.length ? <div className="space-y-3">{filteredQuestions.map(q=><div key={q._id} className="flex flex-col gap-3 rounded-2xl border border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><div className="flex flex-wrap gap-2 text-xs"><span className="rounded-md bg-indigo-50 px-2 py-1 font-semibold text-indigo-700">{q.subject}</span><span className="rounded-md bg-slate-100 px-2 py-1 text-slate-600">{q.difficulty}</span></div><p className="mt-2 line-clamp-2 text-sm font-medium text-slate-900">{q.text}</p><p className="mt-1 text-xs text-slate-500">Topic ID: {String(q.topic)}</p></div><div className="flex shrink-0 gap-2"><Button secondary onClick={()=>editQuestion(q)}><Pencil size={15}/> Edit</Button><Button danger onClick={()=>deleteQuestion(q)}><Trash2 size={15}/> Delete</Button></div></div>)}</div> : <div className="rounded-xl bg-slate-50 p-8 text-center text-sm text-slate-500">No questions found. Add questions after creating the relevant syllabus topics.</div>}
+      {filteredQuestions.length ? <div className="space-y-3">{filteredQuestions.map(q=><div key={q._id} className="flex flex-col gap-3 rounded-2xl border border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><div className="flex flex-wrap gap-2 text-xs"><span className="rounded-md bg-indigo-50 px-2 py-1 font-semibold text-indigo-700">{q.subject}</span><span className="rounded-md bg-slate-100 px-2 py-1 text-slate-600">{q.difficulty}</span></div><p className="mt-2 line-clamp-2 text-sm font-medium text-slate-900">{q.text}</p><p className="mt-1 text-xs text-slate-500">Topic ID: {String(q.topic)}</p></div><div className="flex shrink-0 gap-2"><Button secondary onClick={()=>editQuestion(q)}><Pencil size={15}/> Edit</Button><Button danger onClick={()=>deleteQuestion(q)}><Trash2 size={15}/> Delete</Button></div></div>)}</div> : <div className="rounded-xl bg-slate-50 p-8 text-center text-sm text-slate-500">No questions yet. Add a syllabus topic before creating a question.</div>}
       {questions.length===100&&<p className="mt-4 text-xs text-slate-500">Showing the first 100 questions. Search is limited to the loaded records.</p>}
     </section>}
 

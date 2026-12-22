@@ -29,11 +29,11 @@ export const answersSchema = z.object({
  sessions:z.array(z.object({day:z.iso.date(),minutes:z.number().int().min(15).max(240),focus:z.string().trim().min(1).max(100)}).strict()).max(14).optional(),
  goal:z.string().trim().min(5).max(300),biggestObstacle:z.string().trim().min(5).max(400),currentHabits:z.string().trim().min(5).max(400),availableTime:z.string().trim().min(3).max(200),preferredSupport:z.string().trim().min(3).max(300)}).strict();
 const questions = [
- {id:'goal',question:'Which test or academic goal matters most right now? Include the subject, your target score and the deadline.'},
- {id:'biggestObstacle',question:'Think about the last time you got stuck. What were you trying to do, and where did you lose confidence?'},
- {id:'currentHabits',question:'Walk me through a typical study session. What helps you remember, and what takes time without helping?'},
- {id:'availableTime',question:'When can you actually study this week? Include your free days, minutes per session and any commitments.'},
- {id:'preferredSupport',question:'What would you like to leave with today? Describe the practice, revision routine or progress check you need.'}
+ {id:'goal',question:'What are you working towards? Include your subject, target score and deadline if you have one.'},
+ {id:'biggestObstacle',question:'When did you last get stuck? What were you trying to do?'},
+ {id:'currentHabits',question:'How do you usually study? What helps you remember?'},
+ {id:'availableTime',question:'Which days are you free this week, and how long can you study each day?'},
+ {id:'preferredSupport',question:'Would you like practice questions, a revision routine or help tracking your progress?'}
 ];
 export async function getOverviewContext(user){
  const profile = await AcademicProfile.findOne({user}).lean();

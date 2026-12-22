@@ -204,7 +204,7 @@ export async function submitPractice(user,id,answers){
  const scope=await studentScope(user);
  if(profileProgramme(a)!==profileProgramme(scope.profile))throw new AppError("This assessment belongs to a previous programme.",409);
  for(const q of a.questions)requireTopic(scope,q.topicId);
- if(a.generationStatus==="generating"||a.generationStatus==="cancelled")throw new AppError("Finish generating your assessment before submitting",409);
+ if(a.generationStatus==="generating"||a.generationStatus==="cancelled")throw new AppError("Wait for all the questions to load before submitting.",409);
  if(a.submittedAt)throw new AppError("Assessment already submitted",409);
  const score=grade(a.questions,answers);
  // Compare-and-set prevents two simultaneous requests from overwriting the same attempt.
@@ -243,7 +243,7 @@ async function generateCoverageBatch(user,id){
  }else requireTopic(scope,draft.topicId,draft.subject);
  if(draft.generationStatus!=="generating")return publicAttempt(draft);
  const batch=coverageBatch(draft.coverageUnits,draft.questions);
- if(!batch.length)throw new AppError("Invalid assessment coverage state",409);
+ if(!batch.length)throw new AppError("This test couldn’t be prepared. Start a new one.",409);
  const {profile}=scope;
  const progress=revision?null:await TopicProgress.findOne({user,topic:draft.topicId}).lean();
  const topic=draft.generationTopic;

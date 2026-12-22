@@ -7,4 +7,4 @@ export async function studentScope(user){
  return {profile,...coveredScope(profile ? await findStudentSyllabuses(profile) : [])};
 }
 export {inScope,scopedPlan,scopedAssessment} from "./scopeFilters.js";
-export function requireTopic(scope,id,subject){if(!scope.topics.has(String(id))||(subject!==undefined&&scope.topics.get(String(id))!==subject))throw new AppError("Topic is outside your academic profile",403);}
+export function requireTopic(scope,id,subject){if(!scope.topics.has(String(id))||(subject!==undefined&&scope.topics.get(String(id))!==subject))throw new AppError("Choose a topic from your current subjects.",403);}

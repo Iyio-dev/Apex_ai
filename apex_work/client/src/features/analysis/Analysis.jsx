@@ -31,10 +31,10 @@ export function Analysis(){
  const question=questions[step];
  const prompt=question && overviewPrompts(interview,step===0?{}:answers)[question.id];
  return <>
-  <Header title="Your study check-in" subtitle="Answer five questions to get practical next steps."/>
+  <Header title="Your study check-in" subtitle="Answer five questions about your study habits."/>
 
   <section className="panel space-y-4">
-   <p className="muted text-sm">When you generate an overview, APEX shares your academic records and answers with Groq or Cloudflare Workers AI. Leave out sensitive details.</p>
+   <p className="muted text-sm">To prepare your overview, APEX sends your academic records and answers to Groq or Cloudflare Workers AI. Leave out private details.</p>
    {question&&<div className="space-y-3">
     <div className="overview-progress" aria-live="polite">
       Question {step+1} of {questions.length}
@@ -42,13 +42,13 @@ export function Analysis(){
     </div>
     <label htmlFor="overview-answer" className="block font-medium">{prompt?.question || question.question}</label>
     <textarea id="overview-answer" className="w-full rounded-lg border p-3 bg-transparent" rows={3} disabled={busy} maxLength={limits[question.id]} value={answers[question.id]||''} onChange={e=>setAnswers(a=>({...a,[question.id]:e.target.value}))}/>
-    <p className="muted text-sm">Pick an example and edit it above.</p>
+    <p className="muted text-sm">Choose an example, then edit your answer.</p>
     <div className="grid gap-2 lg:grid-cols-3">{prompt?.options.map(example=>
       <button key={example} type="button" disabled={busy} className="btn-secondary overview-choice" aria-pressed={answers[question.id]===example}
         onClick={()=>setAnswers(previous=>({...previous,[question.id]:example}))}>{example}</button>)}</div>
     {question.id==='availableTime' && <fieldset className="space-y-2">
-      <legend>Exact study sessions (optional)</legend>
-      <p>Enter each session to get a timed routine. These dates and times take priority over your notes.</p>
+      <legend>Study times (optional)</legend>
+      <p>Dates and times you enter here take priority over your notes.</p>
       {sessions.map((slot,index)=><div key={index} className="flex flex-wrap gap-2">
         <label>Date<input className="field" type="date" value={slot.day} onChange={e=>updateSlot(index,{day:e.target.value})}/></label>
         <label>Minutes<input className="field" type="number" min="15" max="240" value={slot.minutes||''} onChange={e=>updateSlot(index,{minutes:Number(e.target.value)})}/></label>
@@ -67,10 +67,10 @@ export function Analysis(){
    {busy && <p role="status">Preparing your new overview…</p>}
   </section>
   {overview&&<section className="mt-5 space-y-4" aria-label="Your academic overview">
-   {(retry||busy)&&<p className="font-semibold">Last successful overview</p>}
+   {(retry||busy)&&<p className="font-semibold">Previous overview</p>}
    {!!overview.routine?.length && <section className="panel space-y-3"><h2 className="font-bold">Your timed routine</h2>{overview.routine.map((line,index)=><p key={index}>{line}</p>)}</section>}
-   <div className="panel"><h2 className="font-bold mb-2">Your academic picture</h2><p>{overview.summary}</p></div>
-   <div className="grid md:grid-cols-2 gap-4">{sections.map(([key,title])=><section className="panel" key={key}><h2 className="font-bold text-lg mb-3">{title}</h2><div className="space-y-4">{(overview[key]||[]).map((item,i)=><article key={i} className="space-y-1"><h3 className="font-semibold">{item.action}</h3><p>{item.reason}</p><strong>Practical steps</strong>
+   <div className="panel"><h2 className="font-bold mb-2">Study summary</h2><p>{overview.summary}</p></div>
+   <div className="grid md:grid-cols-2 gap-4">{sections.map(([key,title])=><section className="panel" key={key}><h2 className="font-bold text-lg mb-3">{title}</h2><div className="space-y-4">{(overview[key]||[]).map((item,i)=><article key={i} className="space-y-1"><h3 className="font-semibold">{item.action}</h3><p>{item.reason}</p><strong>What to try</strong>
      <ol className="list-decimal pl-5 space-y-1">{[...new Set([item.firstStep,...(item.steps?.length?item.steps:followUp[key])])].map(step=><li key={step}>{step}</li>)}</ol><p className="muted text-sm"><strong>Evidence:</strong> {item.evidence}</p></article>)}</div></section>)}</div>
   </section>}
  </>;
