@@ -328,3 +328,40 @@ Implemented in PR #13. Review covered authored copy and privacy controls. No cla
 
 ### Public landing page — first visit guide
 Implemented. Expand the short walkthrough into a public, readable guide from account creation through the first study session and ongoing use. Cover phone navigation, both programmes, assessment history, AI data sharing and Android reminders. Preserve registration, login, download, theme controls and the existing walkthrough anchor.
+
+## Test Your Understanding and hybrid question generator
+
+**Status — Proposed, 22 December 2026.** No implementation yet. The first release replaces the student's 0–5 syllabus rating with a topic test. A later release exposes the same generator through a custom test builder. Lecturer coverage remains a separate curriculum setting.
+
+### Student experience
+
+1. Open a syllabus topic and choose **Test Your Understanding**. Show the question count, the subtopics the test can cover and any gaps before starting.
+2. Take a mixed test drawn from authentic archived JUPEB questions and previously generated AI questions stored in APEX. Keep the default flow simple so students can start without configuring a test.
+3. After submission, show the score, answers, explanations and question sources. Break results down by subtopic and thinking skill with counts, such as “Application · 2 of 3 correct”. Distinguish untested objectives from incorrect answers. Suggest a specific revision activity.
+4. Choose **Retake** for a different set targeting the same objectives at comparable difficulty. Keep prior results and show changes across comparable attempts. A single high score does not establish lasting mastery.
+
+### Phase 1 — Build the shared generator and prepare the archive
+
+- Audit available questions by programme, subject, topic, subtopic and objective. Confirm archive coverage and reuse permissions before enabling a source. Keep verified JUPEB items within JUPEB. Preserve existing JAMB / WAEC eligibility and show only sources available for that track.
+- Extend the question bank with source type, original paper reference (exam, year, paper and question number where available) or AI origin, review status, syllabus links, Bloom level, difficulty and a stable identifier for duplicates and variants. Preserve answer keys and explanations for server-side marking. Leave unknown legacy origins unverified.
+- Reuse the existing review and promotion process for stored AI questions. Exclude rejected, revoked, ambiguous and duplicate items. Keep student responses and personal data out of the shared bank. An AI rewrite of an exam question must be labelled as AI-generated.
+- Build a test blueprint from the eligible syllabus objectives before selecting questions. Cover every subtopic and objective when the bank and question count allow. Otherwise identify gaps explicitly and offer a longer test or a follow-up covering missed areas. Never claim complete coverage from a partial test.
+- Use revised Bloom’s taxonomy to classify the thinking each question requires. **Remember** recalls facts, **Understand** explains ideas, **Apply** solves a problem, **Analyse** interprets relationships, **Evaluate** judges a solution and **Create** produces an original response. Keep cognitive level independent of difficulty. Use suitable MCQs initially. Reserve original work for constructed responses with a scoring rubric and report unsupported skills as untested.
+- Select unseen items first, excluding the previous attempt and equivalent variants. If a fresh set is unavailable, show how many new questions remain and offer a shorter test or explicit permission to reuse items. Never silently switch sources, repeat questions or call a live AI provider to fill gaps.
+
+### Phase 2 — Connect topic tests to progress
+
+- Replace the syllabus rating control with the test action, latest result and retake history. Keep historical self-ratings labelled separately. Students without results start at **Not tested**. Keep study-session reflections separate.
+- Validate programme and topic access on the server. Save the attempt owner, programme, blueprint, question versions, responses, timing and final results. Withhold answers until submission. Resume interrupted attempts and make repeat submissions safe.
+- Update progress, statistics, dashboard, daily assessment selection, study plans and AI overview together. The current evidence loader reads daily and practice submissions. Include each submitted topic test once, distinguish repeated items and exclude abandoned attempts. Do not turn missing evidence into a zero or count old self-ratings as test scores.
+- Check legacy progress reads and writes, programme and subject changes, lecturer coverage, question revocation, empty banks and retries after network failure. Preserve historical results without exposing another student's attempts.
+
+### Phase 3 — Custom test builder
+
+Use the same generator for a separate **Custom Test** feature. Students choose one or more eligible topics, source (past questions only, stored AI questions only or hybrid), difficulty (easy, medium, hard, extremely difficult or mixed), question count and timed or untimed mode. Allow a duration for timed tests and enforce the deadline on the server. Show availability before starting and let the student revise incompatible choices. Keep custom results distinct from comparable topic tests, particularly when students select only easy questions.
+
+### Pilot and decisions before release
+
+Pilot one well-stocked JUPEB topic. Verify source labels against original papers, objective coverage, fresh retakes and the shortage flow. Check that a student can identify a missed skill, revise it and answer an unseen question on it later. Track completion separately from performance on that later check.
+
+Decide the default test length, source mix, minimum evidence for mastery labels, criteria for extremely difficult items and review process for written responses after auditing the bank. Live AI generation on demand remains a separate decision.
