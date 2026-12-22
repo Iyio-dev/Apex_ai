@@ -109,3 +109,12 @@ Client build and 141 tests passed. Local Chromium with fixture responses covered
 - The Android workflow now verifies that `capacitor-local-notifications` appears in generated Android Gradle plugin settings before building.
 - Clean `npm ci`, Vite build, Capacitor sync, Android plugin compile, launcher-icon application, and debug APK build succeeded in run 50879137893 on commit `5d35dcc0aa59eee50ff97e1e10bdf51b4e343496`. Gradle logs show the `capacitor-local-notifications` module compiling. The fixed APK replaced the prior Library version.
 - Remaining: install this fixed APK (uninstall the earlier debug build first if Android rejects the update because the debug signing key changed) and confirm the Android permission prompt and a delivered test reminder. No device runtime check was performed here.
+
+
+## Android v1.0.0 release and public download — 22 December 2026
+
+- Published GitHub Release [v1.0.0](https://github.com/Iyio-dev/Apex_ai/releases/tag/v1.0.0) with `APEX-AI-Android-debug.apk` (5,421,155 bytes) and a SHA-256 checksum asset.
+- Android build run `50941391210` and release run `50941839673` succeeded. CI checked ZIP integrity, verified v2 signing, and confirmed application ID `com.apexai.app`. Asset SHA-256: `d252e498649496fd2ee2e95b4d57ea13779bdd135f7f3c8bd8bde5286fdcee98`.
+- Added a Download Android App link and clear debug/internet beta note to the public landing page. Pull requests #9–#11 merged after Vercel client and apex-ai checks passed. Existing registration, login, and walkthrough labels were still present in the production page bundle.
+- Follow-up Android run `50942786933` succeeded. Release check run `50943177285` fetched the public download URL, compared bytes against the published asset, and passed; downloaded SHA-256 matched the release asset.
+- The owner reports Android installation and runtime checks passed. The APK remains debug-signed, requires internet to load hosted APEX, is not a Play Store release, and may require uninstall/reinstall for later builds signed with a different debug key.
