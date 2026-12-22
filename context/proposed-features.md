@@ -294,3 +294,23 @@ Make the existing APEX student web app installable and dependable on Android as 
 - Work one phase at a time. Record decisions, exact files/flows affected, checks run, and unresolved limitations in the context records before moving to the next phase.
 - Do not treat a planned check as completed evidence. State whether a finding came from source review, local build/test, browser/device runtime, or production observation.
 - Phases 1–3 are implemented; Phase 4 received a brief mobile-oriented review and Phase 5 auth round-trip passed on the approved alias. Remaining PWA runtime checks were explicitly accepted as unverified. Phase 6 debug APK packaging is complete; device runtime and store release remain future work.
+
+
+## Android beta release and website download
+
+**Status** — In progress. The owner confirmed the Android checks passed. The latest available build is a GitHub Actions debug APK, so public copy and release notes must identify the debug-signed, internet-dependent beta accurately.
+
+### Requested scope
+
+- Publish the latest APEX AI Android APK from GitHub Actions through a GitHub Release.
+- Add a Download Android App button to the live APEX landing page.
+- Verify that the public download returns the APK and preserve the existing registration, sign-in, walkthrough, and page navigation.
+- Do not publish an APK unless its build and downloadable asset are verified.
+
+### Implementation and checks
+
+- Reuse the latest successful Android workflow artifact and verify the APK archive before release upload.
+- Gate the one-time release workflow on the specific release-preparation commit and successful Android build. Do not publish from unrelated future APK builds.
+- Link the landing-page button to the versioned GitHub Release asset and identify the package as a beta/debug build. State that the wrapper needs internet because it loads hosted APEX content.
+- Verify the release metadata and asset URL, compare the downloaded asset checksum with the built APK, and inspect the live landing page for the new button and existing calls to action.
+- The owner reports that the device checks pass. The APK remains debug-signed, is not a Play Store package, and future builds may not install as in-place updates unless they use a stable release key.
