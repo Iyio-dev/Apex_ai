@@ -1,3 +1,5 @@
+import {stemKey} from "../bankValidation.js";
+import {archive,bankFields,checkDuplicate} from "../questionBank.js";
 import mongoose from 'mongoose';
 import Assessment from '../../models/Assessment.js';
 import AIPractice from '../../models/AIPractice.js';
@@ -70,6 +72,19 @@ async function saveReview(key,source,metadata,body,actor){
  const patch={$set:update,$setOnInsert:{key}};
  if(fields.status!=='approved')patch.$unset={fingerprint:1};
  if(!fields.curated){delete update.curated;patch.$unset={...patch.$unset,curated:1};}
+ if(fields.status!=='approved'){
+  return Question.db.transaction(async session=>{
+   const saved=await LearningQuestionReview.findOneAndUpdate({key},patch,{session,new:true,upsert:true,runValidators:true,setDefaultsOnInsert:true});
+   const copy=await Question.findOne({learningSourceKey:key}).select(bankFields+' +history').session(session);
+   if(copy&&copy.status!=='revoked'){
+    archive(copy);
+    copy.status='revoked';
+    copy.decision={actor,at:new Date(),note:'Learning example withdrawn'};
+    await copy.save({session});
+   }
+   return publicReview(saved);
+  });
+ }
  let result;
  try{result=await LearningQuestionReview.findOneAndUpdate({key},patch,{new:true,upsert:true,runValidators:true,setDefaultsOnInsert:true});}
  catch(error){if(error.code!==11000)throw error;if(error.keyPattern?.fingerprint||error.keyValue?.fingerprint)bad('An equivalent approved question already exists for this topic.',409);try{result=await LearningQuestionReview.findOneAndUpdate({key},patch,{new:true,runValidators:true});}catch(retry){if(retry.code===11000)bad('An equivalent approved question already exists for this topic.',409);throw retry;}}
@@ -110,11 +125,17 @@ export async function promoteQuestion(key){
  await verifiedTopic(row.topicId,row.subject);
  const q=row.curated;
  const data={learningSourceKey:key,subject:row.subject,topic:row.topicId,text:q.text,options:q.options,correctAnswer:q.options[q.correctIndex],explanation:q.explanation,difficulty:row.difficulty};
+ data.status='pending';
+ data.metadata={origin:row.source==='manual'?'manual':'ai_generated',objective:q.objective};
+ data.stemKey=stemKey(data);
+ const prior=await Question.findOne({learningSourceKey:key});
+ if(prior)return {id:prior._id,subject:prior.subject,text:prior.text};
+ await checkDuplicate(data);
  // Idempotent even when two administrators promote the same example concurrently.
  let bank;
  try{bank=await Question.findOneAndUpdate({learningSourceKey:key},{$setOnInsert:data},{new:true,upsert:true,runValidators:true,setDefaultsOnInsert:true});}
  catch(error){if(error.code!==11000)throw error;bank=await Question.findOne({learningSourceKey:key});}
- if(!bank)bad('Could not add question to bank',409);
+ if(!bank)bad('An equivalent bank question already exists. Review the existing copy.',409);
  return {id:bank._id,subject:bank.subject,text:bank.text};
 }
 export async function listAIEvents(options){

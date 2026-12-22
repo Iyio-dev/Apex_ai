@@ -1,3 +1,4 @@
+import BankReview from "./BankReview";
 import { ApexLoader } from "../../components/ui/ApexLoader";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { NavLink } from "react-router-dom";
@@ -39,7 +40,7 @@ export default function Admin() {
 
     <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
       {[
-        ["syllabus","Syllabuses",BookOpen],["questions","Question bank",ClipboardList]
+        ["syllabus","Syllabuses",BookOpen],["questions","Question bank",ClipboardList],...(user?.role==="admin"?[["review","Import & review",ShieldCheck]]:[])
       ].map(([id,label,Icon]) => <button key={id} onClick={()=>{setTab(id);setError("");setSuccess("");}}
         className={cx("inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold",
           (tab===id || (id==="syllabus"&&syllabusEditor) || (id==="questions"&&questionEditor)) ? "bg-indigo-600 text-white" : "bg-white text-slate-600 hover:bg-slate-100")}>
@@ -98,10 +99,11 @@ export default function Admin() {
       </form>
     </section>}
 
+    {tab==="review"&&user?.role==="admin"&&<BankReview syllabuses={syllabuses} refresh={load} edit={editQuestion}/>}
     {tab === "questions" && <section className="panel">
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="text-lg font-bold">Question bank</h2><p className="muted">Create and maintain assessment questions linked to syllabus topics.</p></div><Button onClick={()=>{resetQuestion();setTab("question-editor");}}><Plus size={17}/> Add question</Button></div>
       <div className="relative mb-4"><Search size={17} className="absolute left-3 top-3 text-slate-400"/><input className="field pl-10" placeholder="Search question text, subject or difficulty…" value={search} onChange={e=>setSearch(e.target.value)}/></div>
-      {filteredQuestions.length ? <div className="space-y-3">{filteredQuestions.map(q=><div key={q._id} className="flex flex-col gap-3 rounded-2xl border border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><div className="flex flex-wrap gap-2 text-xs"><span className="rounded-md bg-indigo-50 px-2 py-1 font-semibold text-indigo-700">{q.subject}</span><span className="rounded-md bg-slate-100 px-2 py-1 text-slate-600">{q.difficulty}</span></div><p className="mt-2 line-clamp-2 text-sm font-medium text-slate-900">{q.text}</p><p className="mt-1 text-xs text-slate-500">Topic ID: {String(q.topic)}</p></div><div className="flex shrink-0 gap-2"><Button secondary onClick={()=>editQuestion(q)}><Pencil size={15}/> Edit</Button><Button danger onClick={()=>deleteQuestion(q)}><Trash2 size={15}/> Delete</Button></div></div>)}</div> : <div className="rounded-xl bg-slate-50 p-8 text-center text-sm text-slate-500">No questions yet. Add a syllabus topic before creating a question.</div>}
+      {filteredQuestions.length ? <div className="space-y-3">{filteredQuestions.map(q=><div key={q._id} className="flex flex-col gap-3 rounded-2xl border border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><div className="flex flex-wrap gap-2 text-xs"><span className="rounded-md bg-indigo-50 px-2 py-1 font-semibold text-indigo-700">{q.subject}</span><span className="rounded-md bg-slate-100 px-2 py-1 text-slate-600">{q.difficulty} · {q.status||"legacy"}</span></div><p className="mt-2 line-clamp-2 text-sm font-medium text-slate-900">{q.text}</p><p className="mt-1 text-xs text-slate-500">Topic ID: {String(q.topic)}</p></div><div className="flex shrink-0 gap-2"><Button secondary onClick={()=>editQuestion(q)}><Pencil size={15}/> Edit</Button><Button danger onClick={()=>deleteQuestion(q)}><Trash2 size={15}/> Archive</Button></div></div>)}</div> : <div className="rounded-xl bg-slate-50 p-8 text-center text-sm text-slate-500">No questions yet. Add a syllabus topic before creating a question.</div>}
       {questions.length===100&&<p className="mt-4 text-xs text-slate-500">Showing the first 100 questions. Search is limited to the loaded records.</p>}
     </section>}
 
@@ -113,17 +115,17 @@ export default function Admin() {
           <Field label="Topic"><Select required value={questionForm.topic} onChange={e=>setQuestionForm({...questionForm,topic:e.target.value})}><option value="">Choose a topic</option>{topics.filter(t=>t.subject===questionForm.subject).map(t=><option key={t._id} value={t._id}>{t.programmeLabel} · {t.name}</option>)}</Select></Field>
         </div>
         <Field label="Question text"><Textarea required value={questionForm.text} onChange={e=>setQuestionForm({...questionForm,text:e.target.value})} placeholder="Enter the question…"/></Field>
-        <div><div className="mb-2 text-sm font-semibold">Answer options</div><div className="grid gap-3 sm:grid-cols-2">{questionForm.options.map((option,i)=><Field key={i} label={`Option ${String.fromCharCode(65+i)}`}><Input value={option} onChange={e=>setQuestionForm({...questionForm,options:questionForm.options.map((x,j)=>j===i?e.target.value:x)})} placeholder={`Option ${String.fromCharCode(65+i)}`}/></Field>)}</div></div>
+        <div><div className="mb-2 text-sm font-semibold">Four different answer options</div><div className="grid gap-3 sm:grid-cols-2">{questionForm.options.map((option,i)=><Field key={i} label={`Option ${String.fromCharCode(65+i)}`}><Input value={option} onChange={e=>setQuestionForm({...questionForm,options:questionForm.options.map((x,j)=>j===i?e.target.value:x)})} placeholder={`Option ${String.fromCharCode(65+i)}`}/></Field>)}</div></div>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Correct answer" hint="Enter the exact option text, not its letter."><Input required value={questionForm.correctAnswer} onChange={e=>setQuestionForm({...questionForm,correctAnswer:e.target.value})} placeholder="Exact correct option"/></Field>
-          <Field label="Difficulty"><Select value={questionForm.difficulty} onChange={e=>setQuestionForm({...questionForm,difficulty:e.target.value})}><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></Select></Field>
+          <Field label="Difficulty"><Select value={questionForm.difficulty} onChange={e=>setQuestionForm({...questionForm,difficulty:e.target.value})}><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option><option value="extreme">Extremely difficult</option></Select></Field>
         </div>
-        <Field label="Explanation"><Textarea value={questionForm.explanation} onChange={e=>setQuestionForm({...questionForm,explanation:e.target.value})} placeholder="Explain why the answer is correct…"/></Field>
+        <Field label="Explanation"><Textarea required value={questionForm.explanation} onChange={e=>setQuestionForm({...questionForm,explanation:e.target.value})} placeholder="Explain why the answer is correct…"/></Field>
         <div className="flex justify-end gap-2"><Button type="button" secondary onClick={()=>{resetQuestion();setTab("questions");}}>Cancel</Button><Button disabled={saving}><Save size={16}/>{saving?"Saving…":"Save question"}</Button></div>
       </form>
     </section>}
     <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-      <strong>Content integrity:</strong> Enter only verified syllabus material and reviewed questions. Deleting topics or questions can affect existing student progress and assessment records; prefer editing content rather than deleting records already used by students.
+      <strong>Content integrity:</strong> Enter only verified syllabus material and reviewed questions. Editing a question returns it to review. Archiving hides it from students and preserves its history.
     </div>
   </div>;
 }

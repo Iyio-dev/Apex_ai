@@ -129,3 +129,7 @@ Keep planning diagnostics out of the student response. API and browser requests 
 ## Public student guide
 
 The guide uses native section links and supports direct links after session restoration. Keep profile limits in sync through lib/subjectPolicy and review navigation labels when student flows change.
+
+## Bank compatibility — Phase 2
+
+Preserve the missing-status distinction for legacy questions. Never bulk approve them. Keep status filtering in any rollback. Admin imports and reviews require transactions. Use the topic template, not the training JSONL export. Metadata references an existing subtopic ID and exact objective text. Recheck changed curricula before assembling tests. No unresolved student references were changed. Keep mapping files and student data outside the repository.

@@ -1,3 +1,4 @@
+import bankRoutes from "./bankRoutes.js";
 import {Router} from 'express';
 import auth from '../middleware/authMiddleware.js';
 import admin from '../middleware/adminMiddleware.js';
@@ -8,6 +9,7 @@ import * as service from '../services/learningData/learningDataService.js';
 import {corpusQuery,telemetryQuery,datasetQuery,reviewSchema,manualSchema,summaryQuery} from '../services/learningData/validation.js';
 const router=Router();
 router.use(auth,admin);
+router.use("/bank",bankRoutes);
 // Queries and writes use strict validation. Never expose raw MongoDB filters.
 const checked = (schema, value) => {
   const result = schema.safeParse(value);

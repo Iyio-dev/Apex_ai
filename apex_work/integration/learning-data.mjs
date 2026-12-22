@@ -72,6 +72,10 @@ test('learning data engine on isolated local MongoDB',async t=>{
   await payload(await engine(`/reviews/${key}`,administrator,'PUT',{...review,status:'rejected',privacyConfirmed:false}));
   assert.equal((await payload(await engine('/dataset'))).pagination.total,1);assert.equal((await payload(await engine('/dataset?status=rejected'))).pagination.total,1);
   assert.equal((await engine(`/dataset/${key}/promote`,administrator,'POST')).status,409);
+  const withdrawn=await Question.findById(first.id).select('+history +metadata').lean();
+  assert.equal(withdrawn.status,'revoked');
+  assert.equal(withdrawn.history[0].status,'pending');
+  assert.equal(withdrawn.metadata.objective,curated.objective);
   const original=await Assessment.findById(daily.id).lean();assert.equal(original.generatedQuestions[0].correctIndex,1);assert.equal(original.score,1);
  });
  await t.test('summary and telemetry use actual stored counts',async()=>{
