@@ -331,7 +331,7 @@ Implemented. Expand the short walkthrough into a public, readable guide from acc
 
 ## Test Your Understanding and hybrid question generator
 
-**Status — Proposed, 22 December 2026.** No implementation yet. The first release replaces the student's 0–5 syllabus rating with a topic test. A later release exposes the same generator through a custom test builder. Lecturer coverage remains a separate curriculum setting.
+**Status — Proposed, 22 December 2026.** No implementation yet. The pilot replaces the student's 0–5 syllabus rating with a topic test. A later release exposes the same generator through a custom test builder. Lecturer coverage remains a separate curriculum setting.
 
 ### Student experience
 
@@ -340,7 +340,37 @@ Implemented. Expand the short walkthrough into a public, readable guide from acc
 3. After submission, show the score, answers, explanations and question sources. Break results down by subtopic and thinking skill with counts, such as “Application · 2 of 3 correct”. Distinguish untested objectives from incorrect answers. Suggest a specific revision activity.
 4. Choose **Retake** for a different set targeting the same objectives at comparable difficulty. Keep prior results and show changes across comparable attempts. A single high score does not establish lasting mastery.
 
-### Phase 1 — Build the shared generator and prepare the archive
+### How the three services work together
+
+**Assess → identify gaps → recommend → study → practise → reassess → check retention.** Build this loop inside the current Express and MongoDB application. Keep the first version rule-based. No additional infrastructure or machine learning model is planned.
+
+| Service | Inputs | Output and consumers |
+| --- | --- | --- |
+| Hybrid Question Generator | Test purpose, programme, eligible objectives, student preferences, reviewed inventory and prior exposure | A saved question set with coverage gaps for diagnostics, daily assessments, topic practice, revision and custom tests |
+| Topic Mastery Engine | Submitted answers, item versions, assessment conditions and timestamps | A shared summary of demonstrated skills, missing evidence and retention by student, programme, topic and objective |
+| Learning Recommendation Engine | Shared summary, timetable, goals, lecturer coverage, plan commitments and revision dates | A prioritised next action and the evidence behind it for the dashboard, study plan, AI guidance and next question selection |
+
+The server computes results and recommendations. AI can explain the evidence and suggest ways to study. Opening the dashboard should require no AI call. When a provider is unavailable, students can still use approved stored questions, receive server-marked results and see the next suggested action.
+
+### Implementation roadmap
+
+Phases 1–5 establish the assessment system. Develop 3–5 together behind a feature flag. Phases 6–8 connect existing features before a wider rollout. Phases 9–11 extend the validated system. All phases remain proposed.
+
+| Phase | Priority | Work and integration | Ready when |
+| --- | --- | --- | --- |
+| 1. Audit the archive and syllabus | Critical | Count usable, distinct questions by programme, topic, objective, source, difficulty and Bloom level. Identify missing syllabus links and permissions. | A pilot topic has enough reviewed material for a first test, fresh retake and delayed check. Gaps are documented. |
+| 2. Extend question bank and admin tools | Critical | Add classification, source verification, family grouping, bulk review and coverage reports to Content Admin and Learning Data. | Editors can trace, approve, promote and revoke items. Unknown, duplicate and revoked items stay out of selection. |
+| 3. Build the hybrid generator | Critical | Assemble a balanced set from verified inventory with filters and exposure history. Return an explanation of shortages. | Tests respect scope and source choices, work without a live provider and detect exhausted families. |
+| 4. Build Test Your Understanding | Critical | Add optional syllabus tests, autosave, resume, marking, feedback and comparable retakes. | Reconnecting preserves answers and a retried submission produces one result. |
+| 5. Build shared learning evidence | Critical | Combine diagnostic, daily and practice results. Calculate evidence strength and next actions. Rebuild summaries from attempts. | Historical replay matches fresh calculations. Untested, repeated and assisted work remain distinguishable. |
+| 6. Integrate syllabus, dashboard and progress | High | Replace the rating selector for pilot users and switch statistics to the shared summary. | All three views agree after submission, refresh, programme switching and return to a previous track. |
+| 7. Integrate daily assessment and revision | High | Reuse selection for the daily five, activity practice and revision. Incorporate missed objectives and retention checks. | A daily test stays stable once opened. Revision respects plan scope and does not double-count answers. |
+| 8. Integrate study plans and AI guidance | High | Feed the same evidence to planning, overview and relevant chat turns. Connect optional session checks. | Recommendations cite real gaps, preserve existing plans and remain useful with sparse evidence. |
+| 9. Release Custom Test | High | Expose filters, presets, timing and feedback controls through the shared generator. | Incompatible choices are explained before starting. Easy or repeated practice cannot inflate mastery. |
+| 10. Add adaptive revision and reminders | Medium | Schedule delayed checks, adjust intervals from performance and offer opt-in reminders. | A fresh check can update retention. Rescheduling or disabling alerts creates no duplicate reminders. |
+| 11. Introduce theory and advanced analytics | Later | Pilot written responses, rubrics, moderation and item-level analysis. | Marking consistency has been checked against human review before results influence recommendations. |
+
+### Question inventory and selection rules (phases 1–3)
 
 - Audit available questions by programme, subject, topic, subtopic and objective. Confirm archive coverage and reuse permissions before enabling a source. Keep verified JUPEB items within JUPEB. Preserve existing JAMB / WAEC eligibility and show only sources available for that track.
 - Extend the question bank with source type, original paper reference (exam, year, paper and question number where available) or AI origin, review status, syllabus links, Bloom level, difficulty and a stable identifier for duplicates and variants. Preserve answer keys and explanations for server-side marking. Leave unknown legacy origins unverified.
@@ -348,20 +378,89 @@ Implemented. Expand the short walkthrough into a public, readable guide from acc
 - Build a test blueprint from the eligible syllabus objectives before selecting questions. Cover every subtopic and objective when the bank and question count allow. Otherwise identify gaps explicitly and offer a longer test or a follow-up covering missed areas. Never claim complete coverage from a partial test.
 - Use revised Bloom’s taxonomy to classify the thinking each question requires. **Remember** recalls facts, **Understand** explains ideas, **Apply** solves a problem, **Analyse** interprets relationships, **Evaluate** judges a solution and **Create** produces an original response. Keep cognitive level independent of difficulty. Use suitable MCQs initially. Reserve original work for constructed responses with a scoring rubric and report unsupported skills as untested.
 - Select unseen items first, excluding the previous attempt and equivalent variants. If a fresh set is unavailable, show how many new questions remain and offer a shorter test or explicit permission to reuse items. Never silently switch sources, repeat questions or call a live AI provider to fill gaps.
+- Support authentic JAMB and WAEC papers where verified for the selected exam, along with approved manually authored items. A shared syllabus does not establish exam provenance. Offer optional live generation only after a separate decision on costs, review and consent. Keep unreviewed output out of scored diagnostics.
+- Record format, estimated duration and version. Track observed accuracy alongside the number of attempts and the population tested. Flag surprising results for editorial review before changing difficulty labels.
+- Resolve eligibility and test purpose first. Allocate objectives, filter sources and question families, balance difficulty and cognitive demand, then validate coverage and freeze the selected versions. Reserve fresh items for delayed checks where inventory permits.
 
-### Phase 2 — Connect topic tests to progress
+### Diagnostic design and evidence (phases 4–5)
 
-- Replace the syllabus rating control with the test action, latest result and retake history. Keep historical self-ratings labelled separately. Students without results start at **Not tested**. Keep study-session reflections separate.
-- Validate programme and topic access on the server. Save the attempt owner, programme, blueprint, question versions, responses, timing and final results. Withhold answers until submission. Resume interrupted attempts and make repeat submissions safe.
-- Update progress, statistics, dashboard, daily assessment selection, study plans and AI overview together. The current evidence loader reads daily and practice submissions. Include each submitted topic test once, distinguish repeated items and exclude abandoned attempts. Do not turn missing evidence into a zero or count old self-ratings as test scores.
-- Check legacy progress reads and writes, programme and subject changes, lecturer coverage, question revocation, empty banks and retries after network failure. Preserve historical results without exposing another student's attempts.
+Start with suggested lengths of 5–8 questions for small topics, 8–12 for medium topics and 12–18 for large topics. Split extensive topics into resumable sections. Adjust for objective coverage and available inventory. Let students continue using APEX without taking a diagnostic.
 
-### Phase 3 — Custom test builder
+For Momentum, students might recall a definition, explain direction, calculate a final velocity, analyse a graph, evaluate a proposed solution and design an experiment. A difficult calculation can still test application. Choosing an experiment from a list cannot demonstrate independent design.
 
-Use the same generator for a separate **Custom Test** feature. Students choose one or more eligible topics, source (past questions only, stored AI questions only or hybrid), difficulty (easy, medium, hard, extremely difficult or mixed), question count and timed or untimed mode. Allow a duration for timed tests and enforce the deadline on the server. Show availability before starting and let the student revise incompatible choices. Keep custom results distinct from comparable topic tests, particularly when students select only easy questions.
+| Measure | What to record and show |
+| --- | --- |
+| Accuracy | Correct answers and denominator by subtopic, objective and attempt. Keep test scores distinct from mastery judgements. |
+| Coverage | Assessed objectives out of eligible objectives, with untested areas named. Missing syllabus mappings mean coverage is unknown. |
+| Cognitive skills | Results by Bloom level, including unsupported levels. |
+| Difficulty | Separate results by difficulty and test mode. Keep self-selected easy practice identifiable. |
+| Retention | Performance on unfamiliar, comparable items after a delay. |
+| Consistency | Results across independent attempts and dates, with question family repeats identified. |
+| Evidence confidence | Explain confidence using sample size, breadth, recency, independent attempts and assistance. Show insufficient evidence where appropriate. |
 
-### Pilot and decisions before release
+Avoid a fixed weighted formula until the pilot supports one. A 3/3 result warrants an accurate score and a request for more evidence. A 10/10 repeat after seeing explanations should remain visible as practice. Separate those cases from sustained performance across unfamiliar questions. Never infer a weakness from an unavailable service or missing history.
 
-Pilot one well-stocked JUPEB topic. Verify source labels against original papers, objective coverage, fresh retakes and the shortage flow. Check that a student can identify a missed skill, revise it and answer an unseen question on it later. Track completion separately from performance on that later check.
+For example, a student who scores 9/10 on linear momentum, 4/5 on impulse, 3/5 on conservation and 2/5 on elastic collisions has 18/25 correct (72%). Show inelastic collisions as untested. Suggest practising velocity signs in elastic collisions, followed by an unseen problem. Test the unassessed area separately.
 
-Decide the default test length, source mix, minimum evidence for mastery labels, criteria for extremely difficult items and review process for written responses after auditing the bank. Live AI generation on demand remains a separate decision.
+### Storage, migration and reliability
+
+| Record | Proposed change |
+| --- | --- |
+| `Question` and `Syllabus` | Extend current records with reviewed classification, stable objective links, versions and family IDs. Keep existing topic and subtopic IDs. |
+| `TopicProgress` | Extend with a rebuildable summary scoped to student, programme and topic. Preserve the original self-rating and its meaning. Review existing unique indexes before migration. |
+| `Assessment` and `AIPractice` | Retain history and adapt submitted records into a common evidence format. Count only supported fields for legacy questions. |
+| `TestAttempt` | Add diagnostic and custom attempts with owner, scope, mode, blueprint, immutable question snapshots or versions, answers, timing, assistance, marks and status. |
+| `StudyPlan` | Link suggested work to gaps and follow-up checks. Preserve edits, dates, completed activities and history. |
+| `QuestionExposure` | Add only if querying attempt history becomes too expensive. Track seen items and families per student across modes. |
+
+- The existing evidence loader reads at most 20 recent daily and 20 practice submissions. Use a separate historical rebuild for long-term summaries, with recent performance shown separately. Deduplicate by originating attempt and question occurrence. Do not import the same answer again via practice history or a plan.
+- Validate ownership, selections, programme, topic eligibility and deadlines on the server. Keep keys and explanations private until answers are locked. Make autosaves resumable and final submission idempotent. Reconcile interrupted summary updates from saved attempts.
+- Retain the original score after edits or revocation. Flag invalidated items, exclude them from future selection and rebuild affected recommendations with an audit trail. Preserve results when a plan is deleted or a subject is deselected. Exclude inactive subjects from current guidance.
+- During migration, compare old and new summaries side by side internally. Keep legacy rating writes separate from demonstrated performance. Release the new views together for pilot users. If disabled, preserve new attempts for later restoration. Check desktop, mobile web, installed PWA and Android against the same API.
+
+### Integration with existing features (phases 6–8)
+
+| Feature | Student experience and compatibility checks |
+| --- | --- |
+| Academic profile and syllabus | Keep goals, subject choices and declared weaknesses as context. Respect OAU lecturer coverage and JAMB / WAEC subject eligibility. Show **Not tested**, latest result, confidence, subtopics assessed, last test date, next action, retake and history. |
+| Progress and dashboard | Retire the current 4/5 self-rating rule for mastery. Separate lecturer coverage where applicable, personally assessed syllabus, recent accuracy, weak areas, due reviews, weekly study time and plan completion. Refresh after submission and distinguish unavailable data from zero. |
+| Daily assessment | Trial five questions covering two weak areas, one delayed review, one current plan objective and one unassessed area. Reallocate empty categories to eligible fresh items. Preserve the daily limit, saved selection, review history and existing programme-switch behaviour. |
+| Topic practice and revision | Use missed skills and fresh variants for activity practice. Preserve resumable batches, plan-specific revision and broader revision. Mark retries after feedback as practice. A student can request a focused retest after revision. |
+| Study sessions and reading tracker | Report time invested, work completed and learning demonstrated separately. Offer an optional short post-session check. Compare before and after scores only for comparable sets. Keep reflections separate from test evidence. |
+| Personalised study plan | Retain the planning interview, goals and available study time. Recommend subtopic-level activities with a follow-up check. Offer targeted changes for approval instead of rewriting the timetable after every submission. |
+| Academic overview | Pass scoped summaries of strong and weak areas, recent changes, retention, untested skills, confidence, study consistency and goals. Preserve STOP, REDUCE, START and REINFORCE, with a practical action and check. Date saved advice so older recommendations are identifiable. |
+| Academic chat | Where supported, use only relevant evidence. Offer focused help with a missed skill and allow a full explanation from the beginning. Keep private answers and unrelated profile fields out of prompts. |
+
+**Example 60-minute plan adjustment.** Review conservation for 10 minutes, study elastic collisions for 20, solve past questions for 15, analyse mistakes for 10 and take a 5-minute check. If evidence supports it, the overview can suggest stopping repetitive definition drills, reducing formula review, starting opposing-direction problems and reinforcing impulse calculations. A later unfamiliar question checks retention.
+
+### Custom Test (phase 9)
+
+Give **Custom Test** its own navigation entry. Keep the one-tap syllabus diagnostic available. Offer Quick Practice, Test My Weaknesses, Exam Simulation, Past Questions Only, Challenge Me, Revision and Custom Test presets.
+
+| Control | Options |
+| --- | --- |
+| Scope | Profile programme, eligible subject, one or more topics and optional subtopics |
+| Source | Verified past questions, reviewed stored AI questions or hybrid, with exam and year filters when available |
+| Challenge | Easy, medium, hard, extremely difficult or mixed. Individual Bloom levels or balanced selection |
+| Length and timing | Available question count, untimed or timed with chosen duration and server-enforced deadline |
+| Prior exposure | New, previously incorrect or mixed |
+| Feedback | End of test or immediate after locking each answer in practice mode. Keep exam simulation feedback until submission. |
+| Format | Objective initially, with theory after rubric validation |
+
+Preview available counts before starting. Offer explicit changes for incompatible filters. Preserve the conditions of each attempt in history. Use custom results as contextual evidence and compare only equivalent conditions.
+
+### Retention, reminders and written work (phases 10–11)
+
+Trial an initial diagnostic on day 0, short review on day 2, fresh application questions on day 7, mixed revision on day 14 and a longer-term check on day 30. Shorten or extend intervals based on independent performance. Coordinate with existing Android daily and study reminders, device permissions and preferred times. Keep due work visible in-app even without notifications.
+
+Introduce written explanations, proofs, experiment design and original solutions with explicit rubrics, partial credit and a review path for disputed marks. Keep ungraded responses pending. Use advanced analytics to identify ambiguous questions, coverage gaps and inconsistent marking before considering predictive models.
+
+### Pilot, rollout and open decisions
+
+1. Audit Momentum, Kinematics and Vectors for OAU JUPEB Physics at Moro. Start with the best-stocked topic and expand to the others after verifying coverage. Invite 10–15 students for an optional pilot. Keep the current experience available outside the pilot.
+2. Check source labels against original papers, answer keys, Bloom classifications, duplicate families, empty banks and explicit shortage handling. Test network interruption, duplicate submission, unauthorised access, legacy records, track changes, revocation and recovery before widening access.
+3. Record completion without help and drop-off separately from learning. Ask students and a reviewer whether the reported gap matches missed work and whether the suggested activity addresses it. Check fresh retake overlap by family.
+4. Compare baseline answers with unseen questions on the same objectives at similar difficulty several days after revision. Report participant counts, missing follow-ups and results by skill. Treat this small pilot as directional evidence. Completion or a higher immediate retake score alone cannot establish lasting improvement.
+5. Expand only after scope, scoring, deduplication and recovery checks pass and the pilot supports useful recommendations. Resolve failures before enabling more subjects or programmes. Keep a feature-flag rollback path.
+
+**Decisions to validate.** Inventory depth, default test length, source mix, reserved retake capacity, evidence thresholds for confidence and mastery, criteria for extreme difficulty, reminder intervals, written review staffing and whether to enable live generation. Confirm the production inventory before promising coverage. The roadmap reflects source review and proposed behaviour. No production audit or pilot results are implied.
