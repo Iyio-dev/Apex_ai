@@ -17,6 +17,11 @@ jobs:
           contains(github.event.workflow_run.head_commit.message, 'release: apex-android-v1.0.0') }}
     runs-on: ubuntu-latest
     steps:
+      - name: Check out the source commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
