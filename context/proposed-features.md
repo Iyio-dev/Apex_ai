@@ -319,4 +319,4 @@ Make the existing APEX student web app installable and dependable on Android as 
 
 ### Signed-in Android download and dashboard refresh
 
-In progress. Add the same Android download beside the dashboard study action. Give the dashboard a flowing sky-blue and white finish with a dark equivalent. Preserve theme selection, study actions, account state and mobile navigation.
+Implemented in PR #12. Production pending Vercel quota reset. Add the same Android download beside the dashboard study action. Give the dashboard a flowing sky-blue and white finish with a dark equivalent. Preserve theme selection, study actions, account state and mobile navigation.

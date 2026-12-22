@@ -119,3 +119,7 @@ Client build and 141 tests passed. Local Chromium with fixture responses covered
 - Follow-up Android run `50942786933` succeeded. Release check run `50943177285` fetched the public download URL, compared bytes against the published asset, and passed; downloaded SHA-256 matched the release asset.
 - The owner reports Android installation and runtime checks passed. The APK remains debug-signed, requires internet to load hosted APEX, is not a Play Store release, and may require uninstall/reinstall for later builds signed with a different debug key.
 - On the live APEX landing page, clicking Download Android App through GitHub’s latest redirect completed in Chrome. The downloaded file matched the v1.0.0 SHA-256 above. The walkthrough advanced to step 2, and registration and login opened. No forms were submitted or authenticated workflows exercised.
+
+## Dashboard Android download and colors
+
+Merged PR #12 at 251498c. Both Vercel previews passed. The apex-ai preview bundle includes the download and theme styles with the same API base as production. Signed-in visual checks are outstanding. Vercel blocked production with api-deployments-free-per-day (402).

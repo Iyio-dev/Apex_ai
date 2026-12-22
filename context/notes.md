@@ -115,3 +115,7 @@ BrandMark uses the device month. The guided planner stays mounted inside details
 - CI validates archive integrity, APK v2 signature, and package `com.apexai.app`. Public download GET succeeded and `cmp` confirmed exact match with the release asset. SHA-256 is `d252e498649496fd2ee2e95b4d57ea13779bdd135f7f3c8bd8bde5286fdcee98`.
 - The owner reports Android install/runtime checks passed. Label this build as debug-signed beta: internet required, not Play Store ready, and future debug-key changes can prevent in-place upgrades.
 - The website uses `/releases/latest/download/APEX-AI-Android-debug.apk`. The live browser download matched v1.0.0 by SHA-256. Recheck this redirect and the displayed version when publishing another release. The owner reported device checks before the release rebuild. Physical testing of the exact published binary remains unconfirmed.
+
+## Dashboard Android download and colors
+
+PR #12 uses the shared AndroidDownload component and dashboard CSS in workspace.css. Vercel requires a production rebuild of preview dpl_zznhKiSDrepXXqqnBGB9uHhHzmSJ. The free deployment quota blocked the build. Check production before retrying to avoid replacing newer changes.
