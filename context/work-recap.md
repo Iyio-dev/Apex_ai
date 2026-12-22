@@ -133,3 +133,7 @@ PR #13 revises authored copy across the student and admin screens, limits raw er
 ## Public student guide
 
 Expanded the four-step introduction into a public guide. Added links from the header, introduction, FAQ and footer. The guide includes concrete examples, mobile navigation and Android limitations. Registration and study routes remain intact.
+
+## Phase 2 — 22 December 2026
+
+Implemented bank fields, approval and archive rules, imports, review UI, family counts and Learning Data integration on a separate branch. Verified 145 unit tests, 21 integration tests on a local MongoDB replica set, syntax checks and the client production build. A Chromium test used the local API and synthetic admin data to upload, preview, import and approve, then checked the queue at 360 and 1280 CSS pixels. Real AI calls, production rollout, student reconciliation and Phase 2B seeding were excluded.

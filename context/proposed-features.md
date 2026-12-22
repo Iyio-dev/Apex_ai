@@ -550,3 +550,9 @@ Introduce written explanations, proofs, experiment design and original solutions
 5. Expand only after scope, scoring, deduplication and recovery checks pass and the pilot supports useful recommendations. Resolve failures before enabling more subjects or programmes. Keep a feature-flag rollback path.
 
 **Decisions to validate.** Inventory depth, default test length, source mix, reserved retake capacity, evidence thresholds for confidence and mastery, criteria for extreme difficulty, reminder intervals, written review staffing and whether to enable live generation. Refresh the inventory before each rollout. Production counts are observed. The proposed pilot has not run.
+
+### Phase 2 implementation scope — 22 December 2026
+
+Build the additive bank metadata, preview and transactional JSON import, syllabus validation, duplicate detection, review queue, classification, coverage reporting and editorial controls on a separate branch. Preserve legacy bank visibility until an item is edited or reviewed. No production seeding or migration. Leave unresolved student records untouched. The Phase 1 inventory above predates the targeted repairs. After those repairs, 61 progress links, one focus preference and 130 embedded question links still required reconciliation.
+
+**Phase 2 scope implemented on the review branch.** See [the question bank guide](../apex_work/docs/QUESTION_BANK.md). This supersedes the proposed status for Phase 2 only. The optional classifier suggests cognitive demand, difficulty and time. Humans verify academic classification, source rights and equivalent question families. Phase 1B exceptions remain open. No pilot data has been seeded.

@@ -1,3 +1,4 @@
+import {archive,bankFields,prepareManual,visibleBank} from "./questionBank.js";
 import {SUBJECTS,validSubjectCount,SUBJECT_COUNT_MESSAGE} from "./subjectPolicy.js";
 import {coveredScope, coveredProfileTopics} from "./curriculumScope.js";
 import {findStudentSyllabuses} from "./syllabusLookupService.js";
@@ -97,11 +98,36 @@ export const addActivity = async (user, id, data) => { await checkActivities(use
 export const changeActivity = async (user, id, activityId, data) => { validateObjectId(activityId); const doc = await plan(user, id); const a = doc.activities.id(activityId); if (!a) bad("Activity not found", 404); await checkActivities(user,[{ ...a.toObject(), ...data }]); Object.assign(a, data); await doc.save(); return a };
 export const removeActivity = async (user, id, activityId) => { validateObjectId(activityId); const doc = await plan(user, id); const a = doc.activities.id(activityId); if (!a) bad("Activity not found", 404); a.deleteOne(); await doc.save() };
 export const generatePlan = async (user, { days = 7, startDate }) => { const p = await profile(user); if (!p) bad("Create an academic profile first"); const all = coveredScope(await findStudentSyllabuses(p)).records; const covered = await progress(user); const map = new Map(covered.map(x => [String(x.topic), x])); const topics = all.flatMap(s => s.topics.map(t => ({ subject: s.subject, topic: t, progress: map.get(String(t._id)) }))).filter(x => !x.progress?.lectureCovered || x.progress.understanding < 3); topics.sort((a, b) => Number(p.weaknesses.includes(b.subject) || p.weaknesses.includes(b.topic.name)) - Number(p.weaknesses.includes(a.subject) || p.weaknesses.includes(a.topic.name)) || (a.progress?.understanding ?? 0) - (b.progress?.understanding ?? 0)); const dailyMinutes = Math.floor(p.weeklyHours * 60 / 7); const activities = []; let index = 0; const firstDay = startDate ? inputDateKey(startDate) : dateKey(); for (let d = 0; d < days && index < topics.length; d++) { let remaining = dailyMinutes; while (remaining >= 15 && index < topics.length) { const t = topics[index++]; const duration = Math.min(remaining, Math.max(15, Math.round(t.topic.estimatedHours * 60))); const day = addCalendarDays(firstDay, d); activities.push({ subject: t.subject, topic: t.topic._id, title: `Study ${t.topic.name}`, date: calendarDate(day), estimatedMinutes: duration, priority: p.weaknesses.includes(t.subject) || p.weaknesses.includes(t.topic.name) ? "high" : "medium" }); remaining -= duration } } return createPlan(user, { name: `Personalized ${days}-day plan`, activities }) };
-export const questions = async (options,user,editor=false) => paginateQuery({ model: Question, options,filter:editor?{}:{topic:{$in:[...(await studentScope(user)).topics.keys()]}} });
-export const question = async (id,user,editor=false) => { validateObjectId(id); const q = await Question.findById(id).select("+correctAnswer +explanation"); if (!q) bad("Question not found", 404); if(user&&!editor)requireTopic(await studentScope(user),q.topic,q.subject); return q };
-export const createQuestion = async data => { const { syllabus } = await findTopic(data.topic); if (syllabus.subject !== data.subject) bad("Choose a topic from the selected subject."); return Question.create(data) };
-export const updateQuestion = async (id, data) => { const q = await question(id); if (data.topic || data.subject) { const { syllabus } = await findTopic(data.topic || q.topic); if (syllabus.subject !== (data.subject || q.subject)) bad("Choose a topic from the selected subject.") } Object.assign(q, data); return q.save() };
-export const deleteQuestion = async id => { const q = await question(id); await q.deleteOne() };
+export const questions = async (options,user,editor=false) => paginateQuery({ model: Question, options,filter:editor?{}:{...visibleBank,topic:{$in:[...(await studentScope(user)).topics.keys()]}} });
+export const question = async (id,user,editor=false) => { validateObjectId(id); const q = await Question.findOne({_id:id,...(user&&!editor?visibleBank:{})}).select("+correctAnswer +explanation"); if (!q) bad("Question not found", 404); if(user&&!editor)requireTopic(await studentScope(user),q.topic,q.subject); return q };
+export const createQuestion = async data => { const { syllabus } = await findTopic(data.topic); if (syllabus.subject !== data.subject) bad("Choose a topic from the selected subject."); return Question.create({...await prepareManual(data),metadata:{origin:"manual"}}) };
+async function bankRecord(id) {
+  validateObjectId(id);
+  const q = await Question.findById(id).select(bankFields + " +history");
+  if (!q) bad("Question not found",404);
+  return q;
+}
+export const updateQuestion = async (id, {version,...data}) => {
+  const q = await bankRecord(id);
+  if(version!==undefined && (q.__v??0)!==version) bad("Question changed. Reopen it before editing.",409);
+  const { syllabus } = await findTopic(data.topic || q.topic);
+  if (syllabus.subject !== (data.subject || q.subject)) bad("Choose a topic from the selected subject.");
+  const { subject, text, options, correctAnswer, difficulty, explanation } = q;
+  const edited = await prepareManual({ subject, text, options, correctAnswer, difficulty, explanation, topic:String(q.topic), ...data }, id);
+  archive(q);
+  if (edited.topic !== String(q.topic)) q.metadata = undefined;
+  Object.assign(q, edited);
+  q.decision = undefined;
+  return q.save();
+};
+export const deleteQuestion = async (id, actor) => {
+  const q = await bankRecord(id);
+  if (q.status === "revoked") return;
+  archive(q);
+  q.status = "revoked";
+  q.decision = { actor, at:new Date(), note:"Archived from Content Admin" };
+  await q.save();
+};
 const dayKey = (date = new Date()) => dateKey(date);
 // Daily questions are generated for this student; admin question-bank entries are not used.
 export { daily, submit, dailyHistoryDetail } from "./dailyAssessmentService.js";

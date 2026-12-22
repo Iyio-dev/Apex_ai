@@ -19,7 +19,7 @@ export function useAdminController() {
   const [success, setSuccess] = useState("");
 
   const load = useCallback(async () => {
-    setLoading(true); setError(""); setAllowed(null);
+    setLoading(true); setError("");
     try {
       await api("/academic/admin/access");
       setAllowed(true);
@@ -101,7 +101,7 @@ export function useAdminController() {
     try {
       const full = await api(`/academic/questions/${item._id}/editor`);
       setQuestionForm({
-        subject: full.subject, topic: full.topic, text: full.text,
+        version:full.version, subject: full.subject, topic: full.topic, text: full.text,
         options: full.options?.length ? full.options : ["", "", "", ""],
         correctAnswer: full.correctAnswer || "", explanation: full.explanation || "",
         difficulty: full.difficulty || "medium"
@@ -118,14 +118,14 @@ export function useAdminController() {
       };
       if (editingQuestion) await api(`/academic/questions/${editingQuestion}`, { method: "PATCH", body });
       else await api("/academic/questions", { method: "POST", body });
-      await load(); resetQuestion(); setTab("questions"); setSuccess("Question saved successfully.");
+      await load(); resetQuestion(); setTab("questions"); setSuccess("Saved for administrator review.");
     } catch (e) { setError(errorText(e)); }
     finally { setSaving(false); }
   };
   const deleteQuestion = async (item) => {
-    if (!window.confirm("Delete this question? Existing assessments may reference it.")) return;
+    if (!window.confirm("Archive this question? Its history will be preserved.")) return;
     setError(""); setSuccess("");
-    try { await api(`/academic/questions/${item._id}`, { method: "DELETE" }); await load(); setSuccess("Question deleted."); }
+    try { await api(`/academic/questions/${item._id}`, { method: "DELETE" }); await load(); setSuccess("Question archived."); }
     catch (e) { setError(errorText(e)); }
   };
 

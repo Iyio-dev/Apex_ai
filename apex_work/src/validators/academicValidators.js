@@ -1,3 +1,4 @@
+import {basic} from "../services/bankValidation.js";
 import {z} from "zod";
 import {MAX_SUBJECTS,validSubjectCount,SUBJECT_COUNT_MESSAGE} from "../services/subjectPolicy.js";
 const id=z.string().regex(/^[a-f\d]{24}$/i);
@@ -11,7 +12,9 @@ export const planSchema=z.object({name:z.string().min(1),activities:z.array(acti
 export const planPatchSchema=z.object({name:z.string().min(1).optional()}).strict();
 export const activitySchema=activity;
 export const activityPatchSchema=activity.partial().extend({status:z.enum(["scheduled","completed","partial","skipped"]).optional(),actualMinutes:z.number().min(0).optional(),understanding:z.number().min(0).max(5).optional(),feedback:z.string().max(1000).optional(),personalSubtopics:z.array(z.string().trim().min(1).max(160)).max(30).optional(),personalObjectives:z.array(z.string().trim().min(1).max(240)).max(30).optional(),interestNote:z.string().max(500).optional()}).strict();
-export const questionSchema=z.object({subject,topic:id,text:z.string().min(1),options:z.array(z.string()).default([]),correctAnswer:z.string().min(1),explanation:z.string().optional(),difficulty:z.enum(["easy","medium","hard"]).optional()}).strict();
+export const questionSchema=basic;
+export const questionPatch=basic.partial().extend({version:z.number().int().nonnegative().optional()})
+ .refine(body=>Object.keys(body).some(k=>k!=='version'),'Choose a field to edit.');
 export const submissionSchema=z.object({answers:z.array(z.object({question:z.string().trim().min(1),answer:z.string().trim().min(1)})).length(5)}).strict();
 export const generationSchema=z.object({days:z.number().int().min(1).max(30).default(7),startDate:z.coerce.date().optional()}).strict();
 
