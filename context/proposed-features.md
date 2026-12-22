@@ -331,7 +331,7 @@ Implemented. Expand the short walkthrough into a public, readable guide from acc
 
 ## Test Your Understanding and hybrid question generator
 
-**Status — Proposed, 22 December 2026.** No implementation yet. The pilot replaces the student's 0–5 syllabus rating with a topic test. A later release exposes the same generator through a custom test builder. Lecturer coverage remains a separate curriculum setting.
+**Status — Phase 1 inventory audited, Phase 1B in progress, 22 December 2026.** Application changes remain proposed. The pilot replaces the student's 0–5 syllabus rating with a topic test. A later release exposes the same generator through a custom test builder. Lecturer coverage remains a separate curriculum setting.
 
 ### Student experience
 
@@ -352,23 +352,109 @@ Implemented. Expand the short walkthrough into a public, readable guide from acc
 
 The server computes results and recommendations. AI can explain the evidence and suggest ways to study. Opening the dashboard should require no AI call. When a provider is unavailable, students can still use approved stored questions, receive server-marked results and see the next suggested action.
 
+### Phase 1 findings — 22 December 2026
+
+The read-only Atlas inventory covers the Apex database. These are snapshot counts, not claims about academic correctness or exam authenticity. The two primary repository archives contain 236 topic entries and 1,203 subtopics. The live curriculum differs substantially. Do not reimport the archives over production.
+
+| Live programme | Subject records | Topics | Subtopics | Topic objectives | Subtopics with objectives | Eligible before subject selection |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| JUPEB | 19 | 570 | 620 | 620 | 620 | 60 lecturer-covered |
+| JAMB / WAEC | 9 | 106 | 436 | 106 | 0 | 106 |
+| Total | 28 | 676 | 1,056 | 726 | 620 | 166 |
+
+JUPEB Physics has 34 topics and 34 subtopics in Atlas versus 32 and 200 in the main archive. Live Dynamics groups forces, friction, equilibrium and collisions under one subtopic. Enrich it with separately assessable objectives while keeping existing identities. The shared track needs subtopic objectives and detailed WAEC source verification.
+
+| Inventory | Entries | Current topic ID | Unmatched |
+| --- | ---: | ---: | ---: |
+| Central bank | 18 | 0 | 18 |
+| Daily generated questions | 250 | 225 | 25 |
+| Practice and revision questions | 526 | 421 | 105 |
+| Total | 794 | 646 | 148 |
+
+- The 59 daily records include 50 AI sets and nine older sets with 45 bank references. Do not count references as new questions. The 77 practice records contain 474 objective and 52 revision items.
+- The 776 generated entries have 760 distinct stems after trimming and lowercasing. Sixteen repeats are a lower bound. Similar inclined-plane and collision problems survived text matching. Of those 776 entries, 621 have objective text and 155 lack it. Across all sources there are 778 distinct normalized stems.
+- Of 646 linked generated entries, 614 reference covered JUPEB topics, 30 reference shared-track topics and two reference uncovered JUPEB Thermodynamics. The 43 linked topic IDs include 41 of the 166 eligible IDs (24.7%). Presence alone says nothing about sufficient variety.
+- Matched JUPEB entries span Chemistry 273, Mathematics 176, Government 61, Physics 60, Biology 27 and Economics 19. Shared-track entries span Mathematics 20 and Chemistry 10.
+- Bank composition is Physics 7, Mathematics 6 and Chemistry 5. All 18 have four options, an explanation and a key present among the options. None has a learning source key or hard rating. One electronic-configuration item is filed under Physics. Recheck subject and answer correctness before relinking.
+- Both editorial records are pending Dynamics examples. Zero approved and zero rejected. No original exam provenance was verified. Treat legacy origin as unknown until tied to a paper and cleared for reuse. The current promotion path drops the curated objective and deduplicates by source key only.
+- The original Physics pilot had four relevant collision candidates among 13 Dynamics entries, four Vectors and one Kinematics. That leaves at least 151 gaps against the earlier 160-item target before recovery and review. Defer that pilot and use the broader three-subject pilot below.
+
+### Phase 1B — Read-only reconciliation baseline
+
+**In progress.** Compare string representations of references with all 676 live topic IDs before applying lecturer coverage or student scope. Counts below refer to reference occurrences. They must not be added to the question totals as new questions.
+
+| Reference path | Inspected | Unmatched | Consequence |
+| --- | ---: | ---: | --- |
+| Study plan activities | 222 | 8 | All eight scheduled activities in one of 31 plans can disappear from the scoped view. |
+| Plan preference focus topic IDs | 212 | 9 | Preferences can lose focus topics even when activities survive. |
+| Topic progress | 148 | 68 | Scoped reads can omit historical ratings. Preserve them as self-reports. |
+| Practice header topic IDs present | 32 | 0 | Another 45 headers omit this optional field. Check embedded items independently. |
+| Editorial topic links | 2 | 0 | Both remain pending review. |
+
+Across these paths and the question inventory, **77 distinct historical IDs** lack a current target. The first pass used historical question labels and associated subjects. It never inferred a destination from an ID's age or proximity.
+
+| Candidate evidence | IDs | Bank | Daily | Practice | Progress | Activities | Focus |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Same subject and unique case-insensitive JUPEB title | 7 | 0 | 7 | 2 | 9 | 0 | 0 |
+| Historical label requires interpretation | 17 | 3 | 18 | 41 | 15 | 1 | 1 |
+| No historical topic label in inspected question fields | 53 | 15 | 0 | 62 | 44 | 7 | 8 |
+
+**No mapping is approved.** Seven candidate IDs point to six possible destinations across Chemistry (Electrochemistry, Thermodynamics, Atomic structure), Physics (Thermodynamics) and Mathematics (Algebra, Functions). Two legacy IDs share the Atomic structure candidate. A read-only simulation grouping progress by student and proposed destination found **two duplicate key groups** under the current unique student/topic index. Never apply these replacements in place. Resolve conflicting histories explicitly and retain both originals.
+
+| Historical label | Candidate or review action |
+| --- | --- |
+| Differentiation and derivative rules | Inspect the 20 associated practice entries against Differential Calculus. Exclude business-specific applications unless confirmed. |
+| Motion, Particle kinematics and motion, Projectile motion | Check each Physics item against Kinematics and its objectives. Avoid assigning Mathematics topics with similar titles. |
+| Vectors and vector operations | Check Physics Vectors against question content and the original programme. |
+| Periodic table and periodicity | Distinguish Periodic Table from Periodicity by objective and course before choosing a destination. |
+| Missing label or broad category | Recover from original archives, course codes and academic item content. Keep unresolved records outside current scoring. |
+
+Current JUPEB titles also repeat within a subject. Chemistry has four Practical entries. Biology repeats Reproduction and Literature-in-English repeats Characterization and Set texts. Preserve distinct IDs and verify course context. Name-only imports risk collapsing valid topics.
+
+#### Remaining reconciliation work before migration
+
+1. Use current production IDs as the identity baseline. Reconcile academic meaning against verified course documents. Collect original papers in parallel without bulk imports. Keep any ID-level crosswalk private, with programme, subject, course, original and target IDs, evidence, reviewer, decision and revision.
+2. Check conflicts across every historical source. Split ambiguous broad topics at the question level. Keep historical attempt snapshots, scores and timestamps intact. Prefer a reversible alias lookup for historical reads. Never convert old ratings into measured mastery.
+3. Resolve the two simulated progress collisions through explicit review. Retain original history and define one active summary per student and destination. Test plan activities and focus preferences together. Verify the question bank, daily history, revision, dashboard, study plans and progress across programme changes and uncovered topics.
+4. Before any future write, obtain separate authorization, verify a restorable backup, rehearse on an isolated copy, compare before/after counts and produce a rollback manifest. Require zero silent overwrites, no cross-track links, no lost scores, repeatable results and explicit exceptions. No backup, migration, seeding, deployment or database write was performed in this audit.
+
+Source paths checked include `academicRoutes.js`, `academicService.js`, `studentScope.js`, `scopeFilters.js`, `aiPracticeService.js`, `learningData/loadEvidence.js`, `syllabusArchive.js` and the plan and progress models. The Syllabus, Plans, Progress and Dashboard clients request the corresponding progress, plan, statistics and dashboard endpoints. Visibility effects are inferred from source and aggregate queries. Student sessions were not replayed.
+
 ### Implementation roadmap
 
-Phases 1–5 establish the assessment system. Develop 3–5 together behind a feature flag. Phases 6–8 connect existing features before a wider rollout. Phases 9–11 extend the validated system. All phases remain proposed.
+Phases 1–5 establish the assessment system. Develop 3–5 together behind a feature flag. Phases 6–8 connect existing features before a wider rollout. Phases 9–11 extend the validated system. Reconcile first, build the essential content tools, validate a small reviewed pilot and then expand. Recheck the pilot after each content or scoring change.
 
 | Phase | Priority | Work and integration | Ready when |
 | --- | --- | --- | --- |
-| 1. Audit the archive and syllabus | Critical | Count usable, distinct questions by programme, topic, objective, source, difficulty and Bloom level. Identify missing syllabus links and permissions. | A pilot topic has enough reviewed material for a first test, fresh retake and delayed check. Gaps are documented. |
-| 2. Extend question bank and admin tools | Critical | Add classification, source verification, family grouping, bulk review and coverage reports to Content Admin and Learning Data. | Editors can trace, approve, promote and revoke items. Unknown, duplicate and revoked items stay out of selection. |
+| 1. Audit the archive and syllabus | Critical | Inventory complete for the inspected collections. Record provenance, coverage and quality gaps. | Counts and unresolved issues are documented above. |
+| 1B. Reconcile data and prepare the curriculum | Critical | Resolve historical IDs, protect progress and plans, define measurable objectives and prepare a reversible migration. | Reviewers approve mappings or quarantine exceptions. Backup, rollback and isolated rehearsal are verified before changes. |
+| 2. Build content infrastructure | Critical | Extend syllabus and bank schemas, objective management, bulk import validation, AI-assisted tagging, source checks, family detection, versioning, bulk review and coverage reporting. | Editors can preview imports, reject duplicates, trace sources, approve and revoke individual items and inspect gaps. |
+| 2B. Seed a controlled pilot | Critical | Review existing candidates first and fill verified gaps across three subjects. | Approximately 150 approved, distinct questions support balanced diagnostics, unseen retakes and delayed checks. |
 | 3. Build the hybrid generator | Critical | Assemble a balanced set from verified inventory with filters and exposure history. Return an explanation of shortages. | Tests respect scope and source choices, work without a live provider and detect exhausted families. |
 | 4. Build Test Your Understanding | Critical | Add optional syllabus tests, autosave, resume, marking, feedback and comparable retakes. | Reconnecting preserves answers and a retried submission produces one result. |
 | 5. Build shared learning evidence | Critical | Combine diagnostic, daily and practice results. Calculate evidence strength and next actions. Rebuild summaries from attempts. | Historical replay matches fresh calculations. Untested, repeated and assisted work remain distinguishable. |
+| 5B. Scale seeding after validation | High | Expand in reviewed batches while phases 6–11 proceed. | Pilot checks pass and each batch improves measured coverage without reducing quality. |
 | 6. Integrate syllabus, dashboard and progress | High | Replace the rating selector for pilot users and switch statistics to the shared summary. | All three views agree after submission, refresh, programme switching and return to a previous track. |
 | 7. Integrate daily assessment and revision | High | Reuse selection for the daily five, activity practice and revision. Incorporate missed objectives and retention checks. | A daily test stays stable once opened. Revision respects plan scope and does not double-count answers. |
 | 8. Integrate study plans and AI guidance | High | Feed the same evidence to planning, overview and relevant chat turns. Connect optional session checks. | Recommendations cite real gaps, preserve existing plans and remain useful with sparse evidence. |
 | 9. Release Custom Test | High | Expose filters, presets, timing and feedback controls through the shared generator. | Incompatible choices are explained before starting. Easy or repeated practice cannot inflate mastery. |
 | 10. Add adaptive revision and reminders | Medium | Schedule delayed checks, adjust intervals from performance and offer opt-in reminders. | A fresh check can update retention. Rescheduling or disabling alerts creates no duplicate reminders. |
 | 11. Introduce theory and advanced analytics | Later | Pilot written responses, rubrics, moderation and item-level analysis. | Marking consistency has been checked against human review before results influence recommendations. |
+
+### Content dashboard and staged seeding
+
+Phase 2 should show required, approved, pending and missing **distinct** questions by topic. Calculate shortage as the positive gap between required and approved usable items. Drill down by subtopic, objective, Bloom level, difficulty, source and family. Pending items do not fill gaps. Preview classified imports and keep human approval separate from AI suggestions.
+
+| Phase 2B pilot topic | Existing matched entries | Distinct normalized stems within topic | Provisional approved target |
+| --- | ---: | ---: | ---: |
+| Chemistry — Mole concept | 53 | 53 | 50 |
+| Mathematics — Differential Calculus | 40 | 39 | 50 |
+| Physics — Sound Waves | 22 | 22 | 50 |
+| Total | 115 | 114 | 150 |
+
+These are candidates. Even if every distinct stem passes review, Mathematics needs at least 11 more and Physics needs 28 more. Extra Chemistry supply cannot fill those gaps. Check academic correctness, mathematical rendering, plausible distractors, explanations, origin, rights, objective fit, cognitive demand and family overlap. Reserve unseen items before using the rest for practice.
+
+After phases 3–5 pass the student pilot, trial cumulative inventory milestones of 500 for frequently studied topics, 2,000 for covered JUPEB topics, 5,000 with priority JAMB / WAEC topics and 10,000+ across the broader curriculum. Use coverage and retake demand to revise these estimates. If results are weak, fix the content or generator and repeat the pilot before scaling.
 
 ### Question inventory and selection rules (phases 1–3)
 
@@ -457,10 +543,10 @@ Introduce written explanations, proofs, experiment design and original solutions
 
 ### Pilot, rollout and open decisions
 
-1. Audit Momentum, Kinematics and Vectors for OAU JUPEB Physics at Moro. Start with the best-stocked topic and expand to the others after verifying coverage. Invite 10–15 students for an optional pilot. Keep the current experience available outside the pilot.
+1. Pilot Mole concept, Differential Calculus and Sound Waves at Moro once Phase 2B coverage is confirmed. Invite 10–15 students for an optional pilot. Keep the current experience available outside the pilot.
 2. Check source labels against original papers, answer keys, Bloom classifications, duplicate families, empty banks and explicit shortage handling. Test network interruption, duplicate submission, unauthorised access, legacy records, track changes, revocation and recovery before widening access.
 3. Record completion without help and drop-off separately from learning. Ask students and a reviewer whether the reported gap matches missed work and whether the suggested activity addresses it. Check fresh retake overlap by family.
 4. Compare baseline answers with unseen questions on the same objectives at similar difficulty several days after revision. Report participant counts, missing follow-ups and results by skill. Treat this small pilot as directional evidence. Completion or a higher immediate retake score alone cannot establish lasting improvement.
 5. Expand only after scope, scoring, deduplication and recovery checks pass and the pilot supports useful recommendations. Resolve failures before enabling more subjects or programmes. Keep a feature-flag rollback path.
 
-**Decisions to validate.** Inventory depth, default test length, source mix, reserved retake capacity, evidence thresholds for confidence and mastery, criteria for extreme difficulty, reminder intervals, written review staffing and whether to enable live generation. Confirm the production inventory before promising coverage. The roadmap reflects source review and proposed behaviour. No production audit or pilot results are implied.
+**Decisions to validate.** Inventory depth, default test length, source mix, reserved retake capacity, evidence thresholds for confidence and mastery, criteria for extreme difficulty, reminder intervals, written review staffing and whether to enable live generation. Refresh the inventory before each rollout. Production counts are observed. The proposed pilot has not run.
