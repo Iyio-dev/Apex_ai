@@ -325,3 +325,6 @@ Complete. PR #12 deployed to apex-ai-blue.vercel.app. Add the same Android downl
 Review authored interface text, loading states, account flows, setup, study tasks, admin screens and public errors. Remove filler and private implementation details while retaining practical recovery steps, beta constraints and meaningful disclosures. Tighten error handling and browser protections without changing student records or the API success contract. Track deployment and outstanding review separately.
 
 Implemented in PR #13. Review covered authored copy and privacy controls. No claim of exhaustive vulnerability coverage.
+
+### Public landing page — first visit guide
+In progress. Expand the short walkthrough into a public, readable guide from account creation through the first study session and ongoing use. Cover phone navigation, both programmes, assessment history, AI data sharing and Android reminders. Preserve registration, login, download, theme controls and the existing walkthrough anchor.
