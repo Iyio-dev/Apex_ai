@@ -112,3 +112,7 @@ The Overview welcome area includes Download Android App alongside the current st
 ## Interface copy and response privacy
 
 The planner guides students back to their subject selection without displaying database records. Sign-in copy covers JUPEB, JAMB and WAEC. AI sharing and Android beta notices remain visible.
+
+## Public student guide
+
+The public landing page has a student guide available before sign-in. Eight linked sections cover registration, profile, syllabus, planning, study sessions, practice, progress and AI, plus optional Android reminders.

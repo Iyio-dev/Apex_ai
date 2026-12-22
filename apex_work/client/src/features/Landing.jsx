@@ -1,6 +1,7 @@
 import { AndroidDownload } from "../components/ui/AndroidDownload";
 import { BrandMark } from "../components/ui/BrandMark";
-import React, { useState } from "react";
+import React from "react";
+import { StudentGuide } from "./StudentGuide";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -8,53 +9,14 @@ import {
   BrainCircuit,
   CalendarDays,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
   ClipboardCheck,
   GraduationCap,
   Moon,
-  Play,
   Sun,
   Monitor,
   Sparkles,
-  UserRound,
 } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
-
-const steps = [
-  {
-    title: "Choose your study track",
-    subtitle: "Set up your academic profile.",
-    detail:
-      "Pick OAU JUPEB or JAMB / WAEC, then choose your subjects.",
-    Icon: UserRound,
-    label: "01 / Set up",
-  },
-  {
-    title: "See what needs attention",
-    subtitle: "Find topics to revise.",
-    detail:
-      "Try a few questions and check which ones you missed.",
-    Icon: ClipboardCheck,
-    label: "02 / Review",
-  },
-  {
-    title: "Plan your next session",
-    subtitle: "Decide what to study and when.",
-    detail:
-      "Choose a topic and a day you’re free. APEX fits the session into your schedule.",
-    Icon: CalendarDays,
-    label: "03 / Plan",
-  },
-  {
-    title: "Get study advice",
-    subtitle: "Ask what to change.",
-    detail:
-      "Answer five questions about how you study. APEX uses your answers and recent results to suggest what to try next.",
-    Icon: BrainCircuit,
-    label: "04 / Improve",
-  },
-];
 
 const features = [
   {
@@ -84,10 +46,7 @@ const features = [
 ];
 
 export function Landing() {
-  const [active, setActive] = useState(0);
   const { theme, setTheme } = useTheme();
-  const current = steps[active];
-  const Icon = current.Icon;
 
   return (
     <div className="landing-page min-h-screen">
@@ -121,7 +80,7 @@ export function Landing() {
             )}
           </div>
           <a href="#how-apex-works" className="landing-login text-sm font-semibold px-2 sm:px-4 py-2">
-            How it works
+            Student guide
           </a>
           <Link to="/login" className="landing-login text-sm font-semibold px-2 sm:px-4 py-2">
             Log in
@@ -156,9 +115,11 @@ export function Landing() {
                 Create your account <ArrowRight size={18} className="inline ml-2" />
               </Link>
               <a href="#how-apex-works" className="landing-outline px-6 py-3.5 rounded-xl font-semibold">
-                <Play size={16} className="inline mr-2" /> See how APEX works
+                <BookOpen size={17} className="inline mr-2" aria-hidden="true" /> Read the setup guide
               </a>
-              <AndroidDownload className="landing-outline px-6 py-3.5 rounded-xl font-semibold" />
+              <div id="android-download" className="scroll-mt-24" tabIndex={-1}>
+                <AndroidDownload className="landing-outline inline-block px-6 py-3.5 rounded-xl font-semibold" />
+              </div>
             </div>
             <p className="landing-subtitle text-sm mt-5">
               Android beta v1.0.0 (debug-signed). An internet connection is required.
@@ -194,6 +155,9 @@ export function Landing() {
             </div>
           </div>
         </section>
+
+
+        <StudentGuide />
 
         <section id="study-tracks" className="max-w-6xl mx-auto px-5 sm:px-8 py-14 scroll-mt-8">
           <div className="max-w-3xl">
@@ -233,77 +197,6 @@ export function Landing() {
           </div>
         </section>
 
-        <section id="how-apex-works" className="max-w-6xl mx-auto px-5 sm:px-8 py-14 sm:py-20 scroll-mt-8">
-          <div className="text-center max-w-2xl mx-auto">
-            <div className="landing-accent font-bold text-sm uppercase tracking-widest">A quick walkthrough</div>
-            <h2 className="landing-title text-3xl sm:text-4xl font-extrabold mt-3">
-              See how APEX works
-            </h2>
-            <p className="landing-subtitle mt-4">
-              Select a step to see how it works.
-            </p>
-          </div>
-          <div className="landing-walkthrough mt-10 rounded-3xl p-5 sm:p-8 grid md:grid-cols-[.9fr_1.1fr] gap-8 items-center">
-            <div className="flex flex-col gap-2" role="tablist" aria-label="Walkthrough steps">
-              {steps.map((step, i) => (
-                <button
-                  key={step.title}
-                  type="button"
-                  role="tab"
-                  aria-selected={active === i}
-                  aria-controls="walkthrough-panel"
-                  id={`walkthrough-tab-${i + 1}`}
-                  onClick={() => setActive(i)}
-                  className={`landing-step text-left rounded-2xl px-4 py-4 flex items-center gap-4 ${active === i ? "active" : ""}`}
-                >
-                  <span className="landing-step-number text-sm font-bold">{String(i + 1).padStart(2, "0")}</span>
-                  <span>
-                    <span className="block font-semibold">{step.title}</span>
-                    <span className="landing-subtitle text-xs block mt-1">{step.subtitle}</span>
-                  </span>
-                </button>
-              ))}
-            </div>
-            <div
-              id="walkthrough-panel"
-              className="landing-demo-card rounded-3xl p-6 sm:p-9 min-h-[315px] flex flex-col justify-between"
-              role="tabpanel"
-              aria-labelledby={`walkthrough-tab-${active + 1}`}
-              tabIndex={0}
-            >
-              <div>
-                <span className="landing-pill inline-flex text-xs font-bold rounded-full px-3 py-1.5">{current.label}</span>
-                <div className="landing-demo-icon mt-7 w-16 h-16 rounded-2xl grid place-items-center">
-                  <Icon size={31} />
-                </div>
-                <h3 className="landing-title text-2xl font-extrabold mt-5">{current.title}</h3>
-                <p className="landing-subtitle mt-3 leading-relaxed">{current.detail}</p>
-              </div>
-              <div className="flex justify-between items-center mt-8">
-                <span className="landing-subtitle text-sm">{active + 1} of {steps.length}</span>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    className="landing-arrow"
-                    aria-label="Previous walkthrough step"
-                    onClick={() => setActive((active + steps.length - 1) % steps.length)}
-                  >
-                    <ChevronLeft size={20} />
-                  </button>
-                  <button
-                    type="button"
-                    className="landing-arrow"
-                    aria-label="Next walkthrough step"
-                    onClick={() => setActive((active + 1) % steps.length)}
-                  >
-                    <ChevronRight size={20} />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
         <section id="study-tools" className="max-w-6xl mx-auto px-5 sm:px-8 py-14 scroll-mt-8">
           <div className="max-w-3xl">
             <div className="landing-accent font-bold text-sm uppercase tracking-widest">What you can do</div>
@@ -337,9 +230,9 @@ export function Landing() {
               </p>
             </article>
             <article>
-              <h3 className="landing-title font-bold">Does the walkthrough need an account?</h3>
+              <h3 className="landing-title font-bold">Can I read the guide before signing up?</h3>
               <p className="landing-subtitle mt-2 leading-relaxed">
-                No. You only need an account to save your subjects, plans and results.
+                Yes. <a className="underline" href="#how-apex-works">Read the student guide</a> here. You’ll need an account to save your subjects, plans and results.
               </p>
             </article>
             <article>
@@ -377,6 +270,7 @@ export function Landing() {
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <span>© {new Date().getFullYear()} APEX AI</span>
           <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-5 gap-y-2">
+            <a href="#how-apex-works">Student guide</a>
             <a href="#study-tracks">Study tracks</a>
             <a href="#study-tools">Study tools</a>
             <a href="#questions">Questions</a>
