@@ -130,3 +130,7 @@ A server flag gates the [preview and set APIs](../apex_work/docs/HYBRID_GENERATO
 ## Phase 4 topic tests
 
 [Optional syllabus diagnostics](../apex_work/docs/TOPIC_DIAGNOSTICS.md) provide saved answers, server marking, solution review, skill breakdowns, recent results and fresh retakes. Both server flags default to off. Self-ratings remain separate until the evidence rollout.
+
+## Phase 5 shared evidence
+
+GET /api/v1/academic/evidence accepts an optional topic ID. The authenticated student receives topic scores, latest attempts, confidence, objective gaps, Bloom and difficulty breakdowns, delayed evidence and next actions. SHARED_LEARNING_EVIDENCE defaults to false.

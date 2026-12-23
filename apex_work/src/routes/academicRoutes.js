@@ -1,3 +1,4 @@
+import { sharedEvidence } from "../services/learningData/sharedEvidence.js";
 import diagnosticRoutes from "./diagnosticRoutes.js";
 import {generateHybrid,requireHybrid} from "../services/hybridGenerator.js";
 import {getOverviewContext,latestOverview,generateOverview,answersSchema} from "../services/academicOverviewService.js";
@@ -22,6 +23,7 @@ const r=Router();r.use(auth);r.use((req,res,next)=>{
 r.use("/diagnostics",diagnosticRoutes);
 const isEditor=req=>["admin","content_editor"].includes(req.user?.role);
 const u=req=>req.user._id;const paging=req=>({offset:req.query.offset,limit:req.query.limit});
+r.get("/evidence",coverageLimiter,handle(req=>sharedEvidence(u(req),req.query.topic)));
 const hybridGate=(_req,res,next)=>{requireHybrid();res.set("Cache-Control","private, no-store");next()};
 r.post("/hybrid/preview",hybridGate,coverageLimiter,handle(req=>generateHybrid(u(req),req.body,{preview:true})));
 r.post("/hybrid/sets",hybridGate,hybridLimiter,handle(req=>generateHybrid(u(req),req.body)));

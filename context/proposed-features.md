@@ -578,3 +578,9 @@ Build the shared hybrid MCQ selector behind a disabled-by-default server flag. U
 Add optional, flag-gated topic tests to the syllabus using the Phase 3 approved-only generator. Include resumable autosaves, one final server mark, feedback, history and fresh retakes. Preserve historical student records, progress ratings, existing assessments and lecturer coverage. Leave production activation and the shared evidence engine separate.
 
 **Phase 4 implementation complete on the review branch.** See [topic diagnostics](../apex_work/docs/TOPIC_DIAGNOSTICS.md). Production activation awaits reviewed supply and rollout checks. Phase 5 covers longitudinal evidence. Phase 6 connects that evidence to the existing progress views.
+
+### Phase 5 — shared learning evidence
+
+Build a scoped, read-only summary from submitted topic diagnostics, daily answers, topic practice and revision. Keep self-ratings separate. Recalculate on request without a backfill. Skip 5B. The owner will test and review.
+
+Phase 5 server implementation complete. Rebuild summaries on request from current eligible submissions. Leave the evidence flag off until owner review.
