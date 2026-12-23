@@ -126,3 +126,7 @@ Both Render APIs run the status-aware question bank as of 23 December 2026. Use 
 ## Phase 3 hybrid question generator
 
 A server flag gates the [preview and set APIs](../apex_work/docs/HYBRID_GENERATOR.md). They use confirmed approved questions only, enforce current student scope and source filters, and report coverage gaps and exhausted families. A saved set freezes versions and private marking data. Existing student flows continue unchanged.
+
+## Phase 4 topic tests
+
+[Optional syllabus diagnostics](../apex_work/docs/TOPIC_DIAGNOSTICS.md) provide saved answers, server marking, solution review, skill breakdowns, recent results and fresh retakes. Both server flags default to off. Self-ratings remain separate until the evidence rollout.

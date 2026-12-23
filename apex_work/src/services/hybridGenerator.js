@@ -25,7 +25,7 @@ export function requireHybrid() {
     throw new AppError("Question generation is unavailable.", 404);
 }
 
-async function inventory(scope, spec) {
+export async function inventory(scope, spec, ids) {
   const topics = spec.topics;
   const matches = await Syllabus.aggregate([
     {
@@ -40,6 +40,7 @@ async function inventory(scope, spec) {
   if (matches.length !== topics.length || matches.some((x) => x.n !== 1))
     throw new AppError("The syllabus changed. Refresh the topics.", 409);
   const rows = await Question.find({
+    ...(ids ? { _id: { $in: ids } } : {}),
     topic: { $in: topics },
     status: "approved",
     "decision.confirmed": true,
@@ -105,7 +106,7 @@ async function previous(user, profile, topics) {
   return seen;
 }
 
-function studentView(set) {
+export function studentView(set) {
   return {
     ready: true,
     setId: String(set._id),
@@ -134,7 +135,11 @@ async function ensureIndexes() {
   await indexes;
 }
 
-export async function generateHybrid(user, input, { preview = false } = {}) {
+export async function generateHybrid(
+  user,
+  input,
+  { preview = false, diagnostic = false } = {},
+) {
   requireHybrid();
   const { requestId, ...spec } = (preview ? blueprint : generation).parse(
     input,
@@ -211,6 +216,15 @@ export async function generateHybrid(user, input, { preview = false } = {}) {
         requestId,
         sequence,
         spec,
+        ...(diagnostic
+          ? {
+              attempt: {
+                topic: spec.topics[0],
+                state: "active",
+                answers: Array(chosen.length).fill(null),
+              },
+            }
+          : {}),
         items: chosen,
         report,
         exposures,
@@ -218,6 +232,8 @@ export async function generateHybrid(user, input, { preview = false } = {}) {
       return studentView(set);
     } catch (e) {
       if (e.code !== 11000) throw e;
+      if (diagnostic && e.keyPattern?.["attempt.topic"])
+        throw new AppError("Resume your active test.", 409);
     }
   }
   throw new AppError(

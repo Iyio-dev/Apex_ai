@@ -145,3 +145,7 @@ Both Render services now run 2f63498. The secondary service remains manually dep
 ## Phase 3 rollout
 
 HYBRID_QUESTION_GENERATOR must stay off until there is reviewed inventory. The selector reads existing history and writes only new hybridsets when explicitly enabled and requested. The question library's legacy visibility rule is intentionally broader. Keep the same request UUID on retries. Retakes use a new UUID. See the generator guide before wiring Phase 4. Keep existing daily, plan and revision endpoints independent until their scheduled integration.
+
+## Phase 4 release notes
+
+The student flow requires both HYBRID_QUESTION_GENERATOR and TOPIC_DIAGNOSTICS. The HybridSet snapshot now optionally contains the private attempt. No migration is needed. Check approved inventory first. Autosave recovers the last successful server write. Test installed PWA and Android clients separately before activation.
