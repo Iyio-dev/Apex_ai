@@ -137,3 +137,15 @@ Expanded the four-step introduction into a public guide. Added links from the he
 ## Phase 2 — 22 December 2026
 
 Implemented bank fields, approval and archive rules, imports, review UI, family counts and Learning Data integration on a separate branch. Verified 145 unit tests, 21 integration tests on a local MongoDB replica set, syntax checks and the client production build. A Chromium test used the local API and synthetic admin data to upload, preview, import and approve, then checked the queue at 360 and 1280 CSS pixels. Real AI calls, production rollout, student reconciliation and Phase 2B seeding were excluded.
+
+## Production pilot — 23 December 2026
+
+PR #15 merged at 2f63498. Render reported live and both Vercel production builds reached Ready. The Vercel alias returned connected readiness and the admin coverage endpoint rejected unauthenticated access. Inserted 150 pending records directly through Atlas after schema validation. All 150 matched on readback. Fingerprints matched for 61 unresolved progress documents, 25 daily and 105 practice questions, 31 plans and 18 legacy questions. No authenticated production UI test or academic approval was performed.
+
+## Phase 2B follow-up — 23 December 2026
+
+Deployed main to the secondary Render service. Render reported live and its readiness endpoint reported a connected database. Verified the canonical Vercel landing page and database readiness. The bank still contains 150 pending and 18 legacy entries. No approval or student edits were made. External DNS remains separate.
+
+## Phase 3 — 23 December 2026
+
+Implemented the disabled-by-default hybrid API. Passed 154 unit tests, 22 isolated integration tests and syntax checks. In a disposable database, imported copies of the 150 pilot questions, verified pending exclusion and simulated approval locally. Each topic yielded five complete ten-question diagnostics without reuse and reported exhaustion on the sixth. No production approvals or student writes. Academic review and Phase 4 remain open.

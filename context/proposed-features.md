@@ -556,3 +556,19 @@ Introduce written explanations, proofs, experiment design and original solutions
 Build the additive bank metadata, preview and transactional JSON import, syllabus validation, duplicate detection, review queue, classification, coverage reporting and editorial controls on a separate branch. Preserve legacy bank visibility until an item is edited or reviewed. No production seeding or migration. Leave unresolved student records untouched. The Phase 1 inventory above predates the targeted repairs. After those repairs, 61 progress links, one focus preference and 130 embedded question links still required reconciliation.
 
 **Phase 2 scope implemented on the review branch.** See [the question bank guide](../apex_work/docs/QUESTION_BANK.md). This supersedes the proposed status for Phase 2 only. The optional classifier suggests cognitive demand, difficulty and time. Humans verify academic classification, source rights and equivalent question families. Phase 1B exceptions remain open. No pilot data has been seeded.
+
+### Phase 2B rollout — 23 December 2026
+
+PR #15 merged. The controlled production import is complete. All 150 AI-generated items await human review, 50 each for Mole concept, Differential Calculus and Sound Waves. Pending items contribute zero approved coverage. Check keys, reasoning, family overlap and suitability for unseen retakes before closing Phase 2B. Keep Phase 1B exceptions separate.
+
+### Phase 2B deployment follow-up — 23 December 2026
+
+Close the legacy API visibility gap and verify the production web address and API readiness. Preserve review states, student records, the Android origin and existing production routing.
+
+The secondary API upgrade and canonical site checks passed. External domains require ownership confirmation before DNS changes. Academic review remains open.
+
+### Phase 3 implementation request — 23 December 2026
+
+Build the shared hybrid MCQ selector behind a disabled-by-default server flag. Use only approved items in the current programme and subject scope. Validate syllabus links and sources, balance objectives, prevent repeated families, explain shortages and freeze question versions. Leave student history and existing assessment flows intact. Student test screens and grading remain later phases.
+
+**Phase 3 server implementation complete, disabled by default.** [API, eligibility and rollout](../apex_work/docs/HYBRID_GENERATOR.md). The simulation used temporary review decisions. The production pilot still requires human approval. Phase 4 handles student delivery, saving answers and marking.
