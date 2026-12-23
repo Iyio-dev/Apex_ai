@@ -149,3 +149,5 @@ HYBRID_QUESTION_GENERATOR must stay off until there is reviewed inventory. The s
 ## Phase 4 release notes
 
 The student flow requires both HYBRID_QUESTION_GENERATOR and TOPIC_DIAGNOSTICS. The HybridSet snapshot now optionally contains the private attempt. No migration is needed. Check approved inventory first. Autosave recovers the last successful server write. Test installed PWA and Android clients separately before activation.
+
+Phase 5 rebuilds on read. Historical answers without current version provenance count toward observed practice only. Confidence bands are provisional. Five independent questions start a preliminary estimate. Strong confidence requires multiple days, five recent questions within 30 days, objective breadth and three comparable delayed responses at least three days later. Original scores remain in the source attempts. Existing data cannot establish unrecorded assistance. Phase 6 should use the shared endpoint and keep self-ratings separate.
