@@ -1,3 +1,4 @@
+import {generateHybrid,requireHybrid} from "../services/hybridGenerator.js";
 import {getOverviewContext,latestOverview,generateOverview,answersSchema} from "../services/academicOverviewService.js";
 import {planningContext,createPersonalizedPlan} from "../services/personalizedPlanService.js";
 import {listActivity} from "../services/activityService.js";
@@ -12,13 +13,16 @@ import * as s from "../services/academicService.js";
 import * as v from "../validators/academicValidators.js";
 import {z} from "zod";
 import {createPractice,submitPractice,practiceHistory,continuePractice,practiceScores,latestPracticeScores} from "../services/aiPracticeService.js";
-import { aiLimiter, generationLimiter, assessmentLimiter, writeLimiter, coverageLimiter } from "../middleware/rateLimiters.js";
+import { hybridLimiter, aiLimiter, generationLimiter, assessmentLimiter, writeLimiter, coverageLimiter } from "../middleware/rateLimiters.js";
 const r=Router();r.use(auth);r.use((req,res,next)=>{
  if (["POST","PUT","PATCH","DELETE"].includes(req.method) && !["/analysis","/overview/generate","/plans/generate","/plans/ai-generate","/assessments/daily"].includes(req.path)) return writeLimiter(req,res,next);
  next();
 });
 const isEditor=req=>["admin","content_editor"].includes(req.user?.role);
 const u=req=>req.user._id;const paging=req=>({offset:req.query.offset,limit:req.query.limit});
+const hybridGate=(_req,res,next)=>{requireHybrid();res.set("Cache-Control","private, no-store");next()};
+r.post("/hybrid/preview",hybridGate,coverageLimiter,handle(req=>generateHybrid(u(req),req.body,{preview:true})));
+r.post("/hybrid/sets",hybridGate,hybridLimiter,handle(req=>generateHybrid(u(req),req.body)));
 r.get("/admin/access",editor,handle(()=>({allowed:true})));
 r.get("/programmes",handle(()=>s.programmeCatalogue()));
 r.get("/profile",handle(req=>s.profileDetails(u(req))));r.put("/profile",validate(v.profileSchema),handle(req=>s.saveProfile(u(req),req.body)));r.post("/analysis",aiLimiter,analyze);

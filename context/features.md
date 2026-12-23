@@ -117,6 +117,12 @@ The planner guides students back to their subject selection without displaying d
 
 The public landing page has a student guide available before sign-in. Eight linked sections cover registration, profile, syllabus, planning, study sessions, practice, progress and AI, plus optional Android reminders.
 
-## Phase 2 question bank — review branch
+## Phase 2 question bank — deployed
 
 Content admin now has an administrator-only **Import & review** tab with syllabus-aware JSON templates, batch preview, transactional import, classification, optional AI suggestions, version history, batch decisions and topic coverage by family. Manual edits and promotions enter pending review. Students retain access to scoped legacy and approved bank entries. See [the operator guide](../apex_work/docs/QUESTION_BANK.md).
+
+Both Render APIs run the status-aware question bank as of 23 December 2026. Use https://apex-ai-blue.vercel.app/ for production web and Android verification.
+
+## Phase 3 hybrid question generator
+
+A server flag gates the [preview and set APIs](../apex_work/docs/HYBRID_GENERATOR.md). They use confirmed approved questions only, enforce current student scope and source filters, and report coverage gaps and exhausted families. A saved set freezes versions and private marking data. Existing student flows continue unchanged.

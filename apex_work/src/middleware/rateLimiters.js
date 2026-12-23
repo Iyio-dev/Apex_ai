@@ -36,6 +36,7 @@ export const registrationLimiter = createLimiter('registration');
 const studentKey = (req) => req.user?._id?.toString() ?? ipKeyGenerator(req.ip);
 export const aiLimiter = createLimiter('ai', { keyGenerator: studentKey });
 export const generationLimiter = createLimiter('generation', { keyGenerator: studentKey });
+export const hybridLimiter = createLimiter('generation', { keyGenerator: studentKey });
 export const coverageLimiter = createLimiter('coverage', { keyGenerator: studentKey });
 export const assessmentLimiter = createLimiter('assessment', { keyGenerator: studentKey });
 export const writeLimiter = createLimiter('writes', { keyGenerator: studentKey });

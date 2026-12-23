@@ -133,3 +133,15 @@ The guide uses native section links and supports direct links after session rest
 ## Bank compatibility — Phase 2
 
 Preserve the missing-status distinction for legacy questions. Never bulk approve them. Keep status filtering in any rollback. Admin imports and reviews require transactions. Use the topic template, not the training JSONL export. Metadata references an existing subtopic ID and exact objective text. Recheck changed curricula before assembling tests. No unresolved student references were changed. Keep mapping files and student data outside the repository.
+
+## Pilot review — 23 December 2026
+
+Use Content admin → Import & review → Pending. Do not import the three pilot files again. The main service filters pending questions. A separate older Render service, Apex_ai, has no status filter in its deployed source. Check database isolation or update that service before relying on review coverage across all endpoints. The custom domain check failed with an HTTP/2 error. The Vercel production alias passed.
+
+## Phase 2B deployment verification — 23 December 2026
+
+Both Render services now run 2f63498. The secondary service remains manually deployed. Check its commit before future question visibility changes. Use https://apex-ai-blue.vercel.app/ for web, PWA and Android checks. The shorter apex-ai-blue.app has no configured Vercel alias. Vercel marks apexai.app and www.apexai.app as misconfigured and their external DNS points elsewhere. Verify ownership before changing DNS.
+
+## Phase 3 rollout
+
+HYBRID_QUESTION_GENERATOR must stay off until there is reviewed inventory. The selector reads existing history and writes only new hybridsets when explicitly enabled and requested. The question library's legacy visibility rule is intentionally broader. Keep the same request UUID on retries. Retakes use a new UUID. See the generator guide before wiring Phase 4. Keep existing daily, plan and revision endpoints independent until their scheduled integration.
