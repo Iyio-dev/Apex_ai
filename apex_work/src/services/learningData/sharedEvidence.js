@@ -54,11 +54,19 @@ export function summarizeTopic(topic, events, now = Date.now()) {
   const mapped = topic.targets.length>0 && topic.targets.every(t=>t.objective);
   const coverage = {total:mapped?topic.targets.length:null,
     tested:mapped?topic.targets.length-gaps.length:null, gaps:gaps.map(g=>g.objective||topic.names.get(g.subtopic)||"Unmapped objective")};
-  const first = new Map(), delayed = [];
+  const paired=new Set();
+  const first = new Map(), delayed = [], baseline = [], followup = [];
   for (const r of independent) {
     const key = JSON.stringify([r.subtopic,r.objective,r.bloom,r.difficulty]);
-    if (!first.has(key)) first.set(key,r.at);
-    else if (r.at-first.get(key)>=3*day) delayed.push(r);
+    if (!first.has(key)) first.set(key,r);
+    else if (r.at-first.get(key).at>=3*day) {
+      delayed.push(r);
+      if(r.at>now-30*day && !paired.has(key)){
+        baseline.push(first.get(key));
+        followup.push(r);
+        paired.add(key);
+      }
+    }
   }
   const recent = independent.filter(r=>now-r.at<=30*day);
   const confidence = independent.length<5 ? "insufficient" :
@@ -74,6 +82,7 @@ export function summarizeTopic(topic, events, now = Date.now()) {
     confidence==="insufficient" ? {action:"collect_evidence"} : {action:"delayed_check"};
   return {topicId:topic.id,subject:topic.subject,name:topic.name,mastery,confidence,coverage,next,
     ...accuracy(rows), independent:observed, recent:accuracy(recent), retention:accuracy(delayed),
+    comparableChecks:baseline.length>=3?{initial:accuracy(baseline),later:accuracy(followup)}:undefined,
     dueSkills:[...new Map(independent.map(r=>[JSON.stringify([r.subtopic,r.objective,r.bloom,r.difficulty]),r])).values()]
       .filter(r=>now-r.at >= (mastery==="demonstrated"?14:3)*day)
       .map(({subtopic,objective,bloom,difficulty})=>({subtopic,objective,bloom,difficulty})),

@@ -26,8 +26,8 @@ export function Analysis(){
  const [retry,setRetry]=useState(false);
  const [wait,handleRateLimit]=useRetryDelay();
  const [error,setError]=useState('');
- useEffect(()=>{let active=true;Promise.all([api('/academic/overview/context'),api('/academic/overview/latest')]).then(([ctx,last])=>{if(active){setInterview(ctx);setOverview(last?.overview||null);}}).catch(e=>{if(active)setError(errorText(e));});return()=>{active=false;};},[]);
- const generate=async()=>{if(busy||wait>0)return;setBusy(true);setError('');try{const result=await api('/academic/overview/generate',{method:'POST',body:{...answers,sessions}});setOverview(result.overview);setRetry(false);}catch(e){setError(errorText(e));setRetry(true);handleRateLimit(e);}finally{setBusy(false);}};
+ useEffect(()=>{let active=true;Promise.all([api('/academic/overview/context'),api('/academic/overview/latest')]).then(([ctx,last])=>{if(active){setInterview(ctx);setOverview(last?.overview?{...last.overview,createdAt:last.createdAt}:null);}}).catch(e=>{if(active)setError(errorText(e));});return()=>{active=false;};},[]);
+ const generate=async()=>{if(busy||wait>0)return;setBusy(true);setError('');try{const result=await api('/academic/overview/generate',{method:'POST',body:{...answers,sessions}});setOverview({...result.overview,createdAt:result.createdAt});setRetry(false);}catch(e){setError(errorText(e));setRetry(true);handleRateLimit(e);}finally{setBusy(false);}};
  const question=questions[step];
  const prompt=question && overviewPrompts(interview,step===0?{}:answers)[question.id];
  return <>
@@ -67,6 +67,7 @@ export function Analysis(){
    {busy && <p role="status">Preparing your new overview…</p>}
   </section>
   {overview&&<section className="mt-5 space-y-4" aria-label="Your academic overview">
+   {overview.createdAt&&<p className="muted">Advice saved {new Date(overview.createdAt).toLocaleString("en-GB")}</p>}
    {(retry||busy)&&<p className="font-semibold">Previous overview</p>}
    {!!overview.routine?.length && <section className="panel space-y-3"><h2 className="font-bold">Your timed routine</h2>{overview.routine.map((line,index)=><p key={index}>{line}</p>)}</section>}
    <div className="panel"><h2 className="font-bold mb-2">Study summary</h2><p>{overview.summary}</p></div>

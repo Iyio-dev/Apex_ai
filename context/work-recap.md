@@ -159,3 +159,5 @@ Phase 5 evidence API implemented behind a disabled flag. No testing, production 
 Phase 6 code added across syllabus, dashboard and progress. Tests and review deferred to the owner. No data operations or environment changes.
 
 Phase 7 code added. Owner handles testing and review, especially limited inventory, resumed batches and programme changes. No live data access or flag changes. Next is Phase 8.
+
+Phase 8 implemented. Owner handles review and runtime checks. No database access or activation. Phase 10 next.
