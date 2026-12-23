@@ -15,6 +15,14 @@ export function Syllabus() {
     [selected, setSelected] = useState("All"),
     [saving, setSaving] = useState(""),
     [message, setMessage] = useState("");
+  const [diagnostics, setDiagnostics] = useState(false);
+  useEffect(() => {
+    let current = true;
+    api("/academic/diagnostics")
+      .then(data => { if (current) setDiagnostics(data.enabled === true); })
+      .catch(() => {}); // Optional on older servers. Keep the syllabus usable.
+    return () => { current = false; };
+  }, []);
   const records = Array.isArray(data) ? data : [];
   const map = new Map(
     (Array.isArray(progress) ? progress : []).map((x) => [String(x.topic), x]),
@@ -97,6 +105,7 @@ export function Syllabus() {
                       </div>
                       <div className="flex flex-wrap gap-4 items-center">
                         <span className="text-xs font-semibold text-sky-700 dark:text-sky-200">{s.programmeId === "jamb_waec" ? "Syllabus topic" : t.lectureCovered ? "Covered by lecturer" : "Syllabus topic"}</span>
+                        {diagnostics && <NavLink className="btn" to={"/syllabus/test/"+t._id}>Test your understanding</NavLink>}
                         <label className="text-sm">
                           Understanding{" "}
                           <select

@@ -572,3 +572,9 @@ The secondary API upgrade and canonical site checks passed. External domains req
 Build the shared hybrid MCQ selector behind a disabled-by-default server flag. Use only approved items in the current programme and subject scope. Validate syllabus links and sources, balance objectives, prevent repeated families, explain shortages and freeze question versions. Leave student history and existing assessment flows intact. Student test screens and grading remain later phases.
 
 **Phase 3 server implementation complete, disabled by default.** [API, eligibility and rollout](../apex_work/docs/HYBRID_GENERATOR.md). The simulation used temporary review decisions. The production pilot still requires human approval. Phase 4 handles student delivery, saving answers and marking.
+
+### Phase 4 request — Test Your Understanding
+
+Add optional, flag-gated topic tests to the syllabus using the Phase 3 approved-only generator. Include resumable autosaves, one final server mark, feedback, history and fresh retakes. Preserve historical student records, progress ratings, existing assessments and lecturer coverage. Leave production activation and the shared evidence engine separate.
+
+**Phase 4 implementation complete on the review branch.** See [topic diagnostics](../apex_work/docs/TOPIC_DIAGNOSTICS.md). Production activation awaits reviewed supply and rollout checks. Phase 5 covers longitudinal evidence. Phase 6 connects that evidence to the existing progress views.

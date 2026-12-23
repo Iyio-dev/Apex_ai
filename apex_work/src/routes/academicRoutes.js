@@ -1,3 +1,4 @@
+import diagnosticRoutes from "./diagnosticRoutes.js";
 import {generateHybrid,requireHybrid} from "../services/hybridGenerator.js";
 import {getOverviewContext,latestOverview,generateOverview,answersSchema} from "../services/academicOverviewService.js";
 import {planningContext,createPersonalizedPlan} from "../services/personalizedPlanService.js";
@@ -18,6 +19,7 @@ const r=Router();r.use(auth);r.use((req,res,next)=>{
  if (["POST","PUT","PATCH","DELETE"].includes(req.method) && !["/analysis","/overview/generate","/plans/generate","/plans/ai-generate","/assessments/daily"].includes(req.path)) return writeLimiter(req,res,next);
  next();
 });
+r.use("/diagnostics",diagnosticRoutes);
 const isEditor=req=>["admin","content_editor"].includes(req.user?.role);
 const u=req=>req.user._id;const paging=req=>({offset:req.query.offset,limit:req.query.limit});
 const hybridGate=(_req,res,next)=>{requireHybrid();res.set("Cache-Control","private, no-store");next()};
