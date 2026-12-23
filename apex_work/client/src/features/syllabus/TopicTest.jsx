@@ -1,5 +1,5 @@
 import React, { useState, useRef } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Clock3, CheckCircle2 } from "lucide-react";
 import { api, errorText } from "../../api";
 import { useLoad } from "../../hooks/useLoad";
@@ -88,7 +88,9 @@ function Topic({ path }) {
 
 function Start({ data, busy, open }) {
   const { suggested, report, history, active } = data;
-  const count = Math.min(suggested, report.selectable);
+  const [params]=useSearchParams();
+  const brief=params.get("session")==="1";
+  const count = Math.min(brief?3:suggested, report.selectable);
   const resume = active && !active.invalid;
   return (
     <>
@@ -122,17 +124,17 @@ function Start({ data, busy, open }) {
           <>
             <p className="flex gap-2 items-center">
               <Clock3 size={17} /> About{" "}
-              {Math.max(1, Math.ceil(report.estimatedSeconds / 60))} min ·
+              {Math.max(1, Math.ceil(report.estimatedSeconds * count / Math.max(1, Math.min(suggested,report.selectable)) / 60))} min ·
               Untimed
             </p>
             <p>
-              {count < suggested
+              {count < (brief?3:suggested)
                 ? "Only " + count + " fresh questions remain in this topic. "
                 : ""}
               Answers save as you go. You can pause and come back before
               submitting.
             </p>
-            {!!report.coverage.gaps.length && (
+            {brief?<p className="muted">This short check samples the topic. It counts toward your learning history.</p>:!!report.coverage.gaps.length && (
               <p className="muted">
                 This set may leave {report.coverage.gaps.length} areas untested.
               </p>

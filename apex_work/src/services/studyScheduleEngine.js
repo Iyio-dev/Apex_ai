@@ -66,6 +66,8 @@ export function scheduleSessions({ sessions, candidates, preferences, start, max
 export function fallbackSessions(candidates, preferences, maxPerDay) {
   return Array.from({length:Math.min(100,Math.max(candidates.length,preferences.days))},(_,i)=>{
     const t=candidates[i%candidates.length];
-    return {topicId:String(t.topic._id),day:i%preferences.days,minutes:Math.min(60,maxPerDay),priority:t.weak?"high":"medium"};
+    const focus=t.evidence?.focus;
+    const objectives=focus?[("Study "+focus).slice(0,220),"Try a fresh question without notes and correct any mistakes."]:undefined;
+    return {objectives,topicId:String(t.topic._id),day:i%preferences.days,minutes:Math.min(60,maxPerDay),priority:t.weak?"high":"medium"};
   });
 }

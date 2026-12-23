@@ -65,6 +65,7 @@ export function TopicEvidence({topic:t,diagnostics}){
  </details>
  <p>{actions[t.next.action]}{t.next.objective?" · "+t.next.objective:""}</p>
  </>}
+ <TopicHelp key={t.topicId} topic={t.topicId}/>
  {diagnostics&&<Link className="workspace-link" to={"/syllabus/test/"+t.topicId}>{t.bySource.some(r=>r.name==="diagnostic")?"Retake or review":"Test your understanding"}</Link>}
  </div>
 }
@@ -82,4 +83,30 @@ export function EvidenceList({e,compact=false}){
  {!rows.length&&<p className="muted">No topics in this group.</p>}
  {rows.map(t=><article key={t.topicId} className="py-2"><h4 className="font-semibold">{t.subject} · {t.name}</h4><TopicEvidence topic={t} diagnostics={e.diagnostics}/></article>)}
  </section>
+}
+
+function TopicHelp({topic}){
+ const [question,setQuestion]=useState("");
+ const [reply,setReply]=useState(null);
+ const [busy,setBusy]=useState(false);
+ const [error,setError]=useState("");
+ async function ask(mode){
+   if(busy)return;
+   setBusy(true);setError("");setReply(null);
+   try{setReply(await api("/academic/evidence/help",{method:"POST",body:{topic,mode,question}}))}
+   catch(e){setError(errorText(e))}
+   finally{setBusy(false)}
+ }
+ return <details className="space-y-2">
+  <summary className="cursor-pointer font-semibold">Ask about this topic</summary>
+  <p className="muted">Your question and topic go to an AI provider. Focused help also shares your objective and score summary. Leave out personal details.</p>
+  <textarea className="field w-full" maxLength={400} aria-label="Topic question" placeholder="What would you like explained? (optional)" value={question} onChange={e=>setQuestion(e.target.value)}/>
+  <div className="flex gap-2 flex-wrap">
+   <button type="button" className="btn-secondary" disabled={busy} onClick={()=>ask("focus")}>Focus on my next step</button>
+   <button type="button" className="btn-secondary" disabled={busy} onClick={()=>ask("beginning")}>Start from the beginning</button>
+  </div>
+  {busy&&<p role="status">Preparing an explanation…</p>}
+  {error&&<p role="alert">{error}</p>}
+  {reply&&<div className="whitespace-pre-wrap"><p>{reply.explanation}</p><strong>Try it yourself · ungraded</strong><p>{reply.check}</p></div>}
+ </details>
 }

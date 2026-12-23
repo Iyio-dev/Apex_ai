@@ -155,3 +155,5 @@ Phase 5 rebuilds on read. Historical answers without current version provenance 
 Phase 6 uses actual minutes on eligible sessions scheduled over seven calendar days. Review due uses a provisional 3-day interval or 14 days for demonstrated topics until Phase 10. The evidence endpoint controls all three screens.
 
 Phase 7 defaults off and requires HYBRID_QUESTION_GENERATOR and SHARED_LEARNING_EVIDENCE. Drafts retain their generation mode. Strict coverage can block a batch if skills, question types or focuses lack approved matches. Shortages never trigger live generation in bank mode. Existing attempts remain the sole grading records. Changed or withdrawn versions are blocked for pending tests and excluded from independent evidence.
+
+Phase 8 uses SHARED_LEARNING_EVIDENCE. Topic help is one turn at a time, with no stored chat history. A session check requests up to three fresh diagnostic items and preserves an active attempt. Comparable checks require at least three matched subtopic, objective, Bloom and difficulty pairs separated by three days. No claim of session causation.

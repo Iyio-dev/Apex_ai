@@ -141,3 +141,6 @@ Syllabus, dashboard and progress share evidence metrics and recent topic history
 
 ## Phase 7
 HYBRID_ASSESSMENTS enables fresh approved daily questions, activity batches and plan or past-topic revision. Daily selection targets two weak areas, a delayed check, current plan focus and an untested topic. Spare slots use fresh eligible questions. Missed revision topics link to diagnostics when available.
+
+## Phase 8
+Shared evidence informs personalised plans, dated overview guidance and topic-specific AI help. Learners can accept a study step without changing session times. Completed or partial sessions offer a short topic diagnostic when available.

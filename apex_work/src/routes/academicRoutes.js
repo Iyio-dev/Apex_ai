@@ -1,3 +1,4 @@
+import {topicHelp,helpRequest} from "../services/learningData/guidance.js";
 import { sharedEvidence } from "../services/learningData/sharedEvidence.js";
 import diagnosticRoutes from "./diagnosticRoutes.js";
 import {generateHybrid,requireHybrid} from "../services/hybridGenerator.js";
@@ -30,6 +31,7 @@ r.post("/hybrid/sets",hybridGate,hybridLimiter,handle(req=>generateHybrid(u(req)
 r.get("/admin/access",editor,handle(()=>({allowed:true})));
 r.get("/programmes",handle(()=>s.programmeCatalogue()));
 r.get("/profile",handle(req=>s.profileDetails(u(req))));r.put("/profile",validate(v.profileSchema),handle(req=>s.saveProfile(u(req),req.body)));r.post("/analysis",aiLimiter,analyze);
+r.post("/evidence/help",aiLimiter,validate(helpRequest),handle(req=>topicHelp(u(req),req.body)));
 r.get("/overview/context",handle(req=>getOverviewContext(u(req))));r.get("/overview/latest",handle(req=>latestOverview(u(req))));r.post("/overview/generate",aiLimiter,validate(answersSchema),handle(req=>generateOverview(u(req),req.body,req.id),201));
 r.get("/admin/syllabuses",editor,handle(req=>s.syllabuses(u(req),true)));
 r.post("/admin/syllabuses/import",admin,validate(v.syllabusArchiveSchema),handle(req=>importSharedSyllabus(req.body),201));

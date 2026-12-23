@@ -1,3 +1,4 @@
+import {useEvidence} from "../evidence/LearningEvidence";
 import { ApexLoader } from "../../components/ui/ApexLoader";
 import { PracticePanel } from "./PracticePanel";
 import { ActivityLog } from "../assessment/ActivityLog";
@@ -12,6 +13,7 @@ import { Metric } from "../../components/ui/Metric";
 import { Notice } from "../../components/ui/Notice";
 import { subjects, dateISO, prettyDate, cls } from "../../lib/format";
 export function Plans() {
+  const evidence=useEvidence();
   const { data, error, loading, refresh } = useLoad("/academic/plans"),
     [days, setDays] = useState(7),
     [busy, setBusy] = useState(false),
@@ -113,9 +115,9 @@ export function Plans() {
             {!!p.preferences?.unusedDates?.length && <p role="status">Unused dates due to weekly limits — {p.preferences.unusedDates.join(", ")}</p>}
             {!!p.activities.length && <PracticePanel planId={p._id} mode="revision" revisionScope="plan"
               label={`Practise this plan · ${p.activities.length} ${p.activities.length===1?"question":"questions"} · 1 per activity`}
-              onSubmitted={refreshScores}/>}
+              onSubmitted={()=>{refreshScores();evidence.retry()}}/>}
             <details><summary className="cursor-pointer">Review past topics across subjects</summary>
-              <PracticePanel planId={p._id} mode="revision" onSubmitted={refreshScores}/>
+              <PracticePanel planId={p._id} mode="revision" onSubmitted={()=>{refreshScores();evidence.retry()}}/>
             </details>
             <div className="space-y-3">
               {p.activities.map((a) => (
@@ -133,7 +135,9 @@ export function Plans() {
                   <div className="mt-2 space-y-2">
                     <strong>{a.focusKind||"Study focus"}</strong>
                     <ul className="list-disc pl-5">{(a.assignedFocus||a.personalSubtopics||[]).map(name=><li key={name}>{name}</li>)}</ul>
-                    {(a.personalObjectives||[]).length>0&&<div className="text-sm"><strong>Study steps</strong><ul className="list-disc pl-5">{a.personalObjectives.map((x,i)=><li key={i}>{x}</li>)}</ul></div>}<ActivityObjectives topicId={a.topic}/><PracticePanel planId={p._id} activityId={a._id} topicId={a.topic} latestScore={latestByTopic.get(String(a.topic))} onSubmitted={refreshScores}/></div>
+                    {(a.personalObjectives||[]).length>0&&<div className="text-sm"><strong>Study steps</strong><ul className="list-disc pl-5">{a.personalObjectives.map((x,i)=><li key={i}>{x}</li>)}</ul></div>}<SessionGuidance activity={a} topic={evidence.byId?.get(String(a.topic))} diagnostics={evidence.diagnostics} busy={busy}
+                      approve={personalObjectives=>run(()=>api(`/academic/plans/${p._id}/activities/${a._id}`,{method:"PATCH",body:{personalObjectives}}))}/>
+                    <ActivityObjectives topicId={a.topic}/><PracticePanel planId={p._id} activityId={a._id} topicId={a.topic} latestScore={latestByTopic.get(String(a.topic))} onSubmitted={()=>{refreshScores();evidence.retry()}}/></div>
                   <div className="flex flex-wrap gap-2">
                     <select
                       aria-label="Activity status"
@@ -223,4 +227,25 @@ function Recovery({activity,planId,refresh}) {
     </div>}
     {error && <p role="alert">{error}</p>}
   </details>;
+}
+
+function SessionGuidance({activity,topic,diagnostics,approve,busy}){
+ if(!topic)return null;
+ const done=["completed","partial"].includes(activity.status);
+ const missed=topic.byObjective.find(o=>o.correct<o.answered);
+ const target=topic.next.action==="revise"?topic.next.objective:
+   topic.dueSkills[0]?.objective || missed?.name || topic.next.objective;
+ const score=topic.byObjective.find(o=>o.name===target);
+ const steps=activity.personalObjectives||[];
+ const step=target && ("Review "+target.slice(0,165)+". Try one fresh question and check your reasoning.");
+ const suggest=activity.status==="scheduled" && !activity.continued && step && steps.length<30 && !steps.includes(step);
+ if(!done&&!suggest)return null;
+ return <div className="space-y-2 text-sm">
+   {done&&<p>{activity.actualMinutes||0} minutes logged · {topic.independent.answered?topic.independent.correct+"/"+topic.independent.answered+" independent answers across this topic":"No independent topic results yet"}</p>}
+   {done&&diagnostics&&<NavLink className="workspace-link" to={"/syllabus/test/"+topic.topicId+"?session=1"}>Optional topic check · up to 3 fresh questions</NavLink>}
+   {suggest&&<>
+     <p><strong>{score?score.correct+"/"+score.answered+" on this objective":"Untested area"}</strong> · {step}</p>
+     <button type="button" className="btn-secondary" disabled={busy} onClick={()=>approve([...steps,step])}>Add this step to my session</button>
+   </>}
+ </div>
 }

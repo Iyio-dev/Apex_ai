@@ -1,5 +1,5 @@
 import {sameAcademicSelection,profileProgramme} from "./programmePolicy.js";
-import {loadTopicEvidence} from "./learningData/loadEvidence.js";
+import {guidance} from "./learningData/guidance.js";
 import {needsPractice,evidencePriority} from "./learningData/topicEvidence.js";
 import {studentScope,requireTopic} from "./studentScope.js";
 import {coveredProfileTopics,coveredScope} from "./curriculumScope.js";
@@ -20,7 +20,7 @@ export async function planningContext(user){
  profile.strengths=coveredProfileTopics(syllabuses,profile.strengths);
  profile.weaknesses=coveredProfileTopics(syllabuses,profile.weaknesses);
  const map=new Map(progress.map(x=>[String(x.topic),x]));
- const evidence=await loadTopicEvidence(user,eligible);
+ const evidence=await guidance(user,eligible);
  const topics=syllabuses.flatMap(s=>s.topics.map(t=>({subject:s.subject,topic:t,progress:map.get(String(t._id)),evidence:evidence.get(String(t._id)),weak:profile.weaknesses.includes(s.subject)||profile.weaknesses.includes(t.name)||needsPractice(evidence.get(String(t._id)))})));
  return {profile,topics,summary:{today:dateKey(),programme:profile.programme,subjects:profile.subjects,goal:profile.goal,examDate:profile.examDate,weeklyHours:profile.weeklyHours,strengths:profile.strengths,weaknesses:profile.weaknesses,topics:topics.map(t=>({id:String(t.topic._id),subject:t.subject,name:t.topic.name,understanding:t.progress?.understanding??null,covered:t.topic.lectureCovered??false,predictedNext:t.topic.predictedNext??false,difficulty:t.topic.difficulty,estimatedHours:t.topic.estimatedHours,subtopics:(t.topic.subtopics||[]).map(s=>s.name),objectives:t.topic.objectives||[],practiceEvidence:t.evidence,weak:t.weak}))}};
 }
@@ -29,7 +29,7 @@ export async function createPersonalizedPlan(user,preferences){
  const {profile,topics}=await planningContext(user);
  if(!topics.length)throw new AppError("No syllabus topics available for your subjects",409,"SYLLABUS_REQUIRED");
  if(preferences.focusSubjects?.some(s=>!profile.subjects.includes(s))||preferences.focusTopicIds?.some(id=>!topics.some(t=>String(t.topic._id)===id)))throw new AppError("Choose topics from your selected subjects",403);
- const candidates=topics.filter(t=>(!preferences.focusSubjects?.length||preferences.focusSubjects.includes(t.subject))&&(!preferences.focusTopicIds?.length||preferences.focusTopicIds.includes(String(t.topic._id)))).sort((a,b)=>Number(b.weak)-Number(a.weak)||evidencePriority(b.evidence)-evidencePriority(a.evidence));
+ const candidates=topics.filter(t=>(!preferences.focusSubjects?.length||preferences.focusSubjects.includes(t.subject))&&(!preferences.focusTopicIds?.length||preferences.focusTopicIds.includes(String(t.topic._id)))).sort((a,b)=>Number(b.weak)-Number(a.weak)||Number(!!b.evidence?.reviewDue)-Number(!!a.evidence?.reviewDue)||evidencePriority(b.evidence)-evidencePriority(a.evidence));
  if(preferences.focusTopicIds?.some(id=>!candidates.some(c=>String(c.topic._id)===id)))throw new AppError("Choose topics within your selected subjects.",400);
  if(!candidates.length)throw new AppError("No matching topics",409,"NO_TOPICS");
  const requestedMinutes=preferences.minutesPerDay;

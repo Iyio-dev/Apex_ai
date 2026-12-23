@@ -595,3 +595,8 @@ Phase 6 implemented with the Phase 5 flag. No rating migration. Phase 7 covers d
 Use approved hybrid selection for daily five, activity practice and revision. Preserve existing scope, saved batches and grading. Owner handles testing.
 
 Phase 7 implementation complete behind HYBRID_ASSESSMENTS. Activation and testing pending.
+
+## Phase 8 request
+Connect shared evidence to study plans, academic overview, relevant chat and optional session checks. Preserve saved plans.
+
+Phase 8 implementation complete. Topic help is embedded in evidence cards. Phase 9 deferred by owner.
