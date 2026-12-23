@@ -144,3 +144,6 @@ HYBRID_ASSESSMENTS enables fresh approved daily questions, activity batches and 
 
 ## Phase 8
 Shared evidence informs personalised plans, dated overview guidance and topic-specific AI help. Learners can accept a study step without changing session times. Completed or partial sessions offer a short topic diagnostic when available.
+
+## Phase 10
+When shared evidence is enabled, independent results set the next review per objective and subtopic. Progress and the dashboard surface due topics. Topic tests and bank assessments prefer fresh questions on due objectives where available. Android users can separately enable revision alerts in their profile.

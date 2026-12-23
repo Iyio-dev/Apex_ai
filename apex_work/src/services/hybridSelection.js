@@ -182,11 +182,12 @@ const dimensions = (q) => [
 
 // Prefer breadth before depth. Rematch an earlier family if its variant is
 // the only way to cover a later objective.
-function allocate(pool, chosen, count, targets) {
+function allocate(pool, chosen, count, targets, priority=()=>0) {
   const groups = targets
     .filter((g) => !chosen.some((q) => covers(q, g)))
     .map((g) => ({ g, rows: pool.filter((q) => covers(q, g)) }))
     .filter((x) => x.rows.length);
+  for(const group of groups)group.priority=group.rows.reduce((n,q)=>Math.max(n,priority(q)),0);
   const slots = new Map();
   const counts = Array.from({ length: 6 }, () => new Map());
   function adjust(q, delta) {
@@ -199,7 +200,7 @@ function allocate(pool, chosen, count, targets) {
     const [topic, sub, obj, bloom, diff, source] = dimensions(q).map(
       (k, i) => counts[i].get(k) || 0,
     );
-    return topic * 100000 + sub * 1000 + obj * 100 + bloom + diff + source;
+    return -priority(q)*10000000 + topic * 100000 + sub * 1000 + obj * 100 + bloom + diff + source;
   }
   function assign(group, visited) {
     const ranked = group.rows.slice().sort((a, b) => cost(a) - cost(b));
@@ -219,6 +220,7 @@ function allocate(pool, chosen, count, targets) {
   while (groups.length && chosen.length + slots.size < count) {
     groups.sort(
       (a, b) =>
+        b.priority-a.priority ||
         (counts[0].get(a.g.topic) || 0) - (counts[0].get(b.g.topic) || 0) ||
         (counts[1].get(a.g.subtopic) || 0) -
           (counts[1].get(b.g.subtopic) || 0) ||
@@ -245,7 +247,7 @@ function allocate(pool, chosen, count, targets) {
   }
 }
 
-export function selectQuestions(rows, scope, spec, seen) {
+export function selectQuestions(rows, scope, spec, seen, priority) {
   const exposed = new Set(seen);
   for (const q of rows)
     if (
@@ -285,6 +287,7 @@ export function selectQuestions(rows, scope, spec, seen) {
     chosen,
     Math.min(spec.count, available - reserve),
     scope.targets,
+    priority,
   );
   const freshCount = chosen.length;
   if (spec.allowReuse) allocate(repeated, chosen, spec.count, scope.targets);

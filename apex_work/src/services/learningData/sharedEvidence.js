@@ -1,3 +1,4 @@
+import {revisionSchedule} from "./revisionSchedule.js";
 import StudyPlan from "../../models/StudyPlan.js";
 import {dateKey} from "../../utils/date.js";
 import {enabled as diagnosticsEnabled} from "../topicDiagnostics.js";
@@ -83,10 +84,7 @@ export function summarizeTopic(topic, events, now = Date.now()) {
   return {topicId:topic.id,subject:topic.subject,name:topic.name,mastery,confidence,coverage,next,
     ...accuracy(rows), independent:observed, recent:accuracy(recent), retention:accuracy(delayed),
     comparableChecks:baseline.length>=3?{initial:accuracy(baseline),later:accuracy(followup)}:undefined,
-    dueSkills:[...new Map(independent.map(r=>[JSON.stringify([r.subtopic,r.objective,r.bloom,r.difficulty]),r])).values()]
-      .filter(r=>now-r.at >= (mastery==="demonstrated"?14:3)*day)
-      .map(({subtopic,objective,bloom,difficulty})=>({subtopic,objective,bloom,difficulty})),
-    reviewDue:independent.length>0 && now-independent.at(-1).at >= (mastery==="demonstrated"?14:3)*day,
+    ...revisionSchedule(independent,now),
     independentDays:dates.size, lastIndependentAt:independent.at(-1)?.at??null,
     repeated:rows.filter(r=>r.repeated).length, assisted:rows.filter(r=>r.assisted).length,
     unverified:rows.filter(r=>!r.verified).length,

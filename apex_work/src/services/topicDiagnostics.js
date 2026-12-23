@@ -1,3 +1,4 @@
+import {revisionPriority} from "./learningData/revisionSchedule.js";
 import { z } from "zod";
 import HybridSet from "../models/HybridSet.js";
 import AppError from "../utils/AppError.js";
@@ -151,10 +152,16 @@ export async function start(user, topic, { requestId, count }) {
       { $set: { "attempt.state": "withdrawn" } },
     );
   }
+  let priority;
+  if(process.env.SHARED_LEARNING_EVIDENCE==="true"){
+    const {sharedEvidence}=await import("./learningData/sharedEvidence.js");
+    const [summary]=(await sharedEvidence(user,topic)).topics;
+    if(summary?.reviewDue)priority=q=>revisionPriority(q,summary.dueSkills);
+  }
   const result = await generateHybrid(
     user,
     { requestId, topics: [topic], purpose: "diagnostic", count },
-    { diagnostic: true },
+    { diagnostic: true, priority },
   );
   if (!result.ready) return result;
   return read(user, topic, result.setId);

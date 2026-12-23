@@ -1,3 +1,4 @@
+import {revisionPriority} from "./learningData/revisionSchedule.js";
 import HybridSet from "../models/HybridSet.js";
 import AppError from "../utils/AppError.js";
 import { digest } from "./bankValidation.js";
@@ -37,9 +38,8 @@ export async function bankQuestions(user, scope, topics, purpose, units, focus =
     for (const sub of t.subtopics) subs.set(String(sub._id),sub.name.trim());
   const missed = q => evidence.get(q.topic)?.byObjective.some(o =>
     o.name===q.metadata.objective && o.accuracy<100);
-  const due = q => evidence.get(q.topic)?.dueSkills.some(s =>
-    s.objective===q.metadata.objective && s.subtopic===q.metadata.subtopic &&
-    s.bloom===q.metadata.bloom && s.difficulty===q.difficulty);
+  const rank = q => revisionPriority(q,evidence.get(q.topic)?.dueSkills||[]);
+  const due = q => rank(q)>0;
   const planned = q => focus.some(a => String(a.topic)===q.topic &&
     (a.assignedFocus.includes(subs.get(q.metadata.subtopic)) ||
      a.assignedFocus.includes(q.metadata.objective)));
@@ -48,7 +48,7 @@ export async function bankQuestions(user, scope, topics, purpose, units, focus =
   for (const q of rows)
     if ([q.id,q.stem,q.wording,q.link].some(k=>k && seen.has(k))) seen.add(q.family);
   function take(pool,unit) {
-    const [q] = selectQuestions(pool,area,spec,seen).chosen;
+    const [q] = selectQuestions(pool,area,spec,seen,rank).chosen;
     if (!q) return false;
     seen.add(q.family);
     seen.add(q.wording);

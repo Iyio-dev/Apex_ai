@@ -1,3 +1,4 @@
+import {RevisionReminders} from "./RevisionReminders";
 import React, { useEffect, useState } from "react";
 import { Bell, Clock3 } from "lucide-react";
 import { Capacitor } from "@capacitor/core";
@@ -159,6 +160,7 @@ export function ReminderSettings() {
     try {
       const scheduledCount = await sync(settings);
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      window.dispatchEvent(new Event("apex:revision-sync"));
       setMessage(`${scheduledCount} APEX reminder${scheduledCount === 1 ? "" : "s"} scheduled on this phone.`);
     } catch (reason) {
       setError(reason instanceof ReminderError ? reason.message : "Could not save reminders.");
@@ -210,6 +212,7 @@ export function ReminderSettings() {
         {message && <p role="status" className="text-sm">{message}</p>}
         {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
       </form>
+      <RevisionReminders/>
     </section>
   );
 }

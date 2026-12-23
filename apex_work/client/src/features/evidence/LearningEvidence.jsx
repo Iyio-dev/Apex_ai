@@ -12,20 +12,25 @@ export function useEvidence(){
  const [state,set]=useState({loading:true});
  const [tick,reload]=useState(0);
  useEffect(()=>{
-   let alive=true;
+   let alive=true,timer;
    const controller=()=>reload(n=>n+1);
    set({loading:true});
    api("/academic/evidence").then(data=>{
      if(!alive)return;
      const rows=data.topics;
+     const now=Date.now();
+     const upcoming=rows.map(t=>t.nextReview?.dueAt).filter(at=>at>now);
+     if(upcoming.length)timer=setTimeout(controller,Math.max(60000,Math.min(2147483647,Math.min(...upcoming)-now+1000)));
      set({...data,byId:new Map(rows.map(t=>[t.topicId,t])),
        tested:rows.filter(t=>t.independent.answered>0).length,
        demonstrated:rows.filter(t=>t.mastery==="demonstrated").length,
        weak:rows.filter(t=>t.mastery==="needs_practice"),
-       due:rows.filter(t=>t.reviewDue)});
+       due:rows.filter(t=>t.reviewDue).sort((a,b)=>a.nextReview.dueAt-b.nextReview.dueAt)});
    }).catch(e=>{if(alive)set(e.status===404?{legacy:true}:{error:errorText(e)})});
+
    window.addEventListener("focus",controller);
-   return ()=>{alive=false;window.removeEventListener("focus",controller)};
+   window.addEventListener("apex:revision-sync",controller);
+   return ()=>{alive=false;clearTimeout(timer);window.removeEventListener("apex:revision-sync",controller);window.removeEventListener("focus",controller)};
  },[tick]);
  return {...state,retry:()=>reload(n=>n+1)};
 }
@@ -54,6 +59,7 @@ export function TopicEvidence({topic:t,diagnostics}){
  const latest=t.latest;
  return <div className="space-y-2 text-sm mt-2 min-w-0 [overflow-wrap:anywhere]">
  <strong>{labels[t.mastery]}{t.reviewDue&&t.mastery!=="recheck"?" · Review due":""}</strong>
+ {t.nextReview&&<p className="font-medium">{t.nextReview.stage} · {t.reviewDue?"Due now":"Next review "+date(t.nextReview.dueAt)} · {t.nextReview.objective}</p>}
  {latest&&<>
  <p>{sources[latest.source]} · {latest.correct}/{latest.answered} · {date(latest.at)}</p>
  <p className="muted">Evidence confidence · {t.confidence} · {t.independent.answered} independent answers</p>
@@ -66,14 +72,14 @@ export function TopicEvidence({topic:t,diagnostics}){
  <p>{actions[t.next.action]}{t.next.objective?" · "+t.next.objective:""}</p>
  </>}
  <TopicHelp key={t.topicId} topic={t.topicId}/>
- {diagnostics&&<Link className="workspace-link" to={"/syllabus/test/"+t.topicId}>{t.bySource.some(r=>r.name==="diagnostic")?"Retake or review":"Test your understanding"}</Link>}
+ {diagnostics&&<Link className="workspace-link" to={"/syllabus/test/"+t.topicId}>{t.reviewDue?"Review this topic":t.bySource.some(r=>r.name==="diagnostic")?"Retake or review":"Test your understanding"}</Link>}
  </div>
 }
 
 export function EvidenceList({e,compact=false}){
  const [filter,setFilter]=useState("all");
  if(!e.topics)return null;
- const priority=[...new Set([...e.weak,...e.due])];
+ const priority=[...new Set([...e.due,...e.weak])];
  const rows=compact?priority.slice(0,3):filter==="weak"?e.weak:filter==="due"?e.due:filter==="new"?e.topics.filter(t=>!t.answered):e.topics;
  if(compact&&!rows.length)return null;
  return <section className="panel space-y-3">
