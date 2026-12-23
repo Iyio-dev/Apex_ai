@@ -584,3 +584,9 @@ Add optional, flag-gated topic tests to the syllabus using the Phase 3 approved-
 Build a scoped, read-only summary from submitted topic diagnostics, daily answers, topic practice and revision. Keep self-ratings separate. Recalculate on request without a backfill. Skip 5B. The owner will test and review.
 
 Phase 5 server implementation complete. Rebuild summaries on request from current eligible submissions. Leave the evidence flag off until owner review.
+
+### Phase 6 — evidence views
+
+Use the shared evidence response on syllabus, dashboard and progress together. Preserve previous ratings when the flag is off. Keep study time, lecturer coverage and daily results separate.
+
+Phase 6 implemented with the Phase 5 flag. No rating migration. Phase 7 covers daily assessments and revision.

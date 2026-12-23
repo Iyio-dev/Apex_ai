@@ -1,3 +1,6 @@
+import StudyPlan from "../../models/StudyPlan.js";
+import {dateKey} from "../../utils/date.js";
+import {enabled as diagnosticsEnabled} from "../topicDiagnostics.js";
 import Assessment from "../../models/Assessment.js";
 import AIPractice from "../../models/AIPractice.js";
 import HybridSet from "../../models/HybridSet.js";
@@ -71,6 +74,7 @@ export function summarizeTopic(topic, events, now = Date.now()) {
     confidence==="insufficient" ? {action:"collect_evidence"} : {action:"delayed_check"};
   return {topicId:topic.id,subject:topic.subject,name:topic.name,mastery,confidence,coverage,next,
     ...accuracy(rows), independent:observed, recent:accuracy(recent), retention:accuracy(delayed),
+    reviewDue:independent.length>0 && now-independent.at(-1).at >= (mastery==="demonstrated"?14:3)*day,
     independentDays:dates.size, lastIndependentAt:independent.at(-1)?.at??null,
     repeated:rows.filter(r=>r.repeated).length, assisted:rows.filter(r=>r.assisted).length,
     unverified:rows.filter(r=>!r.verified).length,
@@ -143,5 +147,14 @@ export async function sharedEvidence(user, topicId) {
   }
   const cursor=AIPractice.find(filter).select("assisted mode subject submittedAt questions.topicId questions.subject questions.text questions.options questions.correctIndex answers").lean().cursor();
   for await(const p of cursor) embedded(p.mode==="revision"?"revision":"objective",p,p.questions||[]);
-  return {programme,topics:[...buckets.values()].map(t=>summarizeTopic(t,t.rows))};
+  const plans=await StudyPlan.find({user,...programmeRecords(profile)}).select("activities.topic activities.subject activities.date activities.actualMinutes").lean();
+  const today=dateKey(), start=new Date(Date.parse(today)-6*day).toISOString().slice(0,10);
+  let minutes=0;
+  for(const plan of plans) for(const a of plan.activities||[]){
+    const bucket=buckets.get(String(a.topic));
+    if(!bucket || bucket.subject!==a.subject || !a.date || !(a.actualMinutes>0))continue;
+    const when=dateKey(a.date);
+    if(when>=start && when<=today)minutes+=a.actualMinutes;
+  }
+  return {programme,minutes,diagnostics:diagnosticsEnabled(),topics:[...buckets.values()].map(t=>summarizeTopic(t,t.rows))};
 }

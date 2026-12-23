@@ -1,3 +1,4 @@
+import {useEvidence,EvidenceNotice,TopicEvidence} from "../evidence/LearningEvidence";
 import { ApexLoader } from "../../components/ui/ApexLoader";
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { NavLink, Navigate, Route, Routes, useNavigate } from "react-router-dom";
@@ -9,6 +10,7 @@ import { Metric } from "../../components/ui/Metric";
 import { Notice } from "../../components/ui/Notice";
 import { subjects, dateISO, prettyDate, cls } from "../../lib/format";
 export function Syllabus() {
+  const evidence=useEvidence();
   const { data, error, loading, refresh } = useLoad("/academic/syllabuses"),
     { data: progress, refresh: refreshProgress } =
       useLoad("/academic/progress"),
@@ -17,12 +19,13 @@ export function Syllabus() {
     [message, setMessage] = useState("");
   const [diagnostics, setDiagnostics] = useState(false);
   useEffect(() => {
+    if(!evidence.legacy)return;
     let current = true;
     api("/academic/diagnostics")
       .then(data => { if (current) setDiagnostics(data.enabled === true); })
       .catch(() => {}); // Optional on older servers. Keep the syllabus usable.
     return () => { current = false; };
-  }, []);
+  }, [evidence.legacy]);
   const records = Array.isArray(data) ? data : [];
   const map = new Map(
     (Array.isArray(progress) ? progress : []).map((x) => [String(x.topic), x]),
@@ -58,6 +61,7 @@ export function Syllabus() {
         }
       />
       <Notice error={error || message} />
+      <EvidenceNotice e={evidence}/>
       {loading ? (
         <ApexLoader message="Loading your syllabus" />
       ) : records.filter((s) => selected === "All" || s.subject === selected)
@@ -105,7 +109,7 @@ export function Syllabus() {
                       </div>
                       <div className="flex flex-wrap gap-4 items-center">
                         <span className="text-xs font-semibold text-sky-700 dark:text-sky-200">{s.programmeId === "jamb_waec" ? "Syllabus topic" : t.lectureCovered ? "Covered by lecturer" : "Syllabus topic"}</span>
-                        {diagnostics && <NavLink className="btn" to={"/syllabus/test/"+t._id}>Test your understanding</NavLink>}
+                        {evidence.legacy ? <>{diagnostics && <NavLink className="btn" to={"/syllabus/test/"+t._id}>Test your understanding</NavLink>}
                         <label className="text-sm">
                           Understanding{" "}
                           <select
@@ -124,7 +128,7 @@ export function Syllabus() {
                               </option>
                             ))}
                           </select>
-                        </label>
+                        </label></> : <TopicEvidence topic={evidence.byId?.get(String(t._id))} diagnostics={evidence.diagnostics}/>}
                       </div>
                     </div>
                   );

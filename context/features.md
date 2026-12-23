@@ -134,3 +134,7 @@ A server flag gates the [preview and set APIs](../apex_work/docs/HYBRID_GENERATO
 ## Phase 5 shared evidence
 
 GET /api/v1/academic/evidence accepts an optional topic ID. The authenticated student receives topic scores, latest attempts, confidence, objective gaps, Bloom and difficulty breakdowns, delayed evidence and next actions. SHARED_LEARNING_EVIDENCE defaults to false.
+
+## Phase 6
+
+Syllabus, dashboard and progress share evidence metrics and recent topic history when SHARED_LEARNING_EVIDENCE is enabled. The legacy rating controls remain available with the flag off.
