@@ -1,3 +1,4 @@
+import {useRevisionReminders} from "./features/profile/RevisionReminders";
 import { ToastHost, toast } from "./components/ui/ToastHost";
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { BrowserRouter, NavLink, Navigate, Route, Routes, useNavigate } from "react-router-dom";
@@ -62,6 +63,7 @@ export function App() {
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
+  useRevisionReminders(loading?undefined:user?.id,loading);
   const logout = async () => {
     try {
       await api("/auth/logout", { method: "POST" });

@@ -161,3 +161,5 @@ Phase 6 code added across syllabus, dashboard and progress. Tests and review def
 Phase 7 code added. Owner handles testing and review, especially limited inventory, resumed batches and programme changes. No live data access or flag changes. Next is Phase 8.
 
 Phase 8 implemented. Owner handles review and runtime checks. No database access or activation. Phase 10 next.
+
+Phase 10 code added. Owner handles device testing and review. No data, flag or deployment settings changed. Phases 5B, 9 and 11 remain deferred.

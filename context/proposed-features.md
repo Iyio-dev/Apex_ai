@@ -600,3 +600,8 @@ Phase 7 implementation complete behind HYBRID_ASSESSMENTS. Activation and testin
 Connect shared evidence to study plans, academic overview, relevant chat and optional session checks. Preserve saved plans.
 
 Phase 8 implementation complete. Topic help is embedded in evidence cards. Phase 9 deferred by owner.
+
+## Phase 10 request
+Derive adaptive revision dates from independent answers and add optional Android reminders with in-app due work.
+
+Phase 10 implementation complete under the shared evidence flag. Android reminders default off.

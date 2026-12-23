@@ -54,6 +54,9 @@ export async function api(path, { method = "GET", body } = {}) {
       retryAfterSeconds: payload.retryAfterSeconds ?? Number(response.headers.get("Retry-After")),
     });
   }
+  if(method!=="GET" && (path.endsWith("/submit") || path==="/academic/assessments/daily" || path==="/academic/profile")){
+    window.dispatchEvent(new Event("apex:revision-sync"));
+  }
   return Object.hasOwn(payload, "data") ? payload.data : payload;
 }
 export const errorText = (error) =>

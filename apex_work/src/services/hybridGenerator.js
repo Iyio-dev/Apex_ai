@@ -139,7 +139,7 @@ async function ensureIndexes() {
 export async function generateHybrid(
   user,
   input,
-  { preview = false, diagnostic = false } = {},
+  { preview = false, diagnostic = false, priority } = {},
 ) {
   requireHybrid();
   const { requestId, ...spec } = (preview ? blueprint : generation).parse(
@@ -195,7 +195,7 @@ export async function generateHybrid(
     const seen = new Set(history);
     for await (const set of past)
       for (const token of set.exposures) seen.add(token);
-    const { report, chosen } = selectQuestions(rows, scope, spec, seen);
+    const { report, chosen } = selectQuestions(rows, scope, spec, seen, priority);
     if (preview || report.missing) return { ready: !report.missing, report };
     // Recheck approval and version after history loading and selection.
     const stillApproved = await Question.countDocuments({
