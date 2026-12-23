@@ -138,3 +138,6 @@ GET /api/v1/academic/evidence accepts an optional topic ID. The authenticated st
 ## Phase 6
 
 Syllabus, dashboard and progress share evidence metrics and recent topic history when SHARED_LEARNING_EVIDENCE is enabled. The legacy rating controls remain available with the flag off.
+
+## Phase 7
+HYBRID_ASSESSMENTS enables fresh approved daily questions, activity batches and plan or past-topic revision. Daily selection targets two weak areas, a delayed check, current plan focus and an untested topic. Spare slots use fresh eligible questions. Missed revision topics link to diagnostics when available.

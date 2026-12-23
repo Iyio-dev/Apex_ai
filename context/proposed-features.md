@@ -590,3 +590,8 @@ Phase 5 server implementation complete. Rebuild summaries on request from curren
 Use the shared evidence response on syllabus, dashboard and progress together. Preserve previous ratings when the flag is off. Keep study time, lecturer coverage and daily results separate.
 
 Phase 6 implemented with the Phase 5 flag. No rating migration. Phase 7 covers daily assessments and revision.
+
+## Phase 7 request
+Use approved hybrid selection for daily five, activity practice and revision. Preserve existing scope, saved batches and grading. Owner handles testing.
+
+Phase 7 implementation complete behind HYBRID_ASSESSMENTS. Activation and testing pending.

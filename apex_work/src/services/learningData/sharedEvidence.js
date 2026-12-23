@@ -74,6 +74,9 @@ export function summarizeTopic(topic, events, now = Date.now()) {
     confidence==="insufficient" ? {action:"collect_evidence"} : {action:"delayed_check"};
   return {topicId:topic.id,subject:topic.subject,name:topic.name,mastery,confidence,coverage,next,
     ...accuracy(rows), independent:observed, recent:accuracy(recent), retention:accuracy(delayed),
+    dueSkills:[...new Map(independent.map(r=>[JSON.stringify([r.subtopic,r.objective,r.bloom,r.difficulty]),r])).values()]
+      .filter(r=>now-r.at >= (mastery==="demonstrated"?14:3)*day)
+      .map(({subtopic,objective,bloom,difficulty})=>({subtopic,objective,bloom,difficulty})),
     reviewDue:independent.length>0 && now-independent.at(-1).at >= (mastery==="demonstrated"?14:3)*day,
     independentDays:dates.size, lastIndependentAt:independent.at(-1)?.at??null,
     repeated:rows.filter(r=>r.repeated).length, assisted:rows.filter(r=>r.assisted).length,
@@ -101,11 +104,19 @@ export async function sharedEvidence(user, topicId) {
   const sets=await HybridSet.find({user,programme,"attempt.state":"submitted",
     "attempt.topic":{$in:[...buckets.keys()]}}).select("spec +items +attempt").lean();
   const bankIds=new Set(sets.flatMap(s=>s.items.map(q=>q.id)));
-  const daily=await Assessment.find(filter).select("assisted submittedAt generatedQuestions.topicId generatedQuestions.subject generatedQuestions.text generatedQuestions.options generatedQuestions.correctIndex answers questionIds").lean();
+  const daily=await Assessment.find(filter).select("assisted submittedAt generatedQuestions.bankId generatedQuestions.bankDigest generatedQuestions.topicId generatedQuestions.subject generatedQuestions.text generatedQuestions.options generatedQuestions.correctIndex answers questionIds").lean();
   for(const d of daily) for(const q of d.questionIds||[]) bankIds.add(String(q));
+  const practice=await AIPractice.find({...filter,"questions.bankId":{$exists:true}}).select("questions.bankId questions.topicId").lean();
+  const linkedTopics=new Set(sets.map(s=>s.attempt.topic));
+  for(const record of [...daily,...practice]) for(const q of record.generatedQuestions||record.questions||[]){
+    if(q.bankId && buckets.has(String(q.topicId))){
+      bankIds.add(q.bankId);
+      linkedTopics.add(String(q.topicId));
+    }
+  }
   const bank=new Map();
   if(bankIds.size){
-    const ids=[...new Set(sets.map(s=>s.attempt.topic))];
+    const ids=[...linkedTopics].filter(key=>buckets.has(key));
     if(daily.some(d=>d.questionIds?.length))for(const key of buckets.keys())if(!ids.includes(key))ids.push(key);
     for(let i=0;i<ids.length;i+=10){
       const part=ids.slice(i,i+10);
@@ -135,6 +146,12 @@ export async function sharedEvidence(user, topicId) {
       if(!Array.isArray(options)||!Number.isInteger(q.correctIndex)||!options[q.correctIndex])return;
       const selected=source==="daily"?options.findIndex(o=>typeof o==="string"&&o.trim()===answer?.answer?.trim()):answer;
       if(!Number.isInteger(selected)||!options[selected])return;
+      if(q.bankId){
+        const current=bank.get(q.bankId);
+        if(current && current.topic===String(q.topicId) && digest(current)===q.bankDigest)
+          add(source,record,i,current,options[selected]===current.correctAnswer,record.submittedAt,true);
+        return;
+      }
       add(source,record,i,{topic:String(q.topicId),subject:q.subject||record.subject,text:q.text},selected===q.correctIndex,record.submittedAt);
     });
   }
@@ -145,8 +162,7 @@ export async function sharedEvidence(user, topicId) {
       if(q && answer)add("daily",d,i,q,answer.correct,d.submittedAt);
     });
   }
-  const cursor=AIPractice.find(filter).select("assisted mode subject submittedAt questions.topicId questions.subject questions.text questions.options questions.correctIndex answers").lean().cursor();
-  for await(const p of cursor) embedded(p.mode==="revision"?"revision":"objective",p,p.questions||[]);
+  for await(const p of AIPractice.find(filter).select("assisted mode subject submittedAt questions.bankId questions.bankDigest questions.topicId questions.subject questions.text questions.options questions.correctIndex answers").lean().cursor()) embedded(p.mode==="revision"?"revision":"objective",p,p.questions||[]);
   const plans=await StudyPlan.find({user,...programmeRecords(profile)}).select("activities.topic activities.subject activities.date activities.actualMinutes").lean();
   const today=dateKey(), start=new Date(Date.parse(today)-6*day).toISOString().slice(0,10);
   let minutes=0;
