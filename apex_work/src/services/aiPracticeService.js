@@ -1,3 +1,5 @@
+import {enabled as diagnosticsEnabled} from "./topicDiagnostics.js";
+import { bankAssessments, bankQuestions, ensureApproved } from "./assessmentBank.js";
 import {grade} from "./practiceGrading.js";
 import {recordTopicAssessmentReady} from "./activityService.js";
 import {completeAI} from "./aiRouter.js";
@@ -122,13 +124,13 @@ async function planRevision(user,scope,plan){
  const programme=profileProgramme(scope.profile);
  const draft=await AIPractice.findOne(query);
  if(draft){
-   if(sameUnits(draft.coverageUnits,units))return publicAttempt(draft);
+   if(sameUnits(draft.coverageUnits,units)){await ensureApproved(scope,draft.questions);return publicAttempt(draft);}
    await AIPractice.updateOne({...query,_id:draft._id},{$set:{generationStatus:"cancelled"}});
  }
  const ready=await AIPractice.findOne({...query,generationStatus:"ready",submittedAt:{$exists:false}}).sort({createdAt:-1});
- if(ready && sameUnits(ready.coverageUnits,units))return publicAttempt(ready);
+ if(ready && sameUnits(ready.coverageUnits,units)){await ensureApproved(scope,ready.questions);return publicAttempt(ready);}
  try{
-   return publicAttempt(await AIPractice.create({...query,programme,coverageUnits:units,questions:[]}));
+   return publicAttempt(await AIPractice.create({...query,programme,bankMode:bankAssessments(),coverageUnits:units,questions:[]}));
  }catch(error){
    if(error.code!==11000)throw error;
    const current=await AIPractice.findOne(query);
@@ -158,18 +160,18 @@ export async function createPractice(user,{planId,activityId,mode,revisionScope}
   const topic=context[0];
   const query={user,plan:plan._id,activity:activityId,mode:"objective",generationStatus:"generating"};
   let draft=await AIPractice.findOne(query);
-  if(!draft){const ready=await AIPractice.findOne({user,plan:plan._id,activity:activityId,mode:"objective",topicId:topic.topicId,generationStatus:"ready",submittedAt:{$exists:false}}).sort({createdAt:-1});if(ready&&profileProgramme(ready)===programme)return {...publicAttempt(ready),resumed:true};}
+  if(!draft){const ready=await AIPractice.findOne({user,plan:plan._id,activity:activityId,mode:"objective",topicId:topic.topicId,generationStatus:"ready",submittedAt:{$exists:false}}).sort({createdAt:-1});if(ready&&profileProgramme(ready)===programme){await ensureApproved(scope,ready.questions);return {...publicAttempt(ready),resumed:true};}}
 
   if(draft && (profileProgramme(draft)!==programme || String(draft.topicId)!==topic.topicId)){await AIPractice.updateOne({_id:draft._id,user,generationStatus:"generating"},{$set:{generationStatus:"cancelled"}});draft=null;}
   if(!draft){
-   try{draft=await AIPractice.create({...query,programme,topicId:topic.topicId,subject:topic.subject,topicName:topic.topic,generationTopic:{topic:topic.topic,description:topic.description||"",difficulty:topic.difficulty||"medium",topicId:topic.topicId,subject:topic.subject},coverageUnits:coverageUnits(topic),questions:[]});}
+   try{draft=await AIPractice.create({...query,programme,bankMode:bankAssessments(),topicId:topic.topicId,subject:topic.subject,topicName:topic.topic,generationTopic:{topic:topic.topic,description:topic.description||"",difficulty:topic.difficulty||"medium",topicId:topic.topicId,subject:topic.subject},coverageUnits:coverageUnits(topic),questions:[]});}
    catch(e){if(e.code!==11000)throw e;draft=await AIPractice.findOne(query);if(!draft||profileProgramme(draft)!==programme||String(draft.topicId)!==topic.topicId)throw new AppError("Study activity changed. Start a new assessment.",409);}
   }
   return publicAttempt(draft);
  }
  const progress=await TopicProgress.find({user,topic:{$in:context.map(x=>x.topicId)}}).lean();
  const count=5;
- const questions=[];
+ const questions=bankAssessments()?await bankQuestions(user,scope,context,"revision"):[];
  let lastError;
  for(let attempt=0;attempt<6 && questions.length<count;attempt++){
   const missing=Math.min(attempt && lastError ? 3 : 5,count-questions.length);
@@ -206,6 +208,7 @@ export async function submitPractice(user,id,answers){
  for(const q of a.questions)requireTopic(scope,q.topicId);
  if(a.generationStatus==="generating"||a.generationStatus==="cancelled")throw new AppError("Wait for all the questions to load before submitting.",409);
  if(a.submittedAt)throw new AppError("Assessment already submitted",409);
+ await ensureApproved(scope,a.questions);
  const score=grade(a.questions,answers);
  // Compare-and-set prevents two simultaneous requests from overwriting the same attempt.
  const saved=await AIPractice.findOneAndUpdate(
@@ -214,7 +217,13 @@ export async function submitPractice(user,id,answers){
   {new:true,runValidators:true}
  );
  if(!saved)throw new AppError("Assessment already submitted",409);
- return {score,total:a.questions.length,percentage:Math.round(score/a.questions.length*100),review:a.questions.map((q,i)=>({text:q.text,selectedIndex:answers[i],correctIndex:q.correctIndex,correct:answers[i]===q.correctIndex,explanation:q.explanation,objective:q.objective}))};
+ const retests=new Map();
+ if(a.mode==="revision" && diagnosticsEnabled()){
+   for(const [i,q] of a.questions.entries()){
+     if(q.correctIndex!==answers[i] && q.bankId)retests.set(String(q.topicId),q.topicName);
+   }
+ }
+ return {retests:[...retests].map(([topicId,name])=>({topicId,name})),score,total:a.questions.length,percentage:Math.round(score/a.questions.length*100),review:a.questions.map((q,i)=>({text:q.text,selectedIndex:answers[i],correctIndex:q.correctIndex,correct:answers[i]===q.correctIndex,explanation:q.explanation,objective:q.objective}))};
 }
 export async function practiceHistory(user,planId){await planFor(user,planId);const attempts=await AIPractice.find({user,plan:planId}).sort({createdAt:-1}).limit(20);const scope=await studentScope(user);return attempts.filter(a=>a.submittedAt || (profileProgramme(a)===profileProgramme(scope.profile) && (!a.topicId || scope.topics.has(String(a.topicId))) && a.questions.every(q=>scope.topics.has(String(q.topicId))))).map(a=>({id:a._id,mode:a.mode,score:a.score,total:a.questions.length,submittedAt:a.submittedAt,createdAt:a.createdAt}));}
 
@@ -241,6 +250,7 @@ async function generateCoverageBatch(user,id){
   if(!draft.coverageUnits.length || !sameUnits(draft.coverageUnits,planRevisionUnits(scope,plan)))
     throw new AppError("The activities changed. Start revision again.",409);
  }else requireTopic(scope,draft.topicId,draft.subject);
+ await ensureApproved(scope,draft.questions);
  if(draft.generationStatus!=="generating")return publicAttempt(draft);
  const batch=coverageBatch(draft.coverageUnits,draft.questions);
  if(!batch.length)throw new AppError("This test couldn’t be prepared. Start a new one.",409);
@@ -248,6 +258,11 @@ async function generateCoverageBatch(user,id){
  const progress=revision?null:await TopicProgress.findOne({user,topic:draft.topicId}).lean();
  const topic=draft.generationTopic;
  const topics=revision ? topicContext(scope,[...new Set(batch.map(unit=>unit.kind))]) : [topic];
+ let accepted;
+ if(draft.bankMode){
+   accepted=await bankQuestions(user,scope,topics,revision?"revision":"practice",batch,
+     revision?scopedPlan(scope,plan.toObject()).activities:[]);
+ }else{
  const previous=draft.questions.map(q=>({text:q.text}));
  const extract=raw=>{
   const candidates=[];collectQuestions(raw,100,topics,candidates);
@@ -265,7 +280,8 @@ async function generateCoverageBatch(user,id){
     steps:unit.context.split(" · ").slice(2)
   })) : batch,learnerUnderstanding:progress?.understanding,learnerGoal:profile?.goal,avoidRepeating:previous.slice(-15).map(q=>q.text)})}
  ],(_,raw)=>{const accepted=extract(raw);const missing=uncoveredUnits(batch,accepted);return !missing.length?true:batch.length-missing.length;});
- const accepted=extract(completion.choices[0].message.content);
+ accepted=extract(completion.choices[0].message.content);
+ }
  if(!accepted.length)throw new AppError("No valid coverage questions generated. Retry this section.",503,"AI_INVALID_RESPONSE");
  const currentScope=await studentScope(user);
  if(!sameAcademicSelection(profile,currentScope.profile))throw new AppError("Academic profile changed. Retry from your current study plan.",409);

@@ -40,7 +40,7 @@ export function EvidenceMetrics({e,stats}){
  if(!e.topics)return <EvidenceNotice e={e}/>;
  return <div className="dashboard-metrics">
  {e.programme==="oau_jupeb"&&<Metric label="Lecturer coverage" value={stats.syllabus.covered+"/"+stats.syllabus.total} detail="Course topics taught"/>}
- <Metric label="Topics assessed" value={e.tested+"/"+e.topics.length} detail="With fresh diagnostic answers"/>
+ <Metric label="Topics assessed" value={e.tested+"/"+e.topics.length} detail="With fresh approved questions"/>
  <Metric label="Demonstrated" value={e.demonstrated} detail="Supported by repeated evidence"/>
  <Metric label="Needs practice" value={e.weak.length} detail="Based on independent answers"/>
  <Metric label="Review due" value={e.due.length} detail="Ready for a retention check"/>

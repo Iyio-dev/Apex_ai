@@ -1,3 +1,5 @@
+import { bankAssessments, bankQuestions, ensureApproved } from "./assessmentBank.js";
+import {scopedPlan} from "./studentScope.js";
 import {loadTopicEvidence} from "./learningData/loadEvidence.js";
 import {evidencePriority} from "./learningData/topicEvidence.js";
 import {publicDaily,dailyReview} from "./dailyReview.js";
@@ -57,17 +59,21 @@ async function generateDaily(user,day,requestId,scope){
  let record=await Assessment.findOne({user,day});
  if(record){
   if(!dailyForScope(scope,record))throw assessmentFromPreviousSelection();
+  if(!record.submittedAt)await ensureApproved(scope,record.generatedQuestions);
   return publicDaily(record);
  }
  const [progress,plans]=await Promise.all([
   TopicProgress.find({user}).lean(),StudyPlan.find({user,...programmeRecords(profile)}).sort({createdAt:-1}).limit(5).lean()
  ]);
- const evidence=await loadTopicEvidence(user,eligible);
- const topics=selectDailyTopics({profile,syllabuses,progress,plans,evidence});
+ const bank=bankAssessments();
+ const evidence=bank?new Map():await loadTopicEvidence(user,eligible);
+ const topics=selectDailyTopics({profile,syllabuses,progress,plans,evidence},bank?Infinity:5);
  if(!topics.length)throw new AppError("There are no topics for your subjects yet. Check your academic profile.",409);
 
 
- const generated=[];let lastError;
+ const focus=bank && plans.length?scopedPlan(scope,plans[0]).activities.filter(a=>a.status!=="skipped"):[];
+ const generated=bank?await bankQuestions(user,scope,topics,"daily",null,focus):[];
+ let lastError;
  for(let attempt=0;attempt<3 && generated.length<5;attempt++){
   const count=Math.min(lastError?3:5,5-generated.length);
   const started=Date.now();
@@ -97,7 +103,7 @@ async function generateDaily(user,day,requestId,scope){
  const currentScope=await studentScope(user);
  if(!sameAcademicSelection(profile,currentScope.profile)||!scopedAssessment(currentScope,{generatedQuestions:questions}))throw new AppError("Subject selection changed. Please request a new assessment.",409);
  let created=false;
- try{record=await Assessment.create({user,day,programme,source:"ai",generatedQuestions:questions});created=true;}
+ try{record=await Assessment.create({user,day,programme,source:bank?"hybrid":"ai",generatedQuestions:questions});created=true;}
  catch(e){if(e.code!==11000)throw e;record=await Assessment.findOne({user,day});}
  if(!dailyForScope(await studentScope(user),record))throw assessmentFromPreviousSelection();
  if(created)await recordDailyCreated(user,requestId);
@@ -109,6 +115,7 @@ export async function submit(user,{answers}){
  if(!dailyForScope(await studentScope(user),record))throw assessmentFromPreviousSelection();
  if(record.submittedAt)throw new AppError("Already submitted",409);
  const qs=record.generatedQuestions;
+ if(qs.some(q=>q.bankId))await ensureApproved(await studentScope(user),qs);
  if(qs.length!==5||answers.length!==5||new Set(answers.map(a=>a.question)).size!==5||answers.some(a=>!/^[0-4]$/.test(a.question)))throw new AppError("Submit answers for all five questions",400);
  const ordered=[...answers].sort((a,b)=>Number(a.question)-Number(b.question));
  const results=ordered.map((a,i)=>{const index=qs[i].options.findIndex(o=>o.trim()===a.answer.trim());if(index<0)throw new AppError("Choose one of the answers shown.",400);return {question:a.question,answer:a.answer,correct:index===qs[i].correctIndex};});

@@ -157,3 +157,5 @@ Built optional syllabus tests on Phase 3. Verified 154 unit tests, 23 local inte
 Phase 5 evidence API implemented behind a disabled flag. No testing, production queries, migrations or data edits. Owner handles review. Next is Phase 6, skipping 5B.
 
 Phase 6 code added across syllabus, dashboard and progress. Tests and review deferred to the owner. No data operations or environment changes.
+
+Phase 7 code added. Owner handles testing and review, especially limited inventory, resumed batches and programme changes. No live data access or flag changes. Next is Phase 8.

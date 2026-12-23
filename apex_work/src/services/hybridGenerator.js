@@ -65,7 +65,7 @@ export async function inventory(scope, spec, ids) {
 }
 
 // Read just exposure identifiers and stems, never answers or student performance.
-async function previous(user, profile, topics) {
+export async function previous(user, profile, topics) {
   const seen = new Set();
   const filter = { user, ...programmeRecords(profile) };
   for (const [model, path] of [
@@ -86,7 +86,7 @@ async function previous(user, profile, topics) {
       .select(
         [
           path + ".topicId",
-          path + ".text",
+          path + ".text", path+".bankFamily", path+".bankWording", path+".bankId",
           ...(model === Assessment ? ["questionIds"] : ["mode"]),
         ].join(" "),
       )
@@ -97,6 +97,7 @@ async function previous(user, profile, topics) {
       record[path]?.forEach((q, i) => {
         const topic = String(q.topicId);
         if (!topics.includes(topic)) return;
+        for(const key of [q.bankFamily,q.bankWording,q.bankId]) if(key)seen.add(key);
         seen.add(questionKey(record.mode ?? "daily", record._id, i));
         if (typeof q.text === "string")
           seen.add(stemKey({ topic, text: q.text }));
