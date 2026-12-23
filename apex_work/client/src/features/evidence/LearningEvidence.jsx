@@ -1,0 +1,85 @@
+import React,{useEffect,useState} from "react";
+import {Link} from "react-router-dom";
+import {api,errorText} from "../../api";
+import {Metric} from "../../components/ui/Metric";
+
+const labels={not_tested:"Not tested",insufficient_evidence:"More evidence needed",needs_practice:"Needs practice",recheck:"Review due",developing:"Developing",demonstrated:"Demonstrated"};
+const actions={revise:"Revise",test_untested:"Test an uncovered area",collect_evidence:"Try more questions",delayed_check:"Check again after a few days"};
+const sources={daily:"Daily assessment",objective:"Topic practice",revision:"Revision",diagnostic:"Topic test"};
+const date=value=>new Date(value).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+
+export function useEvidence(){
+ const [state,set]=useState({loading:true});
+ const [tick,reload]=useState(0);
+ useEffect(()=>{
+   let alive=true;
+   const controller=()=>reload(n=>n+1);
+   set({loading:true});
+   api("/academic/evidence").then(data=>{
+     if(!alive)return;
+     const rows=data.topics;
+     set({...data,byId:new Map(rows.map(t=>[t.topicId,t])),
+       tested:rows.filter(t=>t.independent.answered>0).length,
+       demonstrated:rows.filter(t=>t.mastery==="demonstrated").length,
+       weak:rows.filter(t=>t.mastery==="needs_practice"),
+       due:rows.filter(t=>t.reviewDue)});
+   }).catch(e=>{if(alive)set(e.status===404?{legacy:true}:{error:errorText(e)})});
+   window.addEventListener("focus",controller);
+   return ()=>{alive=false;window.removeEventListener("focus",controller)};
+ },[tick]);
+ return {...state,retry:()=>reload(n=>n+1)};
+}
+
+export function EvidenceNotice({e}){
+ if(e.loading)return <p role="status" className="muted">Loading learning progress…</p>;
+ if(e.error)return <div role="alert" className="workspace-error">Learning progress unavailable. {e.error} <button className="underline" onClick={e.retry}>Retry</button></div>;
+ return null;
+}
+
+export function EvidenceMetrics({e,stats}){
+ if(!e.topics)return <EvidenceNotice e={e}/>;
+ return <div className="dashboard-metrics">
+ {e.programme==="oau_jupeb"&&<Metric label="Lecturer coverage" value={stats.syllabus.covered+"/"+stats.syllabus.total} detail="Course topics taught"/>}
+ <Metric label="Topics assessed" value={e.tested+"/"+e.topics.length} detail="With fresh diagnostic answers"/>
+ <Metric label="Demonstrated" value={e.demonstrated} detail="Supported by repeated evidence"/>
+ <Metric label="Needs practice" value={e.weak.length} detail="Based on independent answers"/>
+ <Metric label="Review due" value={e.due.length} detail="Ready for a retention check"/>
+ <Metric label="Study time" value={e.minutes+" min"} detail="Sessions scheduled in the last 7 days"/>
+ <Metric label="Latest daily score" value={stats.recentScores?.length?stats.recentScores[0].score+"/"+stats.recentScores[0].total:"—"} detail={stats.recentScores?.[0]?.day||"No recent submissions"}/>
+ </div>
+}
+
+export function TopicEvidence({topic:t,diagnostics}){
+ if(!t)return null;
+ const latest=t.latest;
+ return <div className="space-y-2 text-sm mt-2 min-w-0 [overflow-wrap:anywhere]">
+ <strong>{labels[t.mastery]}{t.reviewDue&&t.mastery!=="recheck"?" · Review due":""}</strong>
+ {latest&&<>
+ <p>{sources[latest.source]} · {latest.correct}/{latest.answered} · {date(latest.at)}</p>
+ <p className="muted">Evidence confidence · {t.confidence} · {t.independent.answered} independent answers</p>
+ <details><summary className="cursor-pointer font-semibold">Evidence and history</summary>
+ <p>{t.coverage.total===null?"Objective coverage unknown":t.coverage.tested+" of "+t.coverage.total+" objectives assessed"}</p>
+ <p>{t.attempts} attempts · {t.repeated} repeated answers · {t.unverified} unverified answers</p>
+ {t.bySubtopic.map(r=><p key={r.name}>{r.name} · {r.correct}/{r.answered}</p>)}
+ {t.history.map((r,i)=><p key={i}>{date(r.at)} · {sources[r.source]} · {r.correct}/{r.answered}</p>)}
+ </details>
+ <p>{actions[t.next.action]}{t.next.objective?" · "+t.next.objective:""}</p>
+ </>}
+ {diagnostics&&<Link className="workspace-link" to={"/syllabus/test/"+t.topicId}>{t.bySource.some(r=>r.name==="diagnostic")?"Retake or review":"Test your understanding"}</Link>}
+ </div>
+}
+
+export function EvidenceList({e,compact=false}){
+ const [filter,setFilter]=useState("all");
+ if(!e.topics)return null;
+ const priority=[...new Set([...e.weak,...e.due])];
+ const rows=compact?priority.slice(0,3):filter==="weak"?e.weak:filter==="due"?e.due:filter==="new"?e.topics.filter(t=>!t.answered):e.topics;
+ if(compact&&!rows.length)return null;
+ return <section className="panel space-y-3">
+ <div className="flex flex-wrap gap-2 justify-between items-center"><h3 className="font-bold text-lg">{compact?"What to revisit":"Topic progress"}</h3>
+ {!compact&&<select className="field w-auto" aria-label="Filter topics" value={filter} onChange={event=>setFilter(event.target.value)}>
+ <option value="all">All topics</option><option value="weak">Needs practice</option><option value="due">Review due</option><option value="new">Not tested</option></select>}</div>
+ {!rows.length&&<p className="muted">No topics in this group.</p>}
+ {rows.map(t=><article key={t.topicId} className="py-2"><h4 className="font-semibold">{t.subject} · {t.name}</h4><TopicEvidence topic={t} diagnostics={e.diagnostics}/></article>)}
+ </section>
+}

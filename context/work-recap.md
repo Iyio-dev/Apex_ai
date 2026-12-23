@@ -155,3 +155,5 @@ Implemented the disabled-by-default hybrid API. Passed 154 unit tests, 22 isolat
 Built optional syllabus tests on Phase 3. Verified 154 unit tests, 23 local integration tests, syntax checks and client build. Chromium at 360 and 1280 pixels exercised a synthetic student flow with save, reload, resume, 5/6 marking, history, a two-question retake and exhaustion. Production data and flags remain unchanged. Next is Phase 5 evidence design and implementation.
 
 Phase 5 evidence API implemented behind a disabled flag. No testing, production queries, migrations or data edits. Owner handles review. Next is Phase 6, skipping 5B.
+
+Phase 6 code added across syllabus, dashboard and progress. Tests and review deferred to the owner. No data operations or environment changes.
