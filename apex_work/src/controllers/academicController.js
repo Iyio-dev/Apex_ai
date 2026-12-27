@@ -25,7 +25,7 @@ export const analyze = handle(async (req) => {
       programme: programmeLabel(profile.programme), subjects: profile.subjects, goal: profile.goal,
       weeklyHours: profile.weeklyHours, strengths: profile.strengths, weaknesses: profile.weaknesses,
     },
-    statistics: await s.stats(req.user._id,profile).then(({topicMastery, ...summary}) => ({
+    statistics: await s.stats(req.user._id,profile).then(({topicMastery, programme, ...summary}) => ({
       ...summary, topicMastery: topicMastery.map(({understanding, lectureCovered}) => ({understanding, lectureCovered})),
     })),
   });

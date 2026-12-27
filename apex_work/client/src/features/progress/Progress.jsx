@@ -1,16 +1,72 @@
-import {useEvidence,EvidenceMetrics,EvidenceList} from "../evidence/LearningEvidence";
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, GraduationCap, Brain, ArrowRight, Target } from 'lucide-react';
+import { ArrowRight, CalendarDays, ClipboardCheck } from 'lucide-react';
+import { useEvidence, EvidenceList, EvidenceNotice } from '../evidence/LearningEvidence';
 import { ApexLoader } from '../../components/ui/ApexLoader';
-import { useLoad } from '../../hooks/useLoad';
 import { Header } from '../../components/ui/Header';
-import { Metric } from '../../components/ui/Metric';
+import { useLoad } from '../../hooks/useLoad';
 import { prettyDate } from '../../lib/format';
-const percent=(n,d)=>d>0?Math.max(0,Math.min(100,Math.round(n/d*100))):0;
-function ProgressBar({label,value,detail}){return <div className="progress-item"><div className="flex justify-between gap-2 font-semibold text-sm"><span>{label}</span><span>{value}%</span></div><div className="workspace-progress" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}><span style={{width:`${value}%`}}/></div><p className="muted">{detail}</p></div>}
-export function Progress(){
- const evidence=useEvidence();
- const {data,error,loading,refresh}=useLoad('/academic/statistics');
- return <><Header title="Your learning progress" subtitle={evidence.legacy?"Compare your topic ratings and assessment scores.":"Track assessed topics, study time and review needs."}/>{error&&<div className="workspace-error" role="alert">{error} <button onClick={refresh} className="underline font-semibold">Try again</button></div>}{loading?<ApexLoader message="Loading your progress"/>:data&&<div className="dashboard-flow">{evidence.legacy?<div className="dashboard-metrics"><Metric label="Lecturer coverage" value={`${data.syllabus.percent}%`} detail={`${data.syllabus.covered} of ${data.syllabus.total} course topics`} Icon={BookOpen}/><Metric label="Topics you track" value={`${data.learning?.tracked??0}/${data.learning?.total??data.syllabus.total}`} detail="Topics with saved ratings" Icon={GraduationCap}/><Metric label="Confident topics" value={data.learning?.mastered??0} detail="Rated 4 or 5 out of 5" Icon={Brain}/><Metric label="Latest daily score" value={data.recentScores?.[0]?`${data.recentScores[0].score}/${data.recentScores[0].total}`:'—'} detail="Most recent completed daily assessment" Icon={Target}/></div>:<><EvidenceMetrics e={evidence} stats={data}/><EvidenceList e={evidence} /></>}<div className="dashboard-columns"><section className="panel"><h3 className="font-bold text-lg">Learning milestones</h3><p className="muted mb-5">Course coverage is separate from personal understanding.</p>{(evidence.legacy||evidence.programme==="oau_jupeb")&&<ProgressBar label="Lecturer coverage" value={percent(data.syllabus.covered,data.syllabus.total)} detail={`${data.syllabus.covered} covered topics`}/>}<ProgressBar label="Study sessions completed" value={percent(data.activities.completed,data.activities.planned??data.activities.total)} detail={`${data.activities.completed} sessions marked complete`}/>{(evidence.legacy)&&<ProgressBar label="Confidence across tracked topics" value={percent(data.learning?.mastered??0,data.learning?.tracked??0)} detail={`${data.learning?.mastered??0} topics rated 4 or 5 out of 5`}/>}<Link className="workspace-link" to="/syllabus">Review your topics <ArrowRight size={15}/></Link></section><section className="panel"><h3 className="font-bold text-lg">Recent daily assessment scores</h3><p className="muted mb-4">Your latest scores appear first.</p>{data.recentScores?.length?data.recentScores.map((r,i)=><ProgressBar key={`${r.day}-${i}`} label={`${prettyDate(r.submittedAt||r.day)} · ${r.score}/${r.total}`} value={percent(r.score,r.total)} detail="Correct answers"/>):<div className="workspace-empty"><Target size={28}/><p className="font-semibold">No assessments submitted yet</p><p className="muted">Finish a daily assessment to see your score here.</p></div>}<Link className="btn mt-4 w-full" to="/assessment">Open assessment history <ArrowRight size={16} className="ml-2"/></Link></section></div><Link className="workspace-link" to="/activity">See your activity timeline <ArrowRight size={16}/></Link></div>}</>;
+import { ProgressCards } from './ProgressCards';
+
+function ProgressBar({ label, count, total }) {
+  const value = total ? Math.round(count / total * 100) : 0;
+  return (
+    <div className="progress-item">
+      <div className="progress-bar-label">
+        <span>{label}</span>
+        <strong>{count}/{total}</strong>
+      </div>
+      {total > 0 && <div className="workspace-progress" role="progressbar" aria-label={label}
+        aria-valuenow={value} aria-valuetext={`${count} of ${total}`}>
+        <span style={{ width: `${value}%` }} />
+      </div>}
+    </div>
+  );
+}
+
+export function Progress() {
+  const evidence = useEvidence();
+  const { data, error, loading, refresh } = useLoad('/academic/statistics');
+  const planned = data?.activities.planned ?? data?.activities.total;
+  const scores = data?.recentScores?.filter(score => score.total > 0) ?? [];
+
+  return (
+    <>
+      <Header title="Your learning progress" subtitle="Review completed sessions, logged study time and assessment results." />
+      {error && <div className="workspace-error" role="alert">
+        {error} <button onClick={refresh} className="underline font-semibold">Try again</button>
+      </div>}
+      {loading ? <ApexLoader message="Loading your progress" /> : data && (
+        <div className="dashboard-flow">
+          <ProgressCards stats={data} evidence={evidence} />
+          <EvidenceNotice e={evidence} />
+          <div className="dashboard-columns progress-details">
+            <section className="panel study-panel">
+              <div className="study-panel-heading">
+                <span className="activity-symbol"><CalendarDays size={21} aria-hidden="true" /></span>
+                <h3>Study plan progress</h3>
+              </div>
+              {planned ? (
+                <ProgressBar label="Sessions completed" count={data.activities.completed} total={planned} />
+              ) : <p className="muted my-4">Your session progress will appear after you create a study plan.</p>}
+              <Link className="workspace-link" to="/plans">View study plans <ArrowRight size={15} /></Link>
+            </section>
+            <section className="panel study-panel">
+              <div className="study-panel-heading">
+                <span className="activity-symbol activity-assessment"><ClipboardCheck size={21} aria-hidden="true" /></span>
+                <h3>Recent daily assessments</h3>
+              </div>
+              {scores.length ? scores.map(score => (
+                <ProgressBar key={score.day} label={prettyDate(score.submittedAt || score.day)}
+                  count={score.score} total={score.total} />
+              )) : <p className="muted my-4">Finish a daily assessment to see your score here.</p>}
+              <Link className="workspace-link" to="/assessment?tab=daily">Open daily assessment history <ArrowRight size={15} /></Link>
+            </section>
+          </div>
+          <EvidenceList e={evidence} />
+          <Link className="workspace-link" to="/activity">See your activity timeline <ArrowRight size={16} /></Link>
+        </div>
+      )}
+    </>
+  );
 }

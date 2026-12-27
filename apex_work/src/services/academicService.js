@@ -155,7 +155,10 @@ export const stats = async (user, selectedProfile) => {
  ]);
  const relevant=p?await findStudentSyllabuses(p):[];
  const scope=coveredScope(relevant);
- return buildLearningStatistics({relevantSyllabuses:relevant,topicProgress:prog.filter(p=>scope.topics.has(String(p.topic))),studyPlans:ps.map(p=>scopedPlan(scope,p)),assessments:assessments.filter(a=>scopedAssessment(scope,a))});
+ return {
+  ...buildLearningStatistics({relevantSyllabuses:relevant,topicProgress:prog.filter(p=>scope.topics.has(String(p.topic))),studyPlans:ps.map(p=>scopedPlan(scope,p)),assessments:assessments.filter(a=>scopedAssessment(scope,a))}),
+  programme: p ? profileProgramme(p) : null
+ };
 };
 export const dashboard = async user => {
  const today = dayKey();
