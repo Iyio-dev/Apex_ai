@@ -173,3 +173,5 @@ Student practice reads approved scoped inventory regardless of the hybrid assess
 Session chat uses the topicHelp router with server-scoped plan activities. The tab retains 12 turns per activity and sends three. Unknown overview responses count as missing information.
 
 Dashboard and Progress use the shared ProgressCards component. The statistics response includes the normalized profile programme so legacy mode can gate lecturer coverage. The AI overview prompt retains its previous statistics shape. Daily assessment history opens its own tab directly.
+
+Dashboard and Progress share the same metric removal. Session durations and progress statistics still use existing records and API contracts. Math formatting is applied at display time. New AI prompts use delimited LaTeX with JSON escaping. Plain text and malformed formulas remain readable, and KaTeX loads only when a formula is detected.

@@ -209,9 +209,16 @@ function History({ id }) {
                   <p>
                     <QuestionText>{r.text}</QuestionText>
                   </p>
-                  <p>{r.options?.join(" · ")}</p>
-                  <p>Key · {r.correctAnswer}</p>
-                  <p>{r.explanation}</p>
+                  <p>
+                    {r.options?.map((option, index) => (
+                      <React.Fragment key={index}>
+                        {index > 0 && " · "}
+                        <QuestionText>{option}</QuestionText>
+                      </React.Fragment>
+                    ))}
+                  </p>
+                  <p>Key · <QuestionText>{r.correctAnswer}</QuestionText></p>
+                  <p><QuestionText>{r.explanation}</QuestionText></p>
                   <p>
                     {[
                       r.metadata?.objective,

@@ -1,3 +1,4 @@
+import { QuestionText } from '../../components/ui/QuestionText';
 import {overviewPrompts} from "../interview";
 import {useRetryDelay} from '../../hooks/useRetryDelay';
 import React, {useEffect,useState} from 'react';
@@ -40,12 +41,12 @@ export function Analysis(){
       Question {step+1} of {questions.length}
       <progress aria-label="Check-in progress" value={step+1} max={questions.length}/>
     </div>
-    <label htmlFor="overview-answer" className="block font-medium">{prompt?.question || question.question}</label>
+    <label htmlFor="overview-answer" className="block font-medium"><QuestionText>{prompt?.question || question.question}</QuestionText></label>
     <textarea id="overview-answer" className="w-full rounded-lg border p-3 bg-transparent" rows={3} disabled={busy} maxLength={limits[question.id]} value={answers[question.id]||''} onChange={e=>setAnswers(a=>({...a,[question.id]:e.target.value}))}/>
     <p className="muted text-sm">Choose an example or write your own answer.</p>
     <div className="grid gap-2 lg:grid-cols-3">{[...(prompt?.options || []), "I don't know"].map(example=>
       <button key={example} type="button" disabled={busy} className="btn-secondary overview-choice" aria-pressed={answers[question.id]===example}
-        onClick={()=>setAnswers(previous=>({...previous,[question.id]:example}))}>{example}</button>)}</div>
+        onClick={()=>setAnswers(previous=>({...previous,[question.id]:example}))}><QuestionText>{example}</QuestionText></button>)}</div>
     {question.id==='availableTime' && <fieldset className="space-y-2">
       <legend>Study times (optional)</legend>
       <p>Dates and times you enter here take priority over your notes.</p>
@@ -70,9 +71,9 @@ export function Analysis(){
    {overview.createdAt&&<p className="muted">Advice saved {new Date(overview.createdAt).toLocaleString("en-GB")}</p>}
    {(retry||busy)&&<p className="font-semibold">Previous overview</p>}
    {!!overview.routine?.length && <section className="panel space-y-3"><h2 className="font-bold">Your timed routine</h2>{overview.routine.map((line,index)=><p key={index}>{line}</p>)}</section>}
-   <div className="panel"><h2 className="font-bold mb-2">Study summary</h2><p>{overview.summary}</p></div>
-   <div className="grid md:grid-cols-2 gap-4">{sections.map(([key,title])=><section className="panel" key={key}><h2 className="font-bold text-lg mb-3">{title}</h2><div className="space-y-4">{(overview[key]||[]).map((item,i)=><article key={i} className="space-y-1"><h3 className="font-semibold">{item.action}</h3><p>{item.reason}</p><strong>What to try</strong>
-     <ol className="list-decimal pl-5 space-y-1">{[...new Set([item.firstStep,...(item.steps?.length?item.steps:followUp[key])])].map(step=><li key={step}>{step}</li>)}</ol><p className="muted text-sm"><strong>Evidence:</strong> {item.evidence}</p></article>)}</div></section>)}</div>
+   <div className="panel"><h2 className="font-bold mb-2">Study summary</h2><p><QuestionText>{overview.summary}</QuestionText></p></div>
+   <div className="grid md:grid-cols-2 gap-4">{sections.map(([key,title])=><section className="panel" key={key}><h2 className="font-bold text-lg mb-3">{title}</h2><div className="space-y-4">{(overview[key]||[]).map((item,i)=><article key={i} className="space-y-1"><h3 className="font-semibold"><QuestionText>{item.action}</QuestionText></h3><p><QuestionText>{item.reason}</QuestionText></p><strong>What to try</strong>
+     <ol className="list-decimal pl-5 space-y-1">{[...new Set([item.firstStep,...(item.steps?.length?item.steps:followUp[key])])].map(step=><li key={step}><QuestionText>{step}</QuestionText></li>)}</ol><p className="muted text-sm"><strong>Evidence:</strong> <QuestionText>{item.evidence}</QuestionText></p></article>)}</div></section>)}</div>
   </section>}
  </>;
 }

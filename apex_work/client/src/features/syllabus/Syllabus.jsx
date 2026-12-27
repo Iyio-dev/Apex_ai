@@ -1,3 +1,4 @@
+import { QuestionText } from '../../components/ui/QuestionText';
 import {useEvidence,EvidenceNotice,TopicEvidence} from "../evidence/LearningEvidence";
 import { ApexLoader } from "../../components/ui/ApexLoader";
 import React, { createContext, useContext, useEffect, useState } from "react";
@@ -96,15 +97,15 @@ export function Syllabus() {
                       className="panel flex flex-wrap justify-between gap-4"
                     >
                       <div className="flex-1 min-w-48">
-                        <h4 className="font-semibold">{t.name}</h4>{t.courseTitle && <p className="muted">{t.courseCode} · {t.courseTitle}</p>}
+                        <h4 className="font-semibold"><QuestionText>{t.name}</QuestionText></h4>{t.courseTitle && <p className="muted">{t.courseCode} · {t.courseTitle}</p>}
                         <p className="muted">
                           {t.description ||
                             `${t.difficulty || "medium"} difficulty · ${t.estimatedHours ?? 1} estimated hours`}
                         </p>
-                        {t.objectives?.length > 0 && <details className="mt-3" open><summary className="font-semibold">By the end of this topic, you should be able to:</summary><ul className="list-disc pl-5 mt-2">{t.objectives.map((o,i)=><li key={i}>{o}</li>)}</ul></details>}
+                        {t.objectives?.length > 0 && <details className="mt-3" open><summary className="font-semibold">By the end of this topic, you should be able to:</summary><ul className="list-disc pl-5 mt-2">{t.objectives.map((o,i)=><li key={i}><QuestionText>{o}</QuestionText></li>)}</ul></details>}
                         {t.predictedNext && <span className="syllabus-predicted">Upcoming · study ahead</span>}
                         {t.subtopics?.length > 0 && (
-                          <div className="mt-3 space-y-2">{t.subtopics.map((x,i)=><details key={x._id||i}><summary>{x.name}</summary><ul className="list-disc pl-5">{(x.objectives||[]).map((o,j)=><li key={j}>{o}</li>)}</ul></details>)}</div>
+                          <div className="mt-3 space-y-2">{t.subtopics.map((x,i)=><details key={x._id||i}><summary><QuestionText>{x.name}</QuestionText></summary><ul className="list-disc pl-5">{(x.objectives||[]).map((o,j)=><li key={j}><QuestionText>{o}</QuestionText></li>)}</ul></details>)}</div>
                         )}
                       </div>
                       <div className="flex flex-wrap gap-4 items-center">

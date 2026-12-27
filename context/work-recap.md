@@ -178,3 +178,7 @@ Implemented activity chat and explicit unknown answers. Client build and 169 Nod
 ### Student dashboard and progress card redesign
 
 Implemented the dashboard and Progress redesign in the repository workspace. Existing learning statistics and curriculum-scope tests passed. The client production build passed. No production deployment was performed.
+
+### Progress cards and equation rendering
+
+Removed the shared logged-study-time card and added KaTeX to generated guidance and question views. Verified the client build, API tests, and rendered HTML and MathML for representative equations. Live provider output and mobile browser layout remain unverified.
