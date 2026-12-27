@@ -9,12 +9,22 @@ const bareCommand = String.raw`\\(?:(?:dfrac|tfrac|frac|binom)${group}${group}|s
 const bareScript = String.raw`\b(?:[A-Za-z]|\d+(?:\.\d+)?)(?:[\^_](?:${group}|-?\d+|[A-Za-z]))+(?!\w)`;
 const legacyScript = new RegExp(String.raw`${group}|([\^_])(-?\d+)`, 'g');
 const formulas = new RegExp(
-  String.raw`(?<!\\)(?:\$\$([^$]+)\$\$|\\\[((?:(?!\\\[)[\s\S])+?)\\\]|\\\(((?:(?!\\\()[\s\S])+?)\\\)|\$(?!\$|\s)((?:\\.|[^$\n])+?)\$(?!\$|\d)|(${bareCommand}|${bareScript}))`,
+  String.raw`(?<!\\)(?:\$\$([^$]+)\$\$|\\\[((?:(?!(?<!\\)\\\[)[\s\S])+?)\\\]|\\\(((?:(?!\\\()[\s\S])+?)\\\)|\$(?!\$|\s)((?:\\.|[^$\n])+?)\$(?!\$|\d)|(${bareCommand}|${bareScript}))`,
   'g',
 );
 
+// Repair mixed JSON escaping. Preserve row breaks and spacing in environments.
+function repairDelimiters(text) {
+  return text.replace(/(?<!\\)\\\\(?=[()[\]])(?!\[[\d.]+(?:pt|em|ex|mm|cm)\])/g, '\\');
+}
+
+function repairCommands(value) {
+  if (/\\begin\s*\{/.test(value)) return value;
+  return value.replace(/(?<!\\)\\\\(?=[a-zA-Z,;!])/g, '\\');
+}
+
 export const QuestionText = memo(function QuestionText({children}) {
-  const text = String(children ?? '');
+  const text = repairDelimiters(String(children ?? ''));
   const parts = [];
   let end = 0;
   for (const match of text.matchAll(formulas)) {
@@ -28,7 +38,7 @@ export const QuestionText = memo(function QuestionText({children}) {
     const codeWrapped = match.index > end && text[match.index - 1] === '`' && text[after] === '`';
     parts.push(text.slice(end, match.index - Number(codeWrapped)));
     parts.push(<Suspense key={match.index} fallback={expression}>
-      <MathFormula expression={expression} display={dollars != null || brackets != null} />
+      <MathFormula expression={repairCommands(expression)} display={dollars != null || brackets != null} />
     </Suspense>);
     end = after + Number(codeWrapped);
   }

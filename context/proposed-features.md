@@ -714,3 +714,8 @@ Completed in the feature branch. The chart remains separate.
 Remove the study-time metric from Dashboard and Progress. Use a shared KaTeX renderer for generated questions, answers, explanations, and AI guidance. Improve handling of legacy equations and malformed fragments.
 
 **Status** — Implemented and verified locally with build and regression checks.
+
+### Physics chat and math rendering follow-up
+Guard against confusing total and vertical speed at the peak. Repair inconsistent LaTeX escaping and verify the student flow before and after release.
+
+Implementation complete. Added regression tests for peak motion, mixed JSON escaping and aligned rows.

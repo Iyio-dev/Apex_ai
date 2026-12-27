@@ -164,3 +164,5 @@ Each plan activity has AI chat with follow-ups and a clear button. Each overview
 The dashboard prioritizes today's unfinished study sessions and daily assessment state. The progress snapshot uses scoped study-plan completions and daily results. Progress shows topic evidence when enabled and self-ratings when the evidence endpoint is disabled. Lecturer coverage appears only for OAU JUPEB.
 
 KaTeX renders math in student assessment questions and reviews, study sessions and chat, topic help, syllabus details, AI Overview, dashboard advice, and question moderation views. The Dashboard and Progress cards omit logged study minutes.
+
+Study chat and topic help distinguish vertical velocity from total speed at the highest point. Shared equation rendering handles mixed single and double delimiter escaping.
