@@ -723,3 +723,11 @@ Implementation complete. Added regression tests for peak motion, mixed JSON esca
 Follow-up from live verification: keep numeric horizontal speeds in peak-motion answers and preserve correct component explanations.
 
 Peak speed follow-up complete. Added numeric and signed component tests.
+
+Handle missing opening backslashes observed in vertical launch calculations. Preserve ordinary parenthetical text.
+
+Completed the missing delimiter follow-up with tests for plain equations and prose.
+
+Repair JSON control characters in delimited math after the live provider emitted form feeds for fractions.
+
+Completed control-character recovery with explicit fraction and multiplication cases.

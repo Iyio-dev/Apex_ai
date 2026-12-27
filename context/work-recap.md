@@ -186,3 +186,7 @@ Removed the shared logged-study-time card and added KaTeX to generated guidance 
 Physics chat and math follow-up implemented. Passed 172 server tests, two client tests and the release build. Mobile Chromium replay of prior live responses rendered 14 formulas with no visible raw commands. Verify new provider turns after release.
 
 Follow-up release: corrected numerical peak-speed answers. 173 server tests passed, including signed values. No schema or client change.
+
+Added coverage for partially escaped unit substitutions and plain parenthetical equations. Client tests and production build passed.
+
+Added tests for JSON-decoded fraction commands, theta and multiplication. Client suite and build pass.
