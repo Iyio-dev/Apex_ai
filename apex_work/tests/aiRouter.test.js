@@ -84,3 +84,30 @@ test('ten mock study-plan assessments each deliver two validated five-question b
  }
  assert.equal(next,100);
 });
+
+test('feature order uses approved JSON providers and falls through on outage',async()=>{
+ const calls=[];
+ const router=run(async(url,opts)=>{
+   const body=JSON.parse(opts.body);
+   calls.push([new URL(url).host,body.model,body.max_completion_tokens??body.max_tokens]);
+   assert.equal(body.response_format.type,'json_object');
+   assert.equal(body.options,undefined);
+   return calls.length===1?bad(503):ok();
+ },{AI_PROVIDER_ORDER_ANALYSIS:'openai,xai',AI_APPROVED_PROVIDERS:'openai,xai',
+    OPENAI_API_KEY:'mock',OPENAI_MODEL:'first',XAI_API_KEY:'mock',XAI_MODEL:'second'});
+ await complete(router);
+ assert.deepEqual(calls,[['api.openai.com','first',100],['api.x.ai','second',100]]);
+});
+
+test('Groq outage falls through Cloudflare to Cohere',async()=>{
+ const hosts=[];
+ const router=run(async(url,opts)=>{
+   hosts.push(new URL(url).hostname);
+   if(hosts.length<3)return bad(503);
+   assert.equal(JSON.parse(opts.body).model,'command-a-03-2025');
+   return ok();
+ },{AI_PROVIDER_ORDER:'groq,cloudflare,cohere',AI_APPROVED_PROVIDERS:'groq,cloudflare,cohere',
+ COHERE_API_KEY:'mock',COHERE_MODEL:'command-a-03-2025'});
+ await complete(router);
+ assert.deepEqual(hosts,['api.groq.com','api.cloudflare.com','api.cohere.ai']);
+});
