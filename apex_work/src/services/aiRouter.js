@@ -37,6 +37,12 @@ function bodyFor(provider,feature,maxTokens,messages,relaxed=false){
  }
  // Only send parameters supported by the specific provider. The application
  // validates the output even when the upstream model has no JSON mode.
+ if(feature==='topicHelp'){
+  const format=' Return only one JSON object shaped like {"explanation":"A short explanation in words","check":"A practice question"}. Both values must be nonempty strings, including numerical answers. No markdown or nested fields.';
+  messages=messages[0]?.role==='system'
+   ? [{...messages[0],content:messages[0].content+format},...messages.slice(1)]
+   : [{role:'system',content:format.trim()},...messages];
+ }
  const body={model,messages,stream:false,max_tokens:Math.min(maxTokens,4096),temperature:0.2};
  // JSON mode is supported by the default Cloudflare model; other model
  // overrides use prompt-guided JSON with the same application validation.
@@ -125,7 +131,16 @@ export function createAIRouter({env=process.env,fetcher=globalThis.fetch,now=Dat
      requests++;
      result=await send(fetcher,p,bodyFor(p,feature,maxTokens,messages,true),Math.min(perCall,deadline-now()));
     }
-    const valid=validateResult(result,validate);
+    let valid;
+    try{valid=validateResult(result,validate);}
+    catch(error){
+     if(p.name!=='cloudflare'||feature!=='topicHelp'||requests!==1||deadline-now()<500||
+        !['validator_rejected','invalid_json','invalid_root'].includes(error.validationReason))throw error;
+     requests++;
+     const retry=[...messages,{role:'user',content:'Retry the same task. Use exactly the keys "explanation" and "check" with quoted text values. Return JSON only.'}];
+     result=await send(fetcher,p,bodyFor(p,feature,maxTokens,retry,true),Math.min(perCall,deadline-now()));
+     valid=validateResult(result,validate);
+    }
     const usage={inputTokens:safeCount(result?.usage?.prompt_tokens),outputTokens:safeCount(result?.usage?.completion_tokens)};
     await event(valid.verdict===true?"success":"partial",{...usage,accepted:valid.verdict===true?undefined:valid.verdict});
     if(valid.verdict!==true){

@@ -160,3 +160,6 @@ Phase 8 uses SHARED_LEARNING_EVIDENCE. Topic help is one turn at a time, with no
 
 Phase 10 supersedes the provisional Phase 6 due intervals. Successful on-time checks fall on days 2, 7, 14 and 30, then every 30 days. Below 60% resets to a one-day retry. Due scores of 60–79% step back. Early successes cannot advance the schedule. Application questions are preferred when available. Comparable retention evidence still requires three days.
 Android queues up to 30 distinct dates locally at the preferred time and skips clashes. Schedules refresh on sign-in, app focus, profile changes and submissions. No remote push. Android needs a new build for these changes.
+
+
+Keep the same validator on retry. APEX_PROVIDER_CHECK=cloudflare isolates the synthetic startup check from other providers.

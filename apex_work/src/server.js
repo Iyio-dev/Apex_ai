@@ -24,16 +24,17 @@ const startServer = async () => {
 
 startServer();
 
-if (process.env.APEX_PROVIDER_CHECK === "enabled") {
+if (["enabled","cloudflare"].includes(process.env.APEX_PROVIDER_CHECK)) {
   import("./services/aiRouter.js").then(({createAIRouter,configuredProviders}) => {
     const approved=(process.env.AI_APPROVED_PROVIDERS||'groq').split(',').map(x=>x.trim());
     console.info("APEX check production order",configuredProviders().filter(p=>approved.includes(p.name)).map(p=>p.name).join(','));
     for (const name of ["openai","groq","cloudflare","cohere"]) {
+      if(process.env.APEX_PROVIDER_CHECK==="cloudflare" && name!=="cloudflare")continue;
       const env = {...process.env, AI_PROVIDER_ORDER:name, AI_PROVIDER_ORDER_TOPICHELP:name, AI_APPROVED_PROVIDERS:name};
       const check = createAIRouter({env,recordEvent:async e=>{
-        console.info("APEX check",name,e.outcome,e.httpStatus||"-",e.errorCode||"-",e.validationReason||"-");
+        console.info("APEX check",name,e.outcome,e.httpStatus||"-",e.errorCode||"-",e.validationReason||"-","requests",e.requests);
       }});
-      check.complete("topicHelp",700,[{role:"user",content:'Return only JSON with two strings. In explanation give the result of 3+4 as a digit. In check give a short addition exercise.'}],v=>typeof v.explanation==="string"&&v.explanation.includes("7")&&typeof v.check==="string"&&!!v.check.trim())
+      check.complete("topicHelp",700,[{role:"user",content:'Return only JSON with two strings. In explanation give the result of 3+4 as a digit. In check give a short addition exercise.'}],v=>typeof v.explanation==="string"&&/\b7\b/.test(v.explanation)&&typeof v.check==="string"&&!!v.check.trim())
         .catch(e=>console.warn("APEX check",name,e.code||"failed"));
     }
   }).catch(()=>console.warn("APEX check unavailable"));

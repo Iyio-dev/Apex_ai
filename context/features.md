@@ -147,3 +147,6 @@ Shared evidence informs personalised plans, dated overview guidance and topic-sp
 
 ## Phase 10
 When shared evidence is enabled, independent results set the next review per objective and subtopic. Progress and the dashboard surface due topics. Topic tests and bank assessments prefer fresh questions on due objectives where available. Android users can separately enable revision alerts in their profile.
+
+
+Cloudflare topic help specifies two text fields and retries once on malformed JSON or rejected content.

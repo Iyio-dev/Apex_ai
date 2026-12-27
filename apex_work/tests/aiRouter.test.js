@@ -111,3 +111,18 @@ test('Groq outage falls through Cloudflare to Cohere',async()=>{
  await complete(router);
  assert.deepEqual(hosts,['api.groq.com','api.cloudflare.com','api.cohere.ai']);
 });
+
+for(const repair of [true,false])test('Cloudflare topic help revalidates one retry, repair='+repair,async()=>{
+ let calls=0;
+ const router=run(async(url,opts)=>{
+  const body=JSON.parse(opts.body);
+  assert.match(body.messages[0].content,/"explanation"/);
+  calls++;
+  if(calls===2)assert.equal(body.response_format,undefined);
+  return ok({explanation:calls===2&&repair?'7':7,check:'Try 4+5'});
+ },{AI_PROVIDER_ORDER:'cloudflare'});
+ const pending=router.complete('topicHelp',700,messages,v=>v.explanation==='7'&&!!v.check);
+ if(repair)await pending;
+ else await assert.rejects(pending,{code:'AI_INVALID_RESPONSE'});
+ assert.equal(calls,2);
+});

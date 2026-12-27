@@ -683,3 +683,10 @@ This is the implementation proposal. No coding, deployment, provider credential 
 
 ### Provider rollout
 Use OpenAI first, retain Groq and Cloudflare as backups and verify Cloudflare independently using synthetic data. Keep the other UI changes under review.
+
+
+### Cloudflare topic help
+Clarify the expected JSON, preserve grading checks, and verify Cloudflare alone on Render.
+
+
+Implemented explicit string output guidance and one bounded retry.
