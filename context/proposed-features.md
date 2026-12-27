@@ -662,6 +662,10 @@ Relevant code landmarks include `apex_work/client/src/features/dashboard/Dashboa
 
 **Still proposed** — Review the current dashboard at mobile and desktop widths. Reorder information around the student’s next useful action: continue unfinished work, today’s study plan, daily assessment, and relevant progress or weak-topic evidence. Reduce repeated cards and make empty, loading and error states understandable. Keep navigation accessible and make the layout work for both JAMB / WAEC and OAU JUPEB profiles.
 
+**Completed scope** — Redesign the student dashboard and Progress cards using the existing plan, assessment, syllabus and learning-evidence data. Show programme-specific metrics only where applicable.
+
+**Implemented** — The dashboard prioritizes today’s sessions and daily assessment. Shared progress cards show scoped plan totals, logged time, assessment results and topic evidence or self-ratings. Lecturer coverage is limited to OAU JUPEB.
+
 **Acceptance checks** — Students can identify the next action quickly; key flows remain reachable; the page is usable on a phone; the dashboard shows only data valid for the student’s saved programme and subjects; existing profile and theme behavior remain supported.
 
 ### Phase 5 — Put AI chat and chart in study plans

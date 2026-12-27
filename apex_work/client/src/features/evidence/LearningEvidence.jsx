@@ -1,7 +1,6 @@
 import React,{useEffect,useState} from "react";
 import {Link} from "react-router-dom";
 import {api,errorText} from "../../api";
-import {Metric} from "../../components/ui/Metric";
 
 const labels={not_tested:"Not tested",insufficient_evidence:"More evidence needed",needs_practice:"Needs practice",recheck:"Review due",developing:"Developing",demonstrated:"Demonstrated"};
 const actions={revise:"Revise",test_untested:"Test an uncovered area",collect_evidence:"Try more questions",delayed_check:"Check again after a few days"};
@@ -39,19 +38,6 @@ export function EvidenceNotice({e}){
  if(e.loading)return <p role="status" className="muted">Loading learning progress…</p>;
  if(e.error)return <div role="alert" className="workspace-error">Learning progress unavailable. {e.error} <button className="underline" onClick={e.retry}>Retry</button></div>;
  return null;
-}
-
-export function EvidenceMetrics({e,stats}){
- if(!e.topics)return <EvidenceNotice e={e}/>;
- return <div className="dashboard-metrics">
- {e.programme==="oau_jupeb"&&<Metric label="Lecturer coverage" value={stats.syllabus.covered+"/"+stats.syllabus.total} detail="Course topics taught"/>}
- <Metric label="Topics assessed" value={e.tested+"/"+e.topics.length} detail="With fresh approved questions"/>
- <Metric label="Demonstrated" value={e.demonstrated} detail="Supported by repeated evidence"/>
- <Metric label="Needs practice" value={e.weak.length} detail="Based on independent answers"/>
- <Metric label="Review due" value={e.due.length} detail="Ready for a retention check"/>
- <Metric label="Study time" value={e.minutes+" min"} detail="Sessions scheduled in the last 7 days"/>
- <Metric label="Latest daily score" value={stats.recentScores?.length?stats.recentScores[0].score+"/"+stats.recentScores[0].total:"—"} detail={stats.recentScores?.[0]?.day||"No recent submissions"}/>
- </div>
 }
 
 export function TopicEvidence({topic:t,diagnostics}){

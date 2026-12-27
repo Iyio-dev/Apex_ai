@@ -158,3 +158,7 @@ The server supports an OpenAI-only synthetic topic help check.
 Daily and revision serve up to five approved questions, including shorter sets and review when fresh supply runs out. Topic practice prioritizes approved material.
 
 Each plan activity has AI chat with follow-ups and a clear button. Each overview prompt accepts an editable “I don’t know” answer.
+
+### Student dashboard and progress cards
+
+The dashboard prioritizes today's unfinished study sessions and daily assessment state. The progress snapshot uses scoped study-plan completions, recorded minutes and daily results. Progress shows topic evidence when enabled and self-ratings when the evidence endpoint is disabled. Lecturer coverage appears only for OAU JUPEB.

@@ -174,3 +174,7 @@ OpenAI probe isolated from the other providers. Live results are in Render logs.
 Availability changes passed the isolated MongoDB suite, routing simulations and client build. Live coverage still depends on approved inventory.
 
 Implemented activity chat and explicit unknown answers. Client build and 169 Node tests passed with mocked chat transport. Live provider and browser checks remain open.
+
+### Student dashboard and progress card redesign
+
+Implemented the dashboard and Progress redesign in the repository workspace. Existing learning statistics and curriculum-scope tests passed. The client production build passed. No production deployment was performed.
