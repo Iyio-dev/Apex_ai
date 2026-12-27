@@ -9,10 +9,13 @@ import { createServer } from 'vite';
 const root = fileURLToPath(new URL('../', import.meta.url));
 
 test('mixed prose and equations render accessibly with isolated fallbacks', async () => {
-  const server = await createServer({ root, server: { middlewareMode: true }, appType: 'custom' });
+  const server = await createServer({ root, optimizeDeps: { noDiscovery: true }, server: { middlewareMode: true }, appType: 'custom' });
   try {
     const { QuestionText } = await server.ssrLoadModule('/src/components/ui/QuestionText.jsx');
     const samples = [
+      [String.raw`Gravity is \\(g\) (about \\(9.8\,\text{m/s}^2\)). Then \(-g\).`, 3, /<mtext>m\/s/],
+      [String.raw`\\[\\frac{10^2}{2\\times9.8}\\] and \(x\\)`, 2, /<mfrac>/],
+      [String.raw`\[\begin{aligned}x&=2\\[2pt]y&=3\end{aligned}\]`, 1, /<mtable/],
       [String.raw`Solve \(\frac{\sqrt{1+x^2}}{3}\) and $2 + 3$.`, 2],
       [String.raw`\[\begin{aligned}x&=2\\y&=3\end{aligned}\]`, 1, /katex-display/],
       [String.raw`Use \frac{1}{\sqrt{1+x^2}} and 10^-12 or a_{12}.`, 3, /<msup><mn>10<\/mn><mrow><mo>−<\/mo><mn>12<\/mn>/],
@@ -49,7 +52,7 @@ test('mixed prose and equations render accessibly with isolated fallbacks', asyn
 });
 
 test('dashboard and Progress card variants omit logged time', async () => {
-  const server = await createServer({ root, server: { middlewareMode: true }, appType: 'custom' });
+  const server = await createServer({ root, optimizeDeps: { noDiscovery: true }, server: { middlewareMode: true }, appType: 'custom' });
   try {
     const { ProgressCards } = await server.ssrLoadModule('/src/features/progress/ProgressCards.jsx');
     const stats = {
