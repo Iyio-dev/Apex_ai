@@ -166,3 +166,6 @@ Phase 10 code added. Owner handles device testing and review. No data, flag or d
 
 
 Cloudflare topic help update passed 35 router tests. Check Render logs for the separate live result.
+
+
+OpenAI probe isolated from the other providers. Live results are in Render logs.

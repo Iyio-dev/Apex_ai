@@ -163,3 +163,6 @@ Android queues up to 30 distinct dates locally at the preferred time and skips c
 
 
 Keep the same validator on retry. APEX_PROVIDER_CHECK=cloudflare isolates the synthetic startup check from other providers.
+
+
+APEX_PROVIDER_CHECK=openai selects only OpenAI for the startup probe. Disable it after verification.

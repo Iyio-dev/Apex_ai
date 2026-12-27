@@ -690,3 +690,6 @@ Clarify the expected JSON, preserve grading checks, and verify Cloudflare alone 
 
 
 Implemented explicit string output guidance and one bounded retry.
+
+
+Support an isolated OpenAI check without fallback.

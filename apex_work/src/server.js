@@ -24,12 +24,12 @@ const startServer = async () => {
 
 startServer();
 
-if (["enabled","cloudflare"].includes(process.env.APEX_PROVIDER_CHECK)) {
+if (["enabled","cloudflare","openai"].includes(process.env.APEX_PROVIDER_CHECK)) {
   import("./services/aiRouter.js").then(({createAIRouter,configuredProviders}) => {
     const approved=(process.env.AI_APPROVED_PROVIDERS||'groq').split(',').map(x=>x.trim());
     console.info("APEX check production order",configuredProviders().filter(p=>approved.includes(p.name)).map(p=>p.name).join(','));
     for (const name of ["openai","groq","cloudflare","cohere"]) {
-      if(process.env.APEX_PROVIDER_CHECK==="cloudflare" && name!=="cloudflare")continue;
+      if(process.env.APEX_PROVIDER_CHECK!=="enabled" && name!==process.env.APEX_PROVIDER_CHECK)continue;
       const env = {...process.env, AI_PROVIDER_ORDER:name, AI_PROVIDER_ORDER_TOPICHELP:name, AI_APPROVED_PROVIDERS:name};
       const check = createAIRouter({env,recordEvent:async e=>{
         console.info("APEX check",name,e.outcome,e.httpStatus||"-",e.errorCode||"-",e.validationReason||"-","requests",e.requests);

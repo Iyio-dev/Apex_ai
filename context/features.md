@@ -150,3 +150,6 @@ When shared evidence is enabled, independent results set the next review per obj
 
 
 Cloudflare topic help specifies two text fields and retries once on malformed JSON or rejected content.
+
+
+The server supports an OpenAI-only synthetic topic help check.
