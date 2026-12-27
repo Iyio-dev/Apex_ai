@@ -177,3 +177,5 @@ Dashboard and Progress use the shared ProgressCards component. The statistics re
 Dashboard and Progress share the same metric removal. Session durations and progress statistics still use existing records and API contracts. Math formatting is applied at display time. New AI prompts use delimited LaTeX with JSON escaping. Plain text and malformed formulas remain readable, and KaTeX loads only when a formula is detected.
 
 The Physics review is a targeted guard for common peak-motion mistakes, not a general fact checker. The renderer preserves aligned rows and optional row spacing.
+
+The first production run rendered 11 new and 14 replayed expressions, but the generic correction repeated on a numerical follow-up. The follow-up patch preserves values and excludes vertical component statements.

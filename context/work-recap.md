@@ -184,3 +184,5 @@ Implemented the dashboard and Progress redesign in the repository workspace. Exi
 Removed the shared logged-study-time card and added KaTeX to generated guidance and question views. Verified the client build, API tests, and rendered HTML and MathML for representative equations. Live provider output and mobile browser layout remain unverified.
 
 Physics chat and math follow-up implemented. Passed 172 server tests, two client tests and the release build. Mobile Chromium replay of prior live responses rendered 14 formulas with no visible raw commands. Verify new provider turns after release.
+
+Follow-up release: corrected numerical peak-speed answers. 173 server tests passed, including signed values. No schema or client change.

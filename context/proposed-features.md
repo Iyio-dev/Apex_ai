@@ -719,3 +719,7 @@ Remove the study-time metric from Dashboard and Progress. Use a shared KaTeX ren
 Guard against confusing total and vertical speed at the peak. Repair inconsistent LaTeX escaping and verify the student flow before and after release.
 
 Implementation complete. Added regression tests for peak motion, mixed JSON escaping and aligned rows.
+
+Follow-up from live verification: keep numeric horizontal speeds in peak-motion answers and preserve correct component explanations.
+
+Peak speed follow-up complete. Added numeric and signed component tests.
