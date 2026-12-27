@@ -1,3 +1,4 @@
+import { SessionChat } from "./SessionChat";
 import {useEvidence} from "../evidence/LearningEvidence";
 import { ApexLoader } from "../../components/ui/ApexLoader";
 import { PracticePanel } from "./PracticePanel";
@@ -137,6 +138,7 @@ export function Plans() {
                     <ul className="list-disc pl-5">{(a.assignedFocus||a.personalSubtopics||[]).map(name=><li key={name}>{name}</li>)}</ul>
                     {(a.personalObjectives||[]).length>0&&<div className="text-sm"><strong>Study steps</strong><ul className="list-disc pl-5">{a.personalObjectives.map((x,i)=><li key={i}>{x}</li>)}</ul></div>}<SessionGuidance activity={a} topic={evidence.byId?.get(String(a.topic))} diagnostics={evidence.diagnostics} busy={busy}
                       approve={personalObjectives=>run(()=>api(`/academic/plans/${p._id}/activities/${a._id}`,{method:"PATCH",body:{personalObjectives}}))}/>
+                    <SessionChat key={a._id} planId={p._id} activityId={a._id}/>
                     <ActivityObjectives topicId={a.topic}/><PracticePanel planId={p._id} activityId={a._id} topicId={a.topic} latestScore={latestByTopic.get(String(a.topic))} onSubmitted={()=>{refreshScores();evidence.retry()}}/></div>
                   <div className="flex flex-wrap gap-2">
                     <select

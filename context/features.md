@@ -156,3 +156,5 @@ The server supports an OpenAI-only synthetic topic help check.
 
 
 Daily and revision serve up to five approved questions, including shorter sets and review when fresh supply runs out. Topic practice prioritizes approved material.
+
+Each plan activity has AI chat with follow-ups and a clear button. Each overview prompt accepts an editable “I don’t know” answer.

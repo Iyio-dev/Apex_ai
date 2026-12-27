@@ -14,3 +14,8 @@ test('single insights preserve the array contract and two follow-up steps',()=>{
  }
  assert.equal(overviewSchema.safeParse({...report,reduce:{...item,checkStep:""}}).success,false);
 });
+
+test("every overview question accepts an explicit unknown answer",()=>{
+ const unknown=Object.fromEntries(Object.keys(answers).map(key=>[key,"I don't know"]));
+ assert.deepEqual(answersSchema.parse({...unknown,sessions:[]}),{...unknown,sessions:[]});
+});
