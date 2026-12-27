@@ -15,7 +15,7 @@ export const activityPatchSchema=activity.partial().extend({status:z.enum(["sche
 export const questionSchema=basic;
 export const questionPatch=basic.partial().extend({version:z.number().int().nonnegative().optional()})
  .refine(body=>Object.keys(body).some(k=>k!=='version'),'Choose a field to edit.');
-export const submissionSchema=z.object({answers:z.array(z.object({question:z.string().trim().min(1),answer:z.string().trim().min(1)})).length(5)}).strict();
+export const submissionSchema=z.object({answers:z.array(z.object({question:z.string().trim().min(1),answer:z.string().trim().min(1)})).min(1).max(5)}).strict();
 export const generationSchema=z.object({days:z.number().int().min(1).max(30).default(7),startDate:z.coerce.date().optional()}).strict();
 
 export const aiPlanSchema=z.object({

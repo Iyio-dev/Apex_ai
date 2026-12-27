@@ -87,7 +87,7 @@ export function ReminderSettings() {
     if (next.dailyAssessment) notifications.push({
       id: 810002,
       title: "Daily practice reminder",
-      body: "Have you answered today’s five questions?",
+      body: "Have you answered today’s questions?",
       schedule: { on: { hour: Number(next.assessmentTime.slice(0, 2)), minute: Number(next.assessmentTime.slice(3, 5)) }, repeats: true },
       isExactNotification: false,
       allowWhileIdle: true,

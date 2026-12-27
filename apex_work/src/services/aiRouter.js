@@ -37,6 +37,10 @@ function bodyFor(provider,feature,maxTokens,messages,relaxed=false){
  }
  // Only send parameters supported by the specific provider. The application
  // validates the output even when the upstream model has no JSON mode.
+ if(['questions','plan','overview'].includes(feature)){
+  const format=' Return only JSON matching this schema. Copy supplied topic IDs exactly. Use JSON numbers for integers. '+JSON.stringify(schemas[feature]);
+  messages=messages[0]?.role==='system'?[{...messages[0],content:messages[0].content+format},...messages.slice(1)]:[{role:'system',content:format},...messages];
+ }
  if(feature==='topicHelp'){
   const format=' Return only one JSON object shaped like {"explanation":"A short explanation in words","check":"A practice question"}. Both values must be nonempty strings, including numerical answers. No markdown or nested fields.';
   messages=messages[0]?.role==='system'
@@ -103,8 +107,8 @@ export function createAIRouter({env=process.env,fetcher=globalThis.fetch,now=Dat
   const approved=new Set((env.AI_APPROVED_PROVIDERS||'groq').split(',').map(s=>s.trim().toLowerCase()));
   const eligible=providers.filter(p=>approved.has(p.name));
   if(!eligible.length)throw operational('No approved AI provider is configured.',503,'AI_NOT_CONFIGURED');
-  const budget=positive(env.AI_TOTAL_TIMEOUT_MS,60000,1000,90000);
-  const perCall=feature==='questions'?positive(env.AI_QUESTION_TIMEOUT_MS,35000,500,60000):positive(env.AI_REQUEST_TIMEOUT_MS,15000,500,60000);
+  const budget=Math.min(feature==='questions'?25000:90000,positive(env.AI_TOTAL_TIMEOUT_MS,60000,1000,90000));
+  const perCall=feature==='questions'?positive(env.AI_QUESTION_TIMEOUT_MS,12000,500,60000):positive(env.AI_REQUEST_TIMEOUT_MS,15000,500,60000);
   const maxActive=positive(env.AI_PROVIDER_CONCURRENCY,2,1,8);
   const deadline=now()+budget;
   const delays=[];let attempted=0;let nonRateFailure=false;let invalidFailure=false;let bestPartial;
@@ -158,7 +162,7 @@ export function createAIRouter({env=process.env,fetcher=globalThis.fetch,now=Dat
     const code=sanitizedCode(e.providerCode)||sanitizedCode(e.code)||'AI_UPSTREAM_FAILURE';
     await event("failure",{httpStatus:Number.isInteger(status)&&status>=100&&status<=599?status:undefined,errorCode:code,validationReason:sanitizedCode(e.validationReason)});
     logger.warn?.('AI provider failure',{feature,provider:p.name,model:p.model,status,code,...(e.validationReason?{validationReason:e.validationReason}:{}),elapsedMs:now()-start});
-    if(status===429){const delay=rateLimitError(e).retryAfterSeconds;s.until=now()+delay*1000;s.rateLimited=true;delays.push(delay);}
+    if(status===429){const delay=rateLimitError(e).retryAfterSeconds;s.until=now()+(code==="credit_balance_exhausted"?Math.max(300,delay):delay)*1000;s.rateLimited=true;delays.push(delay);}
     else{
      s.rateLimited=false;nonRateFailure=true;invalidFailure ||= e.code==='AI_INVALID_RESPONSE';
      // Validation failures are specific to a prompt/response, not provider health.
