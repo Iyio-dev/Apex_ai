@@ -44,7 +44,7 @@ export function overviewPrompts(context,answers) {
     `I can study for ${minutes} minutes on a free evening.`,
     `My timetable changes. Give me a flexible ${Math.min(30,minutes)}-minute task.`
   ];
-  const programme=context.profile?.programme?.replaceAll("_"," ").toUpperCase();
+  const programme=context.profile?.programme==="general_jupeb"?"JUPEB":context.profile?.programme?.replaceAll("_"," ").toUpperCase();
   const timing=/tim(e|ed)|clock/i.test(answers.biggestObstacle || "");
   const corrections=/skip corrections|mistakes|correction/i.test(answers.currentHabits || "");
   return {

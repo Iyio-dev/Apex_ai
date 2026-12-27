@@ -96,6 +96,15 @@ export function Profile() {
               {(programmes || []).map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
             </select>
           </label>
+          {currentProgramme && (
+            <p className="muted" aria-live="polite">
+              {currentProgramme.requiresLectureCoverage
+                ? "OAU JUPEB follows your lecturers’ coverage. Only topics marked as taught are available."
+                : currentProgramme.id === "general_jupeb"
+                  ? "Choose JUPEB at any centre to study all available topics at your own pace."
+                  : "JAMB and WAEC share one topic list. All available topics in your subjects are included."}
+            </p>
+          )}
           {currentProgramme && subjects.length < MIN_SUBJECTS &&
             <p className="muted">This programme doesn’t have enough subjects to choose from yet.</p>}
           <fieldset disabled={!currentProgramme || busy}>

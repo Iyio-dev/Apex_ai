@@ -190,3 +190,7 @@ Follow-up release: corrected numerical peak-speed answers. 173 server tests pass
 Added coverage for partially escaped unit substitutions and plain parenthetical equations. Client tests and production build passed.
 
 Added tests for JSON-decoded fraction commands, theta and multiplication. Client suite and build pass.
+
+## University preparation, 27 December 2026
+
+Updated public copy, programme selection, student syllabus views, planning, assessment and AI context. Verified 175 server tests, three client tests and the client release build locally. New tests cover programme switching, topic visibility, question eligibility and the Progress card. Live MongoDB, provider responses and deployment remain unverified.

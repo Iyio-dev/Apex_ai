@@ -1,6 +1,6 @@
 import Syllabus from "../models/Syllabus.js";
 import AppError from "../utils/AppError.js";
-import { PROGRAMMES, programmeKey } from "./programmePolicy.js";
+import { curriculumKey, PROGRAMMES, programmeKey } from "./programmePolicy.js";
 import { normalizeSubject } from "./subjectPolicy.js";
 
 export function validateSyllabusArchive(records, { programme: requiredProgramme } = {}) {
@@ -12,7 +12,7 @@ export function validateSyllabusArchive(records, { programme: requiredProgramme 
     if (!record?.programme || !record?.subject || !Array.isArray(record.topics) || !record.topics.length) {
       invalid("Each record requires a programme, subject and at least one topic.");
     }
-    const programme = programmeKey(record.programme);
+    const programme = curriculumKey(programmeKey(record.programme));
     if (!programme) invalid(`Unsupported programme '${record.programme}'.`);
     if (requiredProgramme && programme !== requiredProgramme) invalid("Upload an archive containing only JAMB / WAEC subjects.");
     const key = `${programme}|${normalizeSubject(record.subject)}`;
@@ -45,7 +45,7 @@ export function validateSyllabusArchive(records, { programme: requiredProgramme 
 export async function mergeSyllabusArchive(records, { replace = false, session } = {}) {
   const subjects = [];
   for (const record of records) {
-    const programme = programmeKey(record.programme);
+    const programme = curriculumKey(programmeKey(record.programme));
     const matches = await Syllabus.find({ programme: PROGRAMMES[programme].storedNames, subject: record.subject })
       .collation({ locale: "en", strength: 2 }).session(session ?? null).lean();
     const existing = matches.find(row => row.programme === record.programme && row.subject === record.subject)

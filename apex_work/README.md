@@ -124,11 +124,11 @@ Read [Learning Data Engine](docs/Learning%20Data%20Engine.md) for architecture, 
 
 ## Academic programmes
 
-New and updated profiles save either `oau_jupeb` or `jamb_waec`. Existing JUPEB programme names still resolve to the OAU track and retain their topic IDs. OAU topics use lecturer coverage. JAMB / WAEC uses all topics from the selected subjects in the shared syllabus.
+Profiles offer JUPEB (`general_jupeb`), OAU JUPEB (`oau_jupeb`) and JAMB / WAEC (`jamb_waec`). Both JUPEB options use the existing JUPEB syllabus and question bank. Maintain this content once in the OAU JUPEB admin entry. Lecturer coverage and upcoming topic flags apply only to OAU JUPEB. Other tracks include all available topics for the selected subjects. Legacy JUPEB records keep their OAU meaning. Topic ratings follow the topic ID across JUPEB tracks, while plans and assessments retain their own programme.
 
 Add approved JAMB / WAEC subjects in Content admin by selecting **JAMB / WAEC** when creating a syllabus, or import a reviewed JSON archive with `programme: "jamb_waec"` on each subject record. Use the structure of `data/syllabus-archive.json`. Run `npm run syllabus:dry-run -- --file=/path/to/shared-syllabus.json` first. Import intentionally with `npm run syllabus:import -- --file=/path/to/shared-syllabus.json` after configuring the intended database. The checkout includes the JUPEB archive. Existing import rules preserve topic IDs for matching topic names.
 
-Both tracks currently use the app's three-or-four-subject rule and multiple-choice assessments. Each student can open one daily assessment per date. If it belongs to a previous academic selection, the new selection becomes eligible for daily assessment tomorrow. Completed reviews remain in history.
+All three tracks currently use the app's three-or-four-subject rule and multiple-choice assessments. Each student can open one daily assessment per date. If it belongs to a previous academic selection, the new selection becomes eligible for daily assessment tomorrow. Completed reviews remain in history.
 
 ### Admin import on Render Free
 

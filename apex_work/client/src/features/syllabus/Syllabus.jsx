@@ -77,7 +77,7 @@ export function Syllabus() {
             <section className="mb-6" key={s._id}>
               <h3 className="font-bold text-xl mb-3">{s.subject}</h3>
               <div className="space-y-5">
-                {(s.programmeId === "jamb_waec" ? ["Topics"] : ["001", "002", "003", "004", "Unassigned"]).map(course => {
+                {(s.programmeId !== "oau_jupeb" ? ["Topics"] : ["001", "002", "003", "004", "Unassigned"]).map(course => {
                   const group = (s.topics || []).filter(t => {
                     if (course === "Topics") return true;
                     const code = String(t.courseCode || t.course || "").toUpperCase();
@@ -103,13 +103,13 @@ export function Syllabus() {
                             `${t.difficulty || "medium"} difficulty · ${t.estimatedHours ?? 1} estimated hours`}
                         </p>
                         {t.objectives?.length > 0 && <details className="mt-3" open><summary className="font-semibold">By the end of this topic, you should be able to:</summary><ul className="list-disc pl-5 mt-2">{t.objectives.map((o,i)=><li key={i}><QuestionText>{o}</QuestionText></li>)}</ul></details>}
-                        {t.predictedNext && <span className="syllabus-predicted">Upcoming · study ahead</span>}
+                        {s.programmeId === "oau_jupeb" && t.predictedNext && <span className="syllabus-predicted">Upcoming · study ahead</span>}
                         {t.subtopics?.length > 0 && (
                           <div className="mt-3 space-y-2">{t.subtopics.map((x,i)=><details key={x._id||i}><summary><QuestionText>{x.name}</QuestionText></summary><ul className="list-disc pl-5">{(x.objectives||[]).map((o,j)=><li key={j}><QuestionText>{o}</QuestionText></li>)}</ul></details>)}</div>
                         )}
                       </div>
                       <div className="flex flex-wrap gap-4 items-center">
-                        <span className="text-xs font-semibold text-sky-700 dark:text-sky-200">{s.programmeId === "jamb_waec" ? "Syllabus topic" : t.lectureCovered ? "Covered by lecturer" : "Syllabus topic"}</span>
+                        <span className="text-xs font-semibold text-sky-700 dark:text-sky-200">{s.programmeId !== "oau_jupeb" ? "Syllabus topic" : t.lectureCovered ? "Covered by lecturer" : "Syllabus topic"}</span>
                         {evidence.legacy ? <>{diagnostics && <NavLink className="btn" to={"/syllabus/test/"+t._id}>Test your understanding</NavLink>}
                         <label className="text-sm">
                           Understanding{" "}

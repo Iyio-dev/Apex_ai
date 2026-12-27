@@ -76,3 +76,19 @@ test('dashboard and Progress card variants omit logged time', async () => {
     await server.close();
   }
 });
+
+test('only OAU JUPEB displays lecturer coverage on Progress', async () => {
+  const server = await createServer({ root, optimizeDeps: { noDiscovery: true }, server: { middlewareMode: true }, appType: 'custom' });
+  try {
+    const { ProgressCards } = await server.ssrLoadModule('/src/features/progress/ProgressCards.jsx');
+    for (const programme of ['general_jupeb','jamb_waec','oau_jupeb']) {
+      const html = renderToStaticMarkup(React.createElement(ProgressCards, {
+        stats: { programme, activities: {}, syllabus: { total: 4, covered: 2 } },
+        evidence: { legacy: true },
+      }));
+      assert.equal(html.includes('Lecturer coverage'), programme === 'oau_jupeb');
+    }
+  } finally {
+    await server.close();
+  }
+});
