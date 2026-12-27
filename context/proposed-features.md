@@ -605,3 +605,77 @@ Phase 8 implementation complete. Topic help is embedded in evidence cards. Phase
 Derive adaptive revision dates from independent answers and add optional Android reminders with in-app due work.
 
 Phase 10 implementation complete under the shared evidence flag. Android reminders default off.
+
+
+## APEX intelligence and dashboard update — five phases
+
+**Status** — Planning only. This section was written after reviewing the repository's `main` branch on 27 December 2026. No application code was changed as part of this update. Existing work described below is present in the repository; live production behavior was not independently verified for this review.
+
+### Repository baseline
+
+The repository already contains a substantial learning and AI foundation:
+
+- The dashboard and study plans are implemented, with study schedule and planning services, saved plan flows, progress and evidence views, and a dashboard component.
+- AI functionality already includes academic overview and AI practice services, a shared AI router, provider policy tests, generation recovery, and question selection services. Existing code and tests refer to Groq/Groq-compatible routing and provider policies. This does not establish that several providers are fully available as interchangeable production choices.
+- Questions and learning evidence already have persistence and reuse paths. The repository includes question-bank and reusable-question tests, daily assessment service, saved assessment work, topic diagnostics, shared learning evidence, and hybrid generator work.
+- The existing plans and evidence work already connect academic evidence to study plans, overview, relevant chat, and optional session checks. Existing implementation notes say some components are flag-gated, and activation or owner review can still be pending.
+- The dashboard already has evidence views. The requested dashboard redesign is therefore a refinement of the current dashboard, not a new dashboard foundation.
+- The feature inventory and proposal history contain older statuses and branch-specific implementation notes. Before implementation, verify the target branch and deployed version against the files and feature flags. Do not treat review-branch completion as proof of production activation.
+
+Relevant code landmarks include `apex_work/client/src/features/dashboard/Dashboard.jsx`, `apex_work/client/src/features/plans/`, `apex_work/client/src/features/analysis/Analysis.jsx`, `apex_work/src/services/aiPracticeService.js`, the AI router and provider services under `apex_work/src/services/`, question-bank and learning-evidence services, and the related tests under `apex_work/tests/`.
+
+### Phase 1 — Explainable AI academic overviews
+
+**Goal** — Give students clear explanations and practical next steps based on their saved academic profile and evidence.
+
+**Already present** — An academic overview feature and service, academic overview tests, programme-scoped context, and evidence integration are in the repository. Existing proposals already call for overview and plans to use shared learning evidence.
+
+**Still proposed** — Review the current output shape and prompts, then make explanations consistently use plain language. Each recommendation should state what the student’s evidence shows, why the recommendation follows, and what to do next. Keep STOP, REDUCE, START and REINFORCE where applicable, with a brief reason and a concrete action for each. Avoid unsupported conclusions when evidence is sparse and distinguish observed results from suggestions.
+
+**Acceptance checks** — A student can understand the summary without AI terminology; each recommendation points to relevant evidence; low-evidence cases say what is unknown; outputs remain scoped to the student’s programme, subjects and current data.
+
+### Phase 2 — Multiple AI provider support
+
+**Goal** — Let APEX use more than one AI provider through one consistent server-side interface.
+
+**Already present** — The repository has a shared AI router and provider policy tests, plus provider-specific configuration and handling. This is a useful base, but the code inventory alone does not confirm that multiple providers are configured, tested end to end, or enabled in production.
+
+**Still proposed** — Inventory current provider adapters, environment variables, models, response formats, timeouts and feature call sites. Define one internal request and response contract. Add or finish adapters only for providers selected for APEX. Configure a primary provider and explicit fallback order per feature, with safe retry rules, structured-output validation, timeout handling, and clear failure reporting. Keep provider credentials on the server. Do not silently retry requests that could create duplicate saved content.
+
+**Acceptance checks** — Overview, chat and question generation can use the configured provider route; a provider failure follows the documented fallback policy; invalid output is rejected or repaired safely; usage and provider failures can be inspected without exposing secrets; tests cover each adapter and fallback behavior.
+
+### Phase 3 — Continue previously generated questions
+
+**Goal** — Let a student return to an existing question set or unfinished attempt and continue from saved progress.
+
+**Already present** — Question-bank storage and reuse, daily assessment services, topic diagnostics, saved assessment paths and tests for reusable questions and recovery already exist. These features cover parts of persistence and reuse. They do not by themselves prove that every AI-generated set can be found and resumed from the student interface.
+
+**Still proposed** — Trace the full lifecycle from generation or question selection through save, display, answer submission and resume. Reuse the existing records and attempt models where possible. Persist a stable question-set or attempt reference, question order/version, submitted answers and completion state. Add a clear Continue action for eligible unfinished work. Define when a completed set may be retaken and how fresh questions are chosen. Preserve the current owner and curriculum scoping, avoid duplicate generation on refresh, and handle expired or unavailable question references clearly.
+
+**Acceptance checks** — Refreshing or reopening an unfinished attempt restores the same questions and saved answers; only the intended student can resume it; a completed attempt remains in history; retakes follow the approved reuse policy; provider outages do not erase saved work.
+
+### Phase 4 — Redesign the dashboard
+
+**Goal** — Make the existing dashboard easier to scan and useful for deciding what to study next.
+
+**Already present** — A dashboard component, study-plan links, daily assessment and progress/evidence data already exist. The redesign should build on these flows and preserve existing capabilities.
+
+**Still proposed** — Review the current dashboard at mobile and desktop widths. Reorder information around the student’s next useful action: continue unfinished work, today’s study plan, daily assessment, and relevant progress or weak-topic evidence. Reduce repeated cards and make empty, loading and error states understandable. Keep navigation accessible and make the layout work for both JAMB / WAEC and OAU JUPEB profiles.
+
+**Acceptance checks** — Students can identify the next action quickly; key flows remain reachable; the page is usable on a phone; the dashboard shows only data valid for the student’s saved programme and subjects; existing profile and theme behavior remain supported.
+
+### Phase 5 — Put AI chat and chart in study plans
+
+**Goal** — Keep learning help and a readable progress chart within the study-plan experience.
+
+**Already present** — Study plans and planning services exist. Existing proposal notes say Phase 8 connected shared evidence to plans, overview and relevant chat, with topic help embedded in evidence cards. A separate evidence view also exists. This means integration points are present, while the exact requested chart placement and continuity of chat within an individual plan need confirmation in the current branch.
+
+**Still proposed** — Place the AI chart in the study-plan view, using the existing evidence and chart components where suitable. The chart should explain what its measures mean and avoid implying mastery from limited evidence. Add or refine an in-plan chat entry point that carries the selected plan activity, subject, topic, subtopic and relevant student evidence as context. Let the student continue follow-up questions in the same conversation and return to the plan without losing their position. Keep chat responses simple and aligned with Phase 1.
+
+**Acceptance checks** — The chart is visible from the study plan and represents the same scoped evidence used elsewhere; students can ask follow-up questions tied to the selected activity; conversation continuity survives navigation and reload according to the existing persistence approach; chat does not modify saved plans without an explicit student action.
+
+### Delivery sequence and boundaries
+
+Implement in the order above so that clear explanations and provider routing support the later chat experience, and saved question continuity is handled before dashboard entry points promote resuming work. Each phase should first be reconciled against the target branch and feature flags. Reuse existing models, routes, services and components where they already meet the acceptance checks. Record any behavior that remains behind a flag or is not active in production.
+
+This is the implementation proposal. No coding, deployment, provider credential setup, or feature-flag change is included in this documentation update.
