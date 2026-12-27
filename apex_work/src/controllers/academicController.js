@@ -26,7 +26,10 @@ export const analyze = handle(async (req) => {
       weeklyHours: profile.weeklyHours, strengths: profile.strengths, weaknesses: profile.weaknesses,
     },
     statistics: await s.stats(req.user._id,profile).then(({topicMastery, programme, ...summary}) => ({
-      ...summary, topicMastery: topicMastery.map(({understanding, lectureCovered}) => ({understanding, lectureCovered})),
+      ...summary,
+      // Outside OAU, available topics do not measure what a class has studied.
+      syllabus: programme === "oau_jupeb" ? summary.syllabus : { total: summary.syllabus.total },
+      topicMastery: topicMastery.map(({understanding, lectureCovered}) => ({understanding, lectureCovered})),
     })),
   });
   if(!sameAcademicSelection(profile,await s.profile(req.user._id)))throw new AppError("Academic profile changed. Run the analysis again.",409);

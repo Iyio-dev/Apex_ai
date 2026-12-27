@@ -3,7 +3,7 @@ import {SUBJECTS,validSubjectCount,SUBJECT_COUNT_MESSAGE} from "./subjectPolicy.
 import {coveredScope, coveredProfileTopics} from "./curriculumScope.js";
 import {findStudentSyllabuses} from "./syllabusLookupService.js";
 import {studentScope,scopedPlan,scopedAssessment,requireTopic} from "./studentScope.js";
-import {DEFAULT_PROGRAMME, PROGRAMMES, profileProgramme, programmeKey, programmeLabel, programmeRecords} from "./programmePolicy.js";
+import {curriculumKey, DEFAULT_PROGRAMME, PROGRAMMES, profileProgramme, programmeKey, programmeLabel, programmeRecords} from "./programmePolicy.js";
 import {dailyForScope} from "./scopeFilters.js";
 export {programmeCatalogue} from "./syllabusLookupService.js";
 import {latestOverview} from "./academicOverviewService.js";
@@ -33,7 +33,7 @@ export const saveProfile = async (user, data) => {
  if(!programme)bad("Choose a supported programme");
  if(!validSubjectCount(selected))bad(SUBJECT_COUNT_MESSAGE);
  const records=await findStudentSyllabuses({programme,subjects:selected});
- const available = programme === DEFAULT_PROGRAMME ? SUBJECTS : records.filter(s=>s.topics.length).map(s=>s.subject);
+ const available = curriculumKey(programme) === DEFAULT_PROGRAMME ? SUBJECTS : records.filter(s=>s.topics.length).map(s=>s.subject);
  if(selected.some(subject=>!available.includes(subject)))bad("Select subjects available for your programme");
  const changedTrack=previous && profileProgramme(previous)!==programme;
  const patch={...data,programme,subjects:selected,
@@ -52,7 +52,7 @@ export const syllabuses = async (user,editor=false) => {
  return records.map(s=>({...s,programmeId:programmeKey(s.programme),programmeLabel:programmeLabel(s.programme)}));
 };
 export const saveSyllabus = async data => {
- const programme=programmeKey(data.programme);
+ const programme=curriculumKey(programmeKey(data.programme));
  if(!programme)bad("Choose a supported programme");
  const existing=await Syllabus.findOne({programme:PROGRAMMES[programme].storedNames,subject:data.subject}).collation({locale:"en",strength:2}).select("_id programme subject").lean();
  const record={...data,programme:existing?.programme??programme,subject:existing?.subject??data.subject};
@@ -72,8 +72,16 @@ export const updateSyllabus = async (id, data) => { const doc = await getSyllabu
  Object.assign(doc, {...data,programme:doc.programme}); return doc.save() };
 export const deleteSyllabus = async id => { const doc = await getSyllabus(id); await doc.deleteOne(); return doc };
 export const findTopic = async id => { validateObjectId(id, "topic ID"); const syllabus = await Syllabus.findOne({ "topics._id": id }); if (!syllabus) bad("Topic not found", 404); return { syllabus, topic: syllabus.topics.id(id) } };
-export const progress = async user => TopicProgress.find({ user,topic:{$in:[...(await studentScope(user)).topics.keys()]} });
-export const setProgress = async (user, id, data) => { const { syllabus } = await findTopic(id); requireTopic(await studentScope(user),id,syllabus.subject); return TopicProgress.findOneAndUpdate({ user, topic: id }, { $set: { understanding: data.understanding, subject: syllabus.subject } }, { new: true, upsert: true, runValidators: true }) };
+function visibleProgress(profile, rows) {
+ if (profileProgramme(profile) === DEFAULT_PROGRAMME) return rows;
+ return rows.map(({lectureCovered, ...row}) => row);
+}
+export const progress = async user => {
+ const scope=await studentScope(user);
+ const rows=await TopicProgress.find({user,topic:{$in:[...scope.topics.keys()]}}).lean();
+ return visibleProgress(scope.profile,rows);
+};
+export const setProgress = async (user, id, data) => { const { syllabus } = await findTopic(id); requireTopic(await studentScope(user),id,syllabus.subject); const row=await TopicProgress.findOneAndUpdate({ user, topic: id }, { $set: { understanding: data.understanding, subject: syllabus.subject } }, { new: true, upsert: true, runValidators: true }); return {topic:row.topic,subject:row.subject,understanding:row.understanding} };
 export const plans = async (user, options) => {const scope=await studentScope(user);const page=await paginateQuery({model:StudyPlan,filter:{user,...programmeRecords(scope.profile)},options});return {...page,results:page.results.map(p=>scopedPlan(scope,p.toObject()))};};
 export const plan = async (user, id, academicProfile) => {
  const record=await owned(StudyPlan,user,id);
@@ -151,12 +159,12 @@ export const stats = async (user, selectedProfile) => {
  const p=selectedProfile===undefined?await AcademicProfile.findOne({user}).lean():selectedProfile;
  const [prog, ps, assessments] = await Promise.all([
   TopicProgress.find({ user }).lean(), StudyPlan.find({user,...programmeRecords(p)}).lean(),
-  Assessment.find({ user, submittedAt: { $exists: true } }).sort({ submittedAt: -1 }).limit(10).lean()
+  Assessment.find({ user, ...programmeRecords(p), submittedAt: { $exists: true } }).sort({ submittedAt: -1 }).limit(10).lean()
  ]);
  const relevant=p?await findStudentSyllabuses(p):[];
  const scope=coveredScope(relevant);
  return {
-  ...buildLearningStatistics({relevantSyllabuses:relevant,topicProgress:prog.filter(p=>scope.topics.has(String(p.topic))),studyPlans:ps.map(p=>scopedPlan(scope,p)),assessments:assessments.filter(a=>scopedAssessment(scope,a))}),
+  ...buildLearningStatistics({relevantSyllabuses:relevant,topicProgress:visibleProgress(p,prog.filter(p=>scope.topics.has(String(p.topic)))),studyPlans:ps.map(p=>scopedPlan(scope,p)),assessments:assessments.filter(a=>scopedAssessment(scope,a))}),
   programme: p ? profileProgramme(p) : null
  };
 };

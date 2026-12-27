@@ -16,7 +16,7 @@ import LearningQuestionReview from '../../models/LearningQuestionReview.js';
 import AppError from '../../utils/AppError.js';
 import {SOURCES,sourceStages,enrichStages,escapeRegex} from './questionPipeline.js';
 import {dates} from './validation.js';
-import {programmeKey,programmeLabel} from '../programmePolicy.js';
+import {curriculumKey,programmeKey,programmeLabel} from '../programmePolicy.js';
 import {questionFingerprint} from './fingerprint.js';
 const bad=(message,status=400)=>{throw new AppError(message,status);};
 const collections=()=>({syllabus:Syllabus.collection.name,review:LearningQuestionReview.collection.name});
@@ -74,7 +74,7 @@ async function queueCandidate(row, original, session){
  const records=await Syllabus.find({'topics._id':topicId}).limit(2).session(session).lean();
  const syllabus=records[0],programme=programmeKey(syllabus?.programme);
  if(records.length!==1||!programme||syllabus.subject!==subject||
-    (original?.programme && programmeKey(original.programme)!==programme))
+    (original?.programme && curriculumKey(programmeKey(original.programme))!==programme))
    bad('Check the current programme, subject and topic before approval.',409);
  const parsed=manual.safeParse({subject,topic:String(topicId),text:q.text,options:[...q.options],
    correctAnswer:q.options[q.correctIndex],explanation:q.explanation,difficulty:row.difficulty});

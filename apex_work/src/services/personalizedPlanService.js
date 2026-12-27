@@ -1,4 +1,4 @@
-import {sameAcademicSelection,profileProgramme} from "./programmePolicy.js";
+import {programmeLabel,sameAcademicSelection,profileProgramme} from "./programmePolicy.js";
 import {guidance} from "./learningData/guidance.js";
 import {needsPractice,evidencePriority} from "./learningData/topicEvidence.js";
 import {studentScope,requireTopic} from "./studentScope.js";
@@ -22,7 +22,7 @@ export async function planningContext(user){
  const map=new Map(progress.map(x=>[String(x.topic),x]));
  const evidence=await guidance(user,eligible);
  const topics=syllabuses.flatMap(s=>s.topics.map(t=>({subject:s.subject,topic:t,progress:map.get(String(t._id)),evidence:evidence.get(String(t._id)),weak:profile.weaknesses.includes(s.subject)||profile.weaknesses.includes(t.name)||needsPractice(evidence.get(String(t._id)))})));
- return {profile,topics,summary:{today:dateKey(),programme:profile.programme,subjects:profile.subjects,goal:profile.goal,examDate:profile.examDate,weeklyHours:profile.weeklyHours,strengths:profile.strengths,weaknesses:profile.weaknesses,topics:topics.map(t=>({id:String(t.topic._id),subject:t.subject,name:t.topic.name,understanding:t.progress?.understanding??null,covered:t.topic.lectureCovered??false,predictedNext:t.topic.predictedNext??false,difficulty:t.topic.difficulty,estimatedHours:t.topic.estimatedHours,subtopics:(t.topic.subtopics||[]).map(s=>s.name),objectives:t.topic.objectives||[],practiceEvidence:t.evidence,weak:t.weak}))}};
+ return {profile,topics,summary:{today:dateKey(),programme:programmeLabel(profile.programme),subjects:profile.subjects,goal:profile.goal,examDate:profile.examDate,weeklyHours:profile.weeklyHours,strengths:profile.strengths,weaknesses:profile.weaknesses,topics:topics.map(t=>({id:String(t.topic._id),subject:t.subject,name:t.topic.name,understanding:t.progress?.understanding??null,covered:t.topic.lectureCovered,predictedNext:t.topic.predictedNext,difficulty:t.topic.difficulty,estimatedHours:t.topic.estimatedHours,subtopics:(t.topic.subtopics||[]).map(s=>s.name),objectives:t.topic.objectives||[],practiceEvidence:t.evidence,weak:t.weak}))}};
 }
 
 export async function createPersonalizedPlan(user,preferences){

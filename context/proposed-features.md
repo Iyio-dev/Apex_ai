@@ -731,3 +731,6 @@ Completed the missing delimiter follow-up with tests for plain equations and pro
 Repair JSON control characters in delimited math after the live provider emitted form feeds for fractions.
 
 Completed control-character recovery with explicit fraction and multiplication cases.
+
+## University preparation rebrand
+Implemented and verified locally. Offer JUPEB, OAU JUPEB and JAMB/WAEC. Restrict lecturer coverage to OAU JUPEB across the student experience and services. Generalize public branding.

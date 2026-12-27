@@ -1,3 +1,4 @@
+import { curriculumKey } from "./programmePolicy.js";
 import { randomInt } from "node:crypto";
 import { z } from "zod";
 import { levels, difficulties } from "../models/Question.js";
@@ -43,7 +44,8 @@ export const blueprint = z
   .strict();
 export const generation = blueprint.extend({ requestId: z.string().uuid() });
 
-export function makeScope(records, programme, spec) {
+export function makeScope(records, track, spec) {
+  const programme = curriculumKey(track);
   if ((spec.exam || spec.year) && spec.source !== "past_question")
     throw new AppError("Choose past questions to filter by exam or year.", 400);
   if (spec.exam && (spec.exam === "JUPEB") !== (programme === "oau_jupeb"))
@@ -85,7 +87,7 @@ export function makeScope(records, programme, spec) {
     (spec.subtopics && selected.size !== spec.subtopics.length)
   )
     throw new AppError(
-      "Choose covered topics and subtopics from your current subjects.",
+      "Choose available topics and subtopics from your current subjects.",
       403,
     );
   if (spec.topics.some((t) => !targets.some((g) => g.topic === t)))

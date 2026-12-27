@@ -29,7 +29,7 @@ export function useAdminController() {
         api("/academic/programmes")
       ]);
       setSyllabuses(Array.isArray(syl) ? syl : []);
-      setProgrammes(Array.isArray(catalogue) ? catalogue : []);
+      setProgrammes(Array.isArray(catalogue) ? catalogue.filter(p => !p.curriculum || p.curriculum === p.id) : []);
       setQuestions(qs?.results || []);
       setQuestionTotal(qs?.pagination?.total ?? qs?.results?.length ?? 0);
     } catch (e) {

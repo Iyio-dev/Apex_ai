@@ -54,7 +54,7 @@ export function Login({ register = false }) {
           {register ? "Create your account" : "Welcome back"}
         </h1>
         <p className="muted mt-2 mb-7">
-          {register ? "For OAU JUPEB, JAMB and WAEC students." : "Sign in to continue studying."}
+          {register ? "For JUPEB, JAMB and WAEC students." : "Sign in to continue studying."}
         </p>
         <Notice error={error} />
         <form onSubmit={submit} className="space-y-4">

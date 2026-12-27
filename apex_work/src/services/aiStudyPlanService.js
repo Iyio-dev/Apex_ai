@@ -15,7 +15,7 @@ export async function generateAIStudySchedule({profile,preferences,topics}){
 
  const available=topics.map(t=>{
   const compact=compactTopic({description:t.topic.description,objectives:t.topic.objectives,requiredSkills:t.topic.requiredSkills,subtopics:t.topic.subtopics});
-  return {id:String(t.topic._id),subject:t.subject,name:t.topic.name,estimatedHours:t.topic.estimatedHours,understanding:t.progress?.understanding??null,covered:t.topic.lectureCovered??false,weak:t.weak,practiceEvidence:t.evidence,description:compact.description,syllabusObjectives:compact.objectives,subtopics:compact.subtopics,requiredSkills:compact.requiredSkills};
+  return {id:String(t.topic._id),subject:t.subject,name:t.topic.name,estimatedHours:t.topic.estimatedHours,understanding:t.progress?.understanding??null,covered:t.topic.lectureCovered,weak:t.weak,practiceEvidence:t.evidence,description:compact.description,syllabusObjectives:compact.objectives,subtopics:compact.subtopics,requiredSkills:compact.requiredSkills};
  });
  // A monthly plan is generated in weekly sections; never ask for 100 long
  // sessions in one response. The existing scheduler enforces actual days,

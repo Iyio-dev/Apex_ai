@@ -1,5 +1,5 @@
 import { normalizeSubject, SUBJECTS, validSubjectCount } from "./subjectPolicy.js";
-import { DEFAULT_PROGRAMME, PROGRAMMES, profileProgramme, programmeKey } from "./programmePolicy.js";
+import { curriculumKey, DEFAULT_PROGRAMME, PROGRAMMES, profileProgramme, programmeKey } from "./programmePolicy.js";
 import Syllabus from "../models/Syllabus.js";
 
 export function matchSyllabuses(records, profile) {
@@ -7,14 +7,20 @@ export function matchSyllabuses(records, profile) {
   const programme = profileProgramme(profile);
   if (!programme) return [];
   const subjects = new Set(profile.subjects.map(normalizeSubject));
-  return records.filter(syllabus => programmeKey(syllabus.programme) === programme &&
+  const matches = records.filter(syllabus => programmeKey(syllabus.programme) === curriculumKey(programme) &&
     subjects.has(normalizeSubject(syllabus.subject)));
+  if (PROGRAMMES[programme].requiresLectureCoverage) return matches;
+  return matches.map(record => ({
+    ...record,
+    programme,
+    topics: (record.topics || []).map(({lectureCovered, predictedNext, ...topic}) => topic),
+  }));
 }
 
 export async function findStudentSyllabuses(profile) {
   const programme = profileProgramme(profile);
   if (!programme || !validSubjectCount(profile?.subjects)) return [];
-  const records = await Syllabus.find({ programme: PROGRAMMES[programme].storedNames }).lean();
+  const records = await Syllabus.find({ programme: PROGRAMMES[curriculumKey(programme)].storedNames }).lean();
   return matchSyllabuses(records, profile);
 }
 
@@ -27,8 +33,9 @@ export async function programmeCatalogue() {
   return Object.entries(PROGRAMMES).map(([id, policy]) => ({
     id,
     label: policy.label,
+    curriculum: curriculumKey(id),
     requiresLectureCoverage: policy.requiresLectureCoverage,
-    subjects: id === DEFAULT_PROGRAMME ? SUBJECTS : sharedSubjects,
+    subjects: curriculumKey(id) === DEFAULT_PROGRAMME ? SUBJECTS : sharedSubjects,
   }));
 }
 

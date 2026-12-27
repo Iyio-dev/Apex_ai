@@ -6,11 +6,11 @@ This inventory reflects the current workspace, including the programme compatibi
 
 - Public landing page, student registration, sign-in, session restoration, sign-out, and a protected student workspace.
 - Responsive desktop and mobile navigation with light, dark, and system appearance settings.
-- Academic profiles offer OAU JUPEB and a shared JAMB / WAEC track. The saved programme and three or four selected subjects determine eligible syllabus content. Students can preview available topics and update their goals, strengths, and weaknesses. The JAMB / WAEC subject picker uses database syllabus records. The local shared archive was verified with nine subjects and 106 topics.
+- Academic profiles offer JUPEB, OAU JUPEB and a shared JAMB / WAEC track. The saved programme and three or four selected subjects determine eligible syllabus content. Students can preview available topics and update their goals, strengths, and weaknesses. The JAMB / WAEC subject picker uses database syllabus records. The local shared archive was verified with nine subjects and 106 topics.
 
 ## Syllabus, progress, and dashboard
 
-- Browsable syllabus for selected subjects. OAU JUPEB uses lecturer-covered topics and course groupings. JAMB / WAEC shows all syllabus topics in the selected subjects. Topic details can include subtopics, objectives, required skills, and question types where the syllabus records provide them.
+- Browsable syllabus for selected subjects. OAU JUPEB uses lecturer-covered topics and course groupings. General JUPEB and JAMB / WAEC show all syllabus topics in the selected subjects. Topic details can include subtopics, objectives, required skills, and question types where the syllabus records provide them.
 - Lecturer coverage and predicted-next flags managed by authorized content staff. Students can record their own level of understanding for eligible topics.
 - Progress and statistics from saved topic ratings, assessments, plans, and study activities.
 - Dashboard with the day's schedule, assessment status, a learning snapshot, recent activity, and a carousel for the latest saved AI recommendations.

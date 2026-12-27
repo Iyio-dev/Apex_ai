@@ -98,7 +98,7 @@ export function Landing() {
         >
           <div>
             <div className="landing-eyebrow inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold tracking-wide">
-              <Sparkles size={15} /> FOR JUPEB, JAMB AND WAEC STUDENTS
+              <Sparkles size={15} /> YOUR GUIDE TO UNIVERSITY PREPARATION
             </div>
             <h1
               id="landing-heading"
@@ -108,7 +108,7 @@ export function Landing() {
               <span className="landing-accent">study next.</span>
             </h1>
             <p className="landing-subtitle mt-6 text-lg leading-relaxed max-w-xl">
-              Choose your subjects, plan your week and practise with daily questions. Check your answers to see which topics need another look.
+              Preparing for JUPEB, JAMB or WAEC? Choose your subjects, plan your week and practise with daily questions. Check your answers to see which topics need another look.
             </p>
             <div className="flex flex-wrap gap-3 mt-8">
               <Link to="/register" className="landing-primary px-6 py-3.5 rounded-xl font-semibold">
@@ -172,11 +172,11 @@ export function Landing() {
           <div className="grid md:grid-cols-2 gap-4 mt-8">
             <article className="landing-preview-card rounded-2xl p-6">
               <div className="landing-pill inline-flex rounded-full px-3 py-1.5 text-xs font-bold">
-                OAU JUPEB
+                JUPEB
               </div>
-              <h3 className="landing-title text-xl font-bold mt-4">For OAU JUPEB students</h3>
+              <h3 className="landing-title text-xl font-bold mt-4">For JUPEB students</h3>
               <p className="landing-subtitle mt-2 leading-relaxed">
-                Follow the topics your lecturers have covered, rate your understanding and plan your revision.
+                Explore your syllabus, rate your understanding and build a revision plan around the topics you find difficult.
               </p>
               <Link to="/register" className="workspace-link mt-4">
                 Set up a JUPEB profile <ArrowRight size={15} />
@@ -226,7 +226,7 @@ export function Landing() {
             <article>
               <h3 className="landing-title font-bold">Who is APEX for?</h3>
               <p className="landing-subtitle mt-2 leading-relaxed">
-                APEX supports OAU JUPEB, JAMB and WAEC students.
+                APEX supports JUPEB, JAMB and WAEC students.
               </p>
             </article>
             <article>

@@ -1,6 +1,12 @@
 export const DEFAULT_PROGRAMME = "oau_jupeb";
 
 export const PROGRAMMES = Object.freeze({
+  // Bare "JUPEB" belongs to the original OAU records. Keep that alias intact.
+  general_jupeb: {
+    label: "JUPEB",
+    storedNames: /^\s*general_jupeb\s*$/i,
+    requiresLectureCoverage: false,
+  },
   oau_jupeb: {
     label: "OAU JUPEB",
     storedNames: /(?:\bjupeb\b|^\s*oau_jupeb\s*$)/i,
@@ -12,6 +18,12 @@ export const PROGRAMMES = Object.freeze({
     requiresLectureCoverage: false,
   },
 });
+
+// Profiles and attempts are separate. Both JUPEB tracks use the same topic
+// IDs and moderated bank, including questions saved before the split.
+export function curriculumKey(programme) {
+  return programme === "general_jupeb" ? "oau_jupeb" : programme;
+}
 
 export function programmeKey(value) {
   return Object.keys(PROGRAMMES).find(key => PROGRAMMES[key].storedNames.test(value ?? ""));

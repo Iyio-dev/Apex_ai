@@ -18,7 +18,7 @@ const chapters = [
     id: "guide-profile", label: "Academic profile", title: "Tell APEX what you’re studying",
     steps: [
       <>On your dashboard, tap your initial at the top right or open <strong>Academic profile</strong> from the menu. On a phone, tap <strong>More</strong> in the bottom bar to find the full menu.</>,
-      <>Choose <strong>OAU JUPEB</strong> if you’re following the OAU JUPEB programme. For either JAMB or WAEC, choose <strong>JAMB / WAEC</strong>. Both exams use the same topic list in APEX.</>,
+      <>Choose your programme. For JUPEB, select the option that matches where you study. JAMB and WAEC share one option and topic list.</>,
       <>Select <strong>{MIN_SUBJECTS} or {MAX_SUBJECTS} subjects</strong> from the list. Once you’ve chosen enough subjects, look through the topics under <strong>Strong topics</strong> and <strong>Weak topics</strong>. Mark the ones you know well and the ones you want to practise.</>,
       <>Enter an <strong>Academic goal</strong> and the number of <strong>Study hours per week</strong> you can realistically spare. Select <strong>Save academic profile</strong> and look for “Profile saved.”</>,
     ],
@@ -28,7 +28,7 @@ const chapters = [
     id: "guide-syllabus", label: "Syllabus", title: "Pick a topic to work on",
     steps: [
       <>Open <strong>Syllabus</strong> and choose a subject. Read the topic and its subtopics. Where objectives are listed, use them to decide what you should be able to do by the end of the session.</>,
-      <>For OAU JUPEB, check what your lecturer has covered and look for upcoming topics. For JAMB / WAEC, browse the topics available for your selected subjects.</>,
+      <>Pick one topic you find difficult and add it to your next study session.</>,
       <>Use <strong>Understanding</strong> to rate yourself from 0 to 5. You can change the rating after practice. Your rating is separate from your test score.</>,
     ],
     tip: <>If a topic is missing, check the programme and subjects you saved. Some topics may not yet be available for your programme.</>,
