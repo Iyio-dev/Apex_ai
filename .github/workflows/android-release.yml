@@ -1,4 +1,4 @@
-name: Publish APEX AI Android v1.0.0
+name: Publish APEX AI Android v1.0.1
 
 on:
   workflow_run:
@@ -14,7 +14,9 @@ jobs:
     if: >-
       ${{ github.event.workflow_run.conclusion == 'success' &&
           github.event.workflow_run.head_branch == 'main' &&
-          contains(github.event.workflow_run.head_commit.message, 'release: apex-android-v1.0.0') }}
+          github.event.workflow_run.head_repository.full_name == github.repository &&
+          github.event.workflow_run.event == 'push' &&
+          contains(github.event.workflow_run.head_commit.message, 'release: apex-android-v1.0.1') }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out the source commit
@@ -42,19 +44,23 @@ jobs:
           unzip -t release/app-debug.apk
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose release/app-debug.apk
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging release/app-debug.apk | grep -F "package: name='com.apexai.app'"
-          sha256sum release/app-debug.apk | tee release/APEX-AI-Android-debug.apk.sha256
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging release/app-debug.apk | grep -F "versionCode='2' versionName='1.0.1'"
+          unzip -p release/app-debug.apk assets/capacitor.config.json | jq -e '.server.url == "https://apex-ai-blue.vercel.app"'
+          unzip -p release/app-debug.apk assets/capacitor.plugins.json | grep -i 'localnotifications'
           mv release/app-debug.apk release/APEX-AI-Android-debug.apk
+          (cd release && sha256sum APEX-AI-Android-debug.apk | tee APEX-AI-Android-debug.apk.sha256)
 
       - name: Publish or verify GitHub Release download
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          if gh release view v1.0.0 >/dev/null 2>&1; then
+          if gh release view v1.0.1 >/dev/null 2>&1; then
             mkdir -p verify
-            gh release download v1.0.0 \
+            gh release download v1.0.1 \
               --pattern "APEX-AI-Android-debug.apk" \
               --dir verify
+            cmp verify/APEX-AI-Android-debug.apk release/APEX-AI-Android-debug.apk
             expected_apk="verify/APEX-AI-Android-debug.apk"
           else
             cat > release-notes.md <<EOF
@@ -64,21 +70,26 @@ jobs:
 
           The app loads APEX AI from its hosted website, so it needs an internet connection. This is a sideloadable beta APK, not a Play Store release. Future debug builds may require uninstalling this version before installing an update because the debug signing key is not a managed release key.
 
-          The owner reports that installation and runtime checks passed on an Android device.
+          Choose JUPEB, OAU JUPEB or JAMB/WAEC in your profile. Lecturer coverage is available for OAU JUPEB only.
 
           Source commit: ${SOURCE_SHA}
           EOF
-            gh release create v1.0.0 \
+            gh release create v1.0.1 \
               release/APEX-AI-Android-debug.apk \
               release/APEX-AI-Android-debug.apk.sha256 \
-              --target "$SOURCE_SHA" \
-              --title "APEX AI Android v1.0.0 (beta)" \
+              --latest --target "$SOURCE_SHA" \
+              --title "APEX AI Android v1.0.1 (beta)" \
               --notes-file release-notes.md
             expected_apk="release/APEX-AI-Android-debug.apk"
           fi
 
           curl --fail --location --retry 3 --retry-delay 2 \
-            "https://github.com/Iyio-dev/Apex_ai/releases/download/v1.0.0/APEX-AI-Android-debug.apk" \
+            "https://github.com/Iyio-dev/Apex_ai/releases/download/v1.0.1/APEX-AI-Android-debug.apk" \
             --output public-download.apk
           cmp "$expected_apk" public-download.apk
           sha256sum public-download.apk
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 \
+            "https://github.com/Iyio-dev/Apex_ai/releases/latest/download/APEX-AI-Android-debug.apk" \
+            --output website-download.apk
+          cmp "$expected_apk" website-download.apk
+          sha256sum website-download.apk

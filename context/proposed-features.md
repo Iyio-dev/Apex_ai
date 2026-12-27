@@ -734,3 +734,6 @@ Completed control-character recovery with explicit fraction and multiplication c
 
 ## University preparation rebrand
 Implemented and verified locally. Offer JUPEB, OAU JUPEB and JAMB/WAEC. Restrict lecturer coverage to OAU JUPEB across the student experience and services. Generalize public branding.
+
+## Android beta refresh, 27 December 2026
+Rebuild the merged APEX client, verify a versioned APK and publish it through the existing website download links.

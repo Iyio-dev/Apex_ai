@@ -187,3 +187,5 @@ Form feeds from underescaped fraction commands must be repaired before trimming.
 ## University preparation, 27 December 2026
 
 General JUPEB uses general_jupeb for profiles, plans and attempts. Bare legacy JUPEB and missing historical programme values retain their OAU meaning. Both JUPEB tracks use the existing syllabus, topic ratings and approved question bank. Staff manage the shared content once. Only OAU students receive lecturer flags and predictions. Switching tracks keeps the existing daily assessment limit.
+
+Android beta v1.0.1 uses version code 2. CI checks the package, signing, version, hosted URL and notifications plugin before publication, then compares the versioned and latest downloads.

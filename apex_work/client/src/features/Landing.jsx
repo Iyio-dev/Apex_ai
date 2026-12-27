@@ -122,7 +122,7 @@ export function Landing() {
               </div>
             </div>
             <p className="landing-subtitle text-sm mt-5">
-              Android beta v1.0.0 (debug-signed). An internet connection is required.
+              Android beta · Debug-signed · Internet required. If Android reports a signature conflict, you may need to reinstall.
             </p>
           </div>
 
