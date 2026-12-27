@@ -13,6 +13,8 @@ test('mixed prose and equations render accessibly with isolated fallbacks', asyn
   try {
     const { QuestionText } = await server.ssrLoadModule('/src/components/ui/QuestionText.jsx');
     const samples = [
+      ['\\[h=\frac{v_0^2}{2g}=\frac{10^2}{2\\times9.8}\\approx5.1\\,\\mathrm{m}.\\]', 1, /<mfrac>/],
+      ['\\(\frac{1}{2}\times \theta\\)', 1, /<mfrac>/],
       [String.raw`Using (v^2 = u^2 - 2 g h) and (v=0) gives \\(h = \frac{u^2}{2g}\). Plugging in (u=10\,\mathrm{m/s}\) and (g=9.8\,\mathrm{m/s^2}\)`, 5, /<mfrac>/],
       [String.raw`Normal text (a = apple) and \(f(x) = 1\)`, 1, /apple/],
       [String.raw`Gravity is \\(g\) (about \\(9.8\,\text{m/s}^2\)). Then \(-g\).`, 3, /<mtext>m\/s/],

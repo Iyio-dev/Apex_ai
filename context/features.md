@@ -170,3 +170,5 @@ Study chat and topic help distinguish vertical velocity from total speed at the 
 For peak-speed follow-ups with an explicit horizontal velocity in m/s, use its magnitude under the stated no-drag assumption.
 
 The shared renderer recognizes simple variable equations with a missing opening escape.
+
+Known JSON escape damage is repaired inside formulas before KaTeX rendering.

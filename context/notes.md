@@ -181,3 +181,5 @@ The Physics review is a targeted guard for common peak-motion mistakes, not a ge
 The first production run rendered 11 new and 14 replayed expressions, but the generic correction repeated on a numerical follow-up. The follow-up patch preserves values and excludes vertical component statements.
 
 Production gave the correct 6 m/s and 5.1 m results. Mixed delimiters around substituted units required another renderer regression case.
+
+Form feeds from underescaped fraction commands must be repaired before trimming. Normal prose is unchanged.

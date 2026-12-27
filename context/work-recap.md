@@ -188,3 +188,5 @@ Physics chat and math follow-up implemented. Passed 172 server tests, two client
 Follow-up release: corrected numerical peak-speed answers. 173 server tests passed, including signed values. No schema or client change.
 
 Added coverage for partially escaped unit substitutions and plain parenthetical equations. Client tests and production build passed.
+
+Added tests for JSON-decoded fraction commands, theta and multiplication. Client suite and build pass.
