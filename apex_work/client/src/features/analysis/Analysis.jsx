@@ -71,8 +71,8 @@ export function Analysis(){
    {(retry||busy)&&<p className="font-semibold">Previous overview</p>}
    {!!overview.routine?.length && <section className="panel space-y-3"><h2 className="font-bold">Your timed routine</h2>{overview.routine.map((line,index)=><p key={index}>{line}</p>)}</section>}
    <div className="panel"><h2 className="font-bold mb-2">Study summary</h2><p>{overview.summary}</p></div>
-   <div className="grid md:grid-cols-2 gap-4">{sections.map(([key,title])=><section className="panel" key={key}><h2 className="font-bold text-lg mb-3">{title}</h2><div className="space-y-4">{(overview[key]||[]).map((item,i)=><article key={i} className="space-y-1"><h3 className="font-semibold">{item.action}</h3><p>{item.reason}</p><strong>What to try</strong>
-     <ol className="list-decimal pl-5 space-y-1">{[...new Set([item.firstStep,...(item.steps?.length?item.steps:followUp[key])])].map(step=><li key={step}>{step}</li>)}</ol><p className="muted text-sm"><strong>Evidence:</strong> {item.evidence}</p></article>)}</div></section>)}</div>
+   <div className="grid md:grid-cols-2 gap-4">{sections.map(([key,title])=><section className="panel" key={key}><h2 className="font-bold text-lg mb-3">{title}</h2><div className="space-y-4">{(overview[key]||[]).map((item,i)=><article key={i} className="space-y-1"><h3 className="font-semibold">{item.action}</h3><p><strong>Why this helps</strong> · {item.reason}</p><strong>What to try</strong>
+     <ol className="list-decimal pl-5 space-y-1">{[...new Set([item.firstStep,...(item.steps?.length?item.steps:followUp[key])])].map(step=><li key={step}>{step}</li>)}</ol><p className="muted text-sm"><strong>What this is based on</strong> · {item.evidence}</p></article>)}</div></section>)}</div>
   </section>}
  </>;
 }

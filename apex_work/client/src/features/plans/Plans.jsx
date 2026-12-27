@@ -1,4 +1,4 @@
-import {useEvidence} from "../evidence/LearningEvidence";
+import {useEvidence,TopicHelp} from "../evidence/LearningEvidence";
 import { ApexLoader } from "../../components/ui/ApexLoader";
 import { PracticePanel } from "./PracticePanel";
 import { ActivityLog } from "../assessment/ActivityLog";
@@ -93,6 +93,9 @@ export function Plans() {
             <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
               <div>
                 <h3 className="font-bold text-lg">{p.name}</h3>
+                {!!p.activities.length&&<label className="block text-sm mt-2">Sessions completed · {p.activities.filter(a=>a.status==="completed").length} of {p.activities.length}
+                  <progress className="block w-full mt-1" max={p.activities.length} value={p.activities.filter(a=>a.status==="completed").length}/>
+                </label>}
                 <p className="muted">
                   {p.activities.length} {p.activities.length===1?"activity":"activities"} · Created{" "}
                   {prettyDate(p.createdAt)}
@@ -137,7 +140,10 @@ export function Plans() {
                     <ul className="list-disc pl-5">{(a.assignedFocus||a.personalSubtopics||[]).map(name=><li key={name}>{name}</li>)}</ul>
                     {(a.personalObjectives||[]).length>0&&<div className="text-sm"><strong>Study steps</strong><ul className="list-disc pl-5">{a.personalObjectives.map((x,i)=><li key={i}>{x}</li>)}</ul></div>}<SessionGuidance activity={a} topic={evidence.byId?.get(String(a.topic))} diagnostics={evidence.diagnostics} busy={busy}
                       approve={personalObjectives=>run(()=>api(`/academic/plans/${p._id}/activities/${a._id}`,{method:"PATCH",body:{personalObjectives}}))}/>
-                    <ActivityObjectives topicId={a.topic}/><PracticePanel planId={p._id} activityId={a._id} topicId={a.topic} latestScore={latestByTopic.get(String(a.topic))} onSubmitted={()=>{refreshScores();evidence.retry()}}/></div>
+                    <ActivityObjectives topicId={a.topic}/>
+                    {evidence.byId?.has(String(a.topic))&&<TopicResult row={evidence.byId.get(String(a.topic))}/>}
+                    {evidence.byId?.has(String(a.topic))&&<TopicHelp key={a._id} topic={String(a.topic)} activity={a}/>}
+                    <PracticePanel planId={p._id} activityId={a._id} topicId={a.topic} latestScore={latestByTopic.get(String(a.topic))} onSubmitted={()=>{refreshScores();evidence.retry()}}/></div>
                   <div className="flex flex-wrap gap-2">
                     <select
                       aria-label="Activity status"
@@ -248,4 +254,12 @@ function SessionGuidance({activity,topic,diagnostics,approve,busy}){
      <button type="button" className="btn-secondary" disabled={busy} onClick={()=>approve([...steps,step])}>Add this step to my session</button>
    </>}
  </div>
+}
+
+function TopicResult({row}){
+ const {correct,answered}=row.independent;
+ if(!answered)return <p className="muted">No independent answers for this topic yet.</p>;
+ return <label className="block text-sm">Across this topic · {correct} of {answered} independent answers correct
+   <progress className="block w-full mt-1" max={answered} value={correct}/>
+ </label>;
 }

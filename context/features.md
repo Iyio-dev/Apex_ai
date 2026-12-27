@@ -147,3 +147,8 @@ Shared evidence informs personalised plans, dated overview guidance and topic-sp
 
 ## Phase 10
 When shared evidence is enabled, independent results set the next review per objective and subtopic. Progress and the dashboard surface due topics. Topic tests and bank assessments prefer fresh questions on due objectives where available. Android users can separately enable revision alerts in their profile.
+
+
+## Intelligence and dashboard implementation — 27 December 2026
+
+The review branch adds plain-language overview prompts, feature-specific provider order, daily and practice answer drafts on this device, a schedule-first dashboard and plan completion bars. With learning evidence enabled, activities show independent results and topic chat.

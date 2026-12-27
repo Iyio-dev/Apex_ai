@@ -2,7 +2,7 @@ import AppError from '../utils/AppError.js';
 import {rateLimitError} from '../utils/aiFailure.js';
 import {schemas,requestOptions} from './groqPolicy.js';
 
-const names=['groq','cloudflare'];
+const names=['groq','cloudflare','openai','xai'];
 const invalid=(reason='validation_failed')=>Object.assign(new AppError('AI response failed validation.',502,'AI_INVALID_RESPONSE'),{validationReason:reason});
 const operational=(message,status,code)=>Object.assign(new AppError(message,status,code),{status});
 const positive=(raw,fallback,min,max)=>Math.max(min,Math.min(max,Number(raw)||fallback));
@@ -10,12 +10,14 @@ const configured=value=>typeof value==='string'&&value.trim()&&!value.startsWith
 
 export function configuredProviders(env=process.env){
  const entries={
+  openai:{key:env.OPENAI_API_KEY,model:env.OPENAI_MODEL,url:'https://api.openai.com/v1/chat/completions'},
+  xai:{key:env.XAI_API_KEY,model:env.XAI_MODEL,url:'https://api.x.ai/v1/chat/completions'},
   groq:{key:env.GROQ_API_KEY,model:env.GROQ_MODEL||'openai/gpt-oss-20b',url:'https://api.groq.com/openai/v1/chat/completions'},
   cloudflare:{key:env.CLOUDFLARE_API_TOKEN,model:env.CLOUDFLARE_MODEL||'@cf/meta/llama-3.3-70b-instruct-fp8-fast',url:`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(env.CLOUDFLARE_ACCOUNT_ID||'')}/ai/v1/chat/completions`}
  };
  const order=(env.AI_PROVIDER_ORDER||names.join(',')).split(',').map(x=>x.trim().toLowerCase());
  return [...new Set(order)].filter(name=>names.includes(name)).filter(name=>{
-  if(!configured(entries[name].key))return false;
+  if(!configured(entries[name].model)||!configured(entries[name].key))return false;
   if(name==='cloudflare'&&!/^[a-f0-9]{32}$/i.test(env.CLOUDFLARE_ACCOUNT_ID||''))return false;
   return true;
  }).map(name=>({name,...entries[name],key:entries[name].key.trim()}));
@@ -23,6 +25,10 @@ export function configuredProviders(env=process.env){
 
 function bodyFor(provider,feature,maxTokens,messages,relaxed=false){
  const {name,model}=provider;
+ if(name==='openai'||name==='xai'){
+  const limit=name==='openai'?'max_completion_tokens':'max_tokens';
+  return {model,messages,[limit]:maxTokens,response_format:{type:'json_object'}};
+ }
  if(name==='groq'){
   const options=requestOptions(feature,model,maxTokens);
   if(relaxed||!['openai/gpt-oss-20b','openai/gpt-oss-120b'].includes(model))options.response_format={type:'json_object'};
@@ -71,7 +77,8 @@ export function createAIRouter({env=process.env,fetcher=globalThis.fetch,now=Dat
  const getState=p=>{const id=`${p.name}:${p.model}`;if(!state.has(id))state.set(id,{active:0,until:0,failures:0});return state.get(id);};
  async function complete(feature,maxTokens,messages,validate){
   if(!schemas[feature])throw new Error('Unknown AI feature');
-  const providers=configuredProviders(env);
+  const order=env['AI_PROVIDER_ORDER_'+feature.toUpperCase()];
+  const providers=configuredProviders(order?{...env,AI_PROVIDER_ORDER:order}:env);
   if(!providers.length)throw operational('AI provider is not configured.',503,'AI_NOT_CONFIGURED');
   // Student-derived context must not be sent to new providers until the
   // operator has reviewed their data-processing terms and approved routing.
