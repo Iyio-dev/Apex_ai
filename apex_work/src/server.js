@@ -23,3 +23,16 @@ const startServer = async () => {
 };
 
 startServer();
+
+if (process.env.APEX_PROVIDER_CHECK === "enabled") {
+  import("./services/aiRouter.js").then(({createAIRouter}) => {
+    for (const name of ["cloudflare","openai"]) {
+      const env = {...process.env, AI_PROVIDER_ORDER:name, AI_PROVIDER_ORDER_ANALYSIS:name};
+      const check = createAIRouter({env,recordEvent:async e=>{
+        console.info("APEX check",name,e.outcome,e.httpStatus||"-",e.errorCode||"-",e.validationReason||"-");
+      }});
+      check.complete("analysis",256,[{role:"user",content:'Return only JSON with key answer equal to the number 7.'}],v=>v.answer===7)
+        .catch(e=>console.warn("APEX check",name,e.code||"failed"));
+    }
+  }).catch(()=>console.warn("APEX check unavailable"));
+}
