@@ -1,3 +1,4 @@
+import { QuestionText } from '../../components/ui/QuestionText';
 import React, { useState } from "react";
 import { api, errorText } from "../../api";
 
@@ -53,9 +54,9 @@ export function SessionChat({ planId, activityId }) {
     <p className="muted text-sm">An AI provider receives your question, session focus, practice summary and up to three recent exchanges. Leave out personal details.</p>
     <div role="log" aria-label="Session chat" className="space-y-3 whitespace-pre-wrap break-words">
       {turns.map(({ question, explanation, check }, i) => <div key={i} className="space-y-2">
-        <p className="rounded-xl bg-blue-500/10 p-3"><strong>You</strong> · {question}</p>
-        <p><strong>APEX AI</strong> · {explanation}</p>
-        <p className="text-sm"><strong>Try it</strong> · {check}</p>
+        <p className="rounded-xl bg-blue-500/10 p-3"><strong>You</strong> · <QuestionText>{question}</QuestionText></p>
+        <p><strong>APEX AI</strong> · <QuestionText>{explanation}</QuestionText></p>
+        <p className="text-sm"><strong>Try it</strong> · <QuestionText>{check}</QuestionText></p>
       </div>)}
     </div>
     <form onSubmit={ask} className="space-y-2">

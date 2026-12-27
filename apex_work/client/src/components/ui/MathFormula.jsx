@@ -1,18 +1,23 @@
-import {useLayoutEffect, useRef} from 'react';
+import {memo} from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 
-export default function MathFormula({expression, display}) {
-  const element = useRef(null);
-  useLayoutEffect(() => {
-    try {
-      katex.render(expression, element.current, {
-        displayMode: display, output: 'htmlAndMathml', trust: false,
-        throwOnError: true, maxExpand: 500, maxSize: 12,
-      });
-    } catch {
-      element.current.textContent = expression;
-    }
-  }, [expression, display]);
-  return <span ref={element} className={display ? 'apex-formula display' : 'apex-formula'} />;
-}
+export default memo(function MathFormula({expression, display}) {
+  const className = display ? 'apex-formula display' : 'apex-formula';
+  let markup;
+  try {
+    markup = katex.renderToString(expression, {
+      displayMode: display,
+      output: 'htmlAndMathml',
+      trust: false,
+      throwOnError: true,
+      maxExpand: 500,
+      maxSize: 12,
+    });
+  } catch {
+    return <span className={className}>{expression}</span>;
+  }
+
+  // Only KaTeX-generated markup is inserted. Invalid input renders as text.
+  return <span className={className} dangerouslySetInnerHTML={{__html: markup}} />;
+});

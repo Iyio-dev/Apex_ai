@@ -1,10 +1,10 @@
 import React from 'react';
-import { BookOpen, CalendarDays, ClipboardCheck, Clock3, ListChecks, Target } from 'lucide-react';
+import { BookOpen, CalendarDays, ClipboardCheck, ListChecks, Target } from 'lucide-react';
 import { Metric } from '../../components/ui/Metric';
 import { prettyDate } from '../../lib/format';
 
 export function ProgressCards({ stats, evidence, compact = false }) {
-  const { activities, syllabus, learning, recentScores, studyMinutes } = stats;
+  const { activities, syllabus, learning, recentScores } = stats;
   const latest = recentScores?.find(score => score.total > 0);
   const sessionTotal = activities.planned ?? activities.total;
 
@@ -12,8 +12,6 @@ export function ProgressCards({ stats, evidence, compact = false }) {
     <div className="progress-cards">
       <Metric label="Sessions completed" value={sessionTotal ? activities.completed : '—'}
         detail={sessionTotal ? `Of ${sessionTotal} planned sessions, excluding skipped` : 'No sessions planned'} Icon={CalendarDays} />
-      <Metric label="Study time logged" value={`${studyMinutes ?? 0} min`}
-        detail="Time recorded in study plans" Icon={Clock3} />
       <Metric label="Latest daily score" value={latest?.total ? `${latest.score}/${latest.total}` : '—'}
         detail={latest?.total ? prettyDate(latest.submittedAt || latest.day) : 'No scored assessment in this selection'} Icon={ClipboardCheck} />
       {evidence.topics && <Metric label="Topics assessed independently"

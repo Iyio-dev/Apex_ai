@@ -39,11 +39,11 @@ html.dark body{background:#182b40;color:#e3effb}html.dark .apex-app,html.dark .a
 .syllabus-predicted{display:inline-block;margin-top:8px;border-radius:999px;background:#d9f1ff;color:#1776b1;padding:4px 10px;font-size:12px;font-weight:700}html.dark .syllabus-predicted{background:#315d7a;color:#b1e5ff}
 .apex-topic-card{border:1px solid #d8eaf6;border-radius:16px;padding:12px;background:rgba(243,250,255,.8)}html.dark .apex-topic-card{background:#294963;border-color:#4d6e87}
 
-.apex-question-text { min-width: 0; max-width: 100%; overflow-wrap: anywhere; line-height: 1.65; }
-.apex-formula { display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: middle; }
+.apex-question-text { min-width: 0; max-width: 100%; overflow-wrap: anywhere; white-space: pre-wrap; line-height: 1.65; }
+.apex-formula { display: inline-block; max-width: 100%; overflow-x: auto; white-space: normal; overflow-wrap: normal; vertical-align: middle; }
 .apex-formula.display { display: block; }
 .apex-formula .katex { font-size: 1.08em; }
-.apex-formula .katex-display { margin: .35em 0; }
+.apex-formula .katex-display { margin: .35em 0; width: max-content; min-width: 100%; }
 
 /* Quiet learning workspace: clear surfaces, restrained blue accents, less glass. */
 :root{--apex-page:#f4f7fb;--apex-surface:#fff;--apex-border:#e5ebf2;--apex-ink:#1e3449;--apex-muted:#718197;--apex-accent:#347fae;--apex-accent-soft:#edf6fb}

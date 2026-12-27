@@ -1,3 +1,4 @@
+import { mathFormat } from "./questionMathFormat.js";
 import {completeAI} from "./aiRouter.js";
 
 
@@ -101,6 +102,7 @@ All other fields are arrays of strings.
 
 Do not include extra properties.
 Do not invent facts.
+${mathFormat}
 `,
         },
         {

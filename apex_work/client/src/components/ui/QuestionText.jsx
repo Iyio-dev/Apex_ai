@@ -1,22 +1,37 @@
-import React, {lazy, Suspense} from 'react';
+import React, {lazy, memo, Suspense} from 'react';
 
 const MathFormula = lazy(() => import('./MathFormula'));
-// Explicit delimiters support nested LaTeX. Legacy matches are deliberately limited
-// to unambiguous powers, simple fractions and square roots in older questions.
-const formulas = /(\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$(?!\s)([^$\n]+?)(?<!\s)\$|\\frac\{[^{}\n]+\}\{[^{}\n]+\}|\\sqrt\{[^{}\n]+\}|(?:[A-Za-z]|\d+)\^(?:\{-?\d+\}|-?\d+))/g;
 
-export function QuestionText({children}) {
+// Bare LaTeX is supported for common structured commands in older content.
+// Explicit delimiters are preferred when an expression includes other commands.
+const group = String.raw`\{(?:[^{}\n]|\{(?:[^{}\n]|\{[^{}\n]*\})*\})*\}`;
+const bareCommand = String.raw`\\(?:(?:dfrac|tfrac|frac|binom)${group}${group}|sqrt(?:\[[^\]\n]+\])?${group})`;
+const bareScript = String.raw`\b(?:[A-Za-z]|\d+(?:\.\d+)?)(?:[\^_](?:${group}|-?\d+|[A-Za-z]))+(?!\w)`;
+const legacyScript = new RegExp(String.raw`${group}|([\^_])(-?\d+)`, 'g');
+const formulas = new RegExp(
+  String.raw`(?<!\\)(?:\$\$([^$]+)\$\$|\\\[((?:(?!\\\[)[\s\S])+?)\\\]|\\\(((?:(?!\\\()[\s\S])+?)\\\)|\$(?!\$|\s)((?:\\.|[^$\n])+?)\$(?!\$|\d)|(${bareCommand}|${bareScript}))`,
+  'g',
+);
+
+export const QuestionText = memo(function QuestionText({children}) {
   const text = String(children ?? '');
   const parts = [];
   let end = 0;
   for (const match of text.matchAll(formulas)) {
-    parts.push(text.slice(end, match.index));
-    const expression = match[2] ?? match[3] ?? match[4] ?? match[5] ?? match[0].replace(/\^(-?\d+)$/, '^{$1}');
+    const [, dollars, brackets, parentheses, inline, legacy] = match;
+    const expression = (dollars ?? brackets ?? parentheses ?? inline ??
+      legacy?.replace(legacyScript, (token, marker, digits) => marker ? marker + '{' + digits + '}' : token)).trim();
+    if (!expression) continue;
+
+    // Some providers put Markdown code ticks immediately around a formula.
+    const after = match.index + match[0].length;
+    const codeWrapped = match.index > end && text[match.index - 1] === '`' && text[after] === '`';
+    parts.push(text.slice(end, match.index - Number(codeWrapped)));
     parts.push(<Suspense key={match.index} fallback={expression}>
-      <MathFormula expression={expression} display={Boolean(match[2] || match[3])} />
+      <MathFormula expression={expression} display={dollars != null || brackets != null} />
     </Suspense>);
-    end = match.index + match[0].length;
+    end = after + Number(codeWrapped);
   }
   parts.push(text.slice(end));
   return <span className="apex-question-text">{parts}</span>;
-}
+});

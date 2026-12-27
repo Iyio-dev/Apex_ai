@@ -1,4 +1,5 @@
-export const questionMathFormat = String.raw`In question text, options and explanations, write mathematical expressions as LaTeX inside \( and \). Use \frac for fractions, \sqrt for roots, and braces for multi-character exponents. Keep prose outside the delimiters. Escape each backslash correctly in the JSON string. Use plain text for content that contains no formulas.`;
+export const mathFormat = String.raw`Write mathematical expressions as LaTeX inside \( and \). Use \frac for fractions, \sqrt for roots, and braces for multi-character exponents. Keep prose outside the delimiters. In JSON, double LaTeX backslashes, for example "\\(\\frac{1}{2}\\)". Use plain text for content that contains no formulas.`;
+export const questionMathFormat = `Apply this to question text, options and explanations. ${mathFormat}`;
 
 // A ceiling is not a required output length. Allocate more space to harder MCQs.
 export const assessmentTokenBudget = count => Math.min(6000, 2400 + 720 * Math.max(1, Math.min(5, count)));

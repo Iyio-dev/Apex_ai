@@ -1,3 +1,4 @@
+import { QuestionText } from '../../components/ui/QuestionText';
 import { SessionChat } from "./SessionChat";
 import {useEvidence} from "../evidence/LearningEvidence";
 import { ApexLoader } from "../../components/ui/ApexLoader";
@@ -93,7 +94,7 @@ export function Plans() {
           <section key={p._id} className="panel mb-5">
             <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
               <div>
-                <h3 className="font-bold text-lg">{p.name}</h3>
+                <h3 className="font-bold text-lg"><QuestionText>{p.name}</QuestionText></h3>
                 <p className="muted">
                   {p.activities.length} {p.activities.length===1?"activity":"activities"} · Created{" "}
                   {prettyDate(p.createdAt)}
@@ -127,7 +128,7 @@ export function Plans() {
                   className="study-activity"
                 >
                   <div>
-                    <p className="font-medium">{a.title}</p>
+                    <p className="font-medium"><QuestionText>{a.title}</QuestionText></p>
                     <p className="muted">
                       {a.subject} · {prettyDate(a.date)} · {a.estimatedMinutes}{" "}
                       min · {a.priority} priority
@@ -135,8 +136,8 @@ export function Plans() {
                   </div>
                   <div className="mt-2 space-y-2">
                     <strong>{a.focusKind||"Study focus"}</strong>
-                    <ul className="list-disc pl-5">{(a.assignedFocus||a.personalSubtopics||[]).map(name=><li key={name}>{name}</li>)}</ul>
-                    {(a.personalObjectives||[]).length>0&&<div className="text-sm"><strong>Study steps</strong><ul className="list-disc pl-5">{a.personalObjectives.map((x,i)=><li key={i}>{x}</li>)}</ul></div>}<SessionGuidance activity={a} topic={evidence.byId?.get(String(a.topic))} diagnostics={evidence.diagnostics} busy={busy}
+                    <ul className="list-disc pl-5">{(a.assignedFocus||a.personalSubtopics||[]).map(name=><li key={name}><QuestionText>{name}</QuestionText></li>)}</ul>
+                    {(a.personalObjectives||[]).length>0&&<div className="text-sm"><strong>Study steps</strong><ul className="list-disc pl-5">{a.personalObjectives.map((x,i)=><li key={i}><QuestionText>{x}</QuestionText></li>)}</ul></div>}<SessionGuidance activity={a} topic={evidence.byId?.get(String(a.topic))} diagnostics={evidence.diagnostics} busy={busy}
                       approve={personalObjectives=>run(()=>api(`/academic/plans/${p._id}/activities/${a._id}`,{method:"PATCH",body:{personalObjectives}}))}/>
                     <SessionChat key={a._id} planId={p._id} activityId={a._id}/>
                     <ActivityObjectives topicId={a.topic}/><PracticePanel planId={p._id} activityId={a._id} topicId={a.topic} latestScore={latestByTopic.get(String(a.topic))} onSubmitted={()=>{refreshScores();evidence.retry()}}/></div>
@@ -187,7 +188,7 @@ function ActivityObjectives({topicId}){
  const [topic,setTopic]=useState(null);
  useEffect(()=>{let active=true;api("/academic/syllabuses").then(list=>{if(active)setTopic((list||[]).flatMap(s=>s.topics||[]).find(t=>String(t._id)===String(topicId))||null);}).catch(()=>{});return()=>{active=false};},[topicId]);
  if(!topic)return null;
- return <div className="text-sm space-y-1">{[ ["What you should achieve",topic.objectives],["Skills you should demonstrate",topic.requiredSkills],["Skills tested",topic.questionTypes]].filter(([,items])=>items?.length).map(([label,items])=><div key={label}><strong>{label}</strong><ul className="list-disc pl-5">{items.map((x,i)=><li key={i}>{x}</li>)}</ul></div>)}</div>;
+ return <div className="text-sm space-y-1">{[ ["What you should achieve",topic.objectives],["Skills you should demonstrate",topic.requiredSkills],["Skills tested",topic.questionTypes]].filter(([,items])=>items?.length).map(([label,items])=><div key={label}><strong>{label}</strong><ul className="list-disc pl-5">{items.map((x,i)=><li key={i}><QuestionText>{x}</QuestionText></li>)}</ul></div>)}</div>;
 }
 
 function Recovery({activity,planId,refresh}) {
@@ -246,7 +247,7 @@ function SessionGuidance({activity,topic,diagnostics,approve,busy}){
    {done&&<p>{activity.actualMinutes||0} minutes logged · {topic.independent.answered?topic.independent.correct+"/"+topic.independent.answered+" independent answers across this topic":"No independent topic results yet"}</p>}
    {done&&diagnostics&&<NavLink className="workspace-link" to={"/syllabus/test/"+topic.topicId+"?session=1"}>Optional topic check · up to 3 fresh questions</NavLink>}
    {suggest&&<>
-     <p><strong>{score?score.correct+"/"+score.answered+" on this objective":"Untested area"}</strong> · {step}</p>
+     <p><strong>{score?score.correct+"/"+score.answered+" on this objective":"Untested area"}</strong> · <QuestionText>{step}</QuestionText></p>
      <button type="button" className="btn-secondary" disabled={busy} onClick={()=>approve([...steps,step])}>Add this step to my session</button>
    </>}
  </div>

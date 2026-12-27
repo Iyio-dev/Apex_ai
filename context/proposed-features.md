@@ -708,3 +708,9 @@ Bank-first delivery, revision recovery, short-set scoring and bounded provider a
 Session chat and overview follow-up — Add contextual questions and follow-ups per study session and an explicit “I don’t know” choice on each overview question.
 
 Completed in the feature branch. The chart remains separate.
+
+### Progress cards and equation rendering
+
+Remove the study-time metric from Dashboard and Progress. Use a shared KaTeX renderer for generated questions, answers, explanations, and AI guidance. Improve handling of legacy equations and malformed fragments.
+
+**Status** — Implemented and verified locally with build and regression checks.
