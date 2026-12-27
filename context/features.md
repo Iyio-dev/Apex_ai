@@ -168,3 +168,5 @@ KaTeX renders math in student assessment questions and reviews, study sessions a
 Study chat and topic help distinguish vertical velocity from total speed at the highest point. Shared equation rendering handles mixed single and double delimiter escaping.
 
 For peak-speed follow-ups with an explicit horizontal velocity in m/s, use its magnitude under the stated no-drag assumption.
+
+The shared renderer recognizes simple variable equations with a missing opening escape.

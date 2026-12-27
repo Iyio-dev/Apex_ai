@@ -13,6 +13,8 @@ test('mixed prose and equations render accessibly with isolated fallbacks', asyn
   try {
     const { QuestionText } = await server.ssrLoadModule('/src/components/ui/QuestionText.jsx');
     const samples = [
+      [String.raw`Using (v^2 = u^2 - 2 g h) and (v=0) gives \\(h = \frac{u^2}{2g}\). Plugging in (u=10\,\mathrm{m/s}\) and (g=9.8\,\mathrm{m/s^2}\)`, 5, /<mfrac>/],
+      [String.raw`Normal text (a = apple) and \(f(x) = 1\)`, 1, /apple/],
       [String.raw`Gravity is \\(g\) (about \\(9.8\,\text{m/s}^2\)). Then \(-g\).`, 3, /<mtext>m\/s/],
       [String.raw`\\[\\frac{10^2}{2\\times9.8}\\] and \(x\\)`, 2, /<mfrac>/],
       [String.raw`\[\begin{aligned}x&=2\\[2pt]y&=3\end{aligned}\]`, 1, /<mtable/],
