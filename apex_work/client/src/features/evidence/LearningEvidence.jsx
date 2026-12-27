@@ -91,7 +91,11 @@ export function EvidenceList({e,compact=false}){
  </section>
 }
 
-function TopicHelp({topic}){
+export function TopicHelp({topic,activity}){
+ const key=activity?'apex:help:'+activity._id+':'+topic:null;
+ const [thread,setThread]=useState(()=>{
+   try{return key?JSON.parse(sessionStorage.getItem(key))||[]:[]}catch{return []}
+ });
  const [question,setQuestion]=useState("");
  const [reply,setReply]=useState(null);
  const [busy,setBusy]=useState(false);
@@ -99,14 +103,27 @@ function TopicHelp({topic}){
  async function ask(mode){
    if(busy)return;
    setBusy(true);setError("");setReply(null);
-   try{setReply(await api("/academic/evidence/help",{method:"POST",body:{topic,mode,question}}))}
+   try{
+     const context=activity?[activity.title,...(activity.assignedFocus||activity.personalSubtopics||[]),...(activity.personalObjectives||[])].join(" · ").slice(0,400):"";
+     const previous=thread.at(-1);
+     const result=await api("/academic/evidence/help",{method:"POST",body:{topic,mode,question,
+       ...(key?{activityContext:context,previous:previous?[previous.question,previous.explanation,previous.check].join(" ").slice(0,1500):""}:{})}});
+     if(key){
+       const next=[...thread,{...result,question:question.trim()|| (mode==="focus"?"Explain my next step":"Explain the basics")}].slice(-6);
+       setThread(next);
+       try{sessionStorage.setItem(key,JSON.stringify(next))}catch{}
+     }else setReply(result);
+     setQuestion("");
+   }
    catch(e){setError(errorText(e))}
    finally{setBusy(false)}
  }
  return <details className="space-y-2">
-  <summary className="cursor-pointer font-semibold">Ask about this topic</summary>
+  <summary className="cursor-pointer font-semibold">{key?"Ask APEX about this activity":"Ask about this topic"}</summary>
+  {key&&<p className="muted">Your activity details and last exchange are included. This tab keeps up to six exchanges.</p>}
+  {thread.map((turn,i)=><div key={i} className="space-y-1 whitespace-pre-wrap break-words"><strong>{turn.question}</strong><p>{turn.explanation}</p><p>Try it yourself · {turn.check}</p></div>)}
   <p className="muted">Your question and topic go to an AI provider. Focused help also shares your objective and score summary. Leave out personal details.</p>
-  <textarea className="field w-full" maxLength={400} aria-label="Topic question" placeholder="What would you like explained? (optional)" value={question} onChange={e=>setQuestion(e.target.value)}/>
+  <textarea disabled={busy} className="field w-full" maxLength={400} aria-label="Topic question" placeholder="What would you like explained? (optional)" value={question} onChange={e=>setQuestion(e.target.value)}/>
   <div className="flex gap-2 flex-wrap">
    <button type="button" className="btn-secondary" disabled={busy} onClick={()=>ask("focus")}>Focus on my next step</button>
    <button type="button" className="btn-secondary" disabled={busy} onClick={()=>ask("beginning")}>Start from the beginning</button>

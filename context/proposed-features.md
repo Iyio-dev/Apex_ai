@@ -679,3 +679,14 @@ Relevant code landmarks include `apex_work/client/src/features/dashboard/Dashboa
 Implement in the order above so that clear explanations and provider routing support the later chat experience, and saved question continuity is handled before dashboard entry points promote resuming work. Each phase should first be reconciled against the target branch and feature flags. Reuse existing models, routes, services and components where they already meet the acceptance checks. Record any behavior that remains behind a flag or is not active in production.
 
 This is the implementation proposal. No coding, deployment, provider credential setup, or feature-flag change is included in this documentation update.
+
+
+## Intelligence and dashboard implementation — 27 December 2026
+
+Review branch implementation covers phases 1–5. Device-local recovery applies to existing eligible daily and practice sets. Incomplete generation still needs to finish before marking. Plan help depends on shared evidence. Cross-device draft sync and production verification remain open.
+
+
+### Provider follow-up
+Inspect Cloudflare fallback, report routing exclusions without secrets and support Cohere alongside OpenAI. The owner supplies keys in Render.
+
+Provider follow-up implemented on PR 27. Activation pending owner configuration.
