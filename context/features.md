@@ -166,3 +166,5 @@ The dashboard prioritizes today's unfinished study sessions and daily assessment
 KaTeX renders math in student assessment questions and reviews, study sessions and chat, topic help, syllabus details, AI Overview, dashboard advice, and question moderation views. The Dashboard and Progress cards omit logged study minutes.
 
 Study chat and topic help distinguish vertical velocity from total speed at the highest point. Shared equation rendering handles mixed single and double delimiter escaping.
+
+For peak-speed follow-ups with an explicit horizontal velocity in m/s, use its magnitude under the stated no-drag assumption.

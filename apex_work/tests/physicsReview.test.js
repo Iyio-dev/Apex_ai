@@ -21,3 +21,13 @@ test("keep a worked vertical launch answer",()=>{
   const vertical={...answer,explanation:"Speed is zero at the top. The maximum height is 5.1 m."};
   assert.equal(reviewPhysics({...context,question:"What if I throw it straight up?"},vertical),vertical);
 });
+test("answer the numerical follow-up with the supplied horizontal component",()=>{
+  for(const vx of [6,-8.5,0]){
+    const question="What are the speed and acceleration there if the initial horizontal velocity is "+vx+" m/s? Show equations.";
+    const result=reviewPhysics({...context,question,history:[context]},answer);
+    assert.ok(result.explanation.includes("= "+Math.abs(vx)+"\\,\\mathrm{m/s}"));
+    assert.match(result.explanation,/9.8.*downward/);
+  }
+  const correct={...answer,explanation:"The vertical component of velocity is zero. Speed is 4 m/s."};
+  assert.equal(reviewPhysics(context,correct),correct);
+});
