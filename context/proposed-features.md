@@ -684,3 +684,9 @@ This is the implementation proposal. No coding, deployment, provider credential 
 ## Intelligence and dashboard implementation — 27 December 2026
 
 Review branch implementation covers phases 1–5. Device-local recovery applies to existing eligible daily and practice sets. Incomplete generation still needs to finish before marking. Plan help depends on shared evidence. Cross-device draft sync and production verification remain open.
+
+
+### Provider follow-up
+Inspect Cloudflare fallback, report routing exclusions without secrets and support Cohere alongside OpenAI. The owner supplies keys in Render.
+
+Provider follow-up implemented on PR 27. Activation pending owner configuration.

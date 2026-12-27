@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 // Operational metadata only: never credentials, prompts, raw responses, or student IDs.
 const schema = new mongoose.Schema({
   feature: {type:String, enum:['analysis','overview','plan','questions','topicHelp'], required:true},
-  provider: {type:String, enum:['groq','cloudflare','openai','xai'], required:true},
+  provider: {type:String, enum:['groq','cloudflare','openai','xai','cohere'], required:true},
   model: {type:String, maxlength:160, required:true},
   outcome: {type:String, enum:['success','partial','failure'], required:true},
   durationMs: {type:Number, min:0, required:true},

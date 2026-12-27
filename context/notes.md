@@ -165,3 +165,5 @@ Android queues up to 30 distinct dates locally at the preferred time and skips c
 ## Intelligence and dashboard implementation — 27 December 2026
 
 Groq and Cloudflare routing already existed. OpenAI and xAI need explicit server approval, credentials and a JSON-capable model. Drafts use daily question IDs or a practice attempt ID, expire logically after seven days and clear on successful submission. Plan chat keeps six exchanges in session storage and sends the latest exchange with activity context.
+
+Apex exposes Cloudflare setting names. Apex_ai only showed Groq among these providers. Check Cloudflare routing and AI attempt log lines after release.

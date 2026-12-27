@@ -152,3 +152,5 @@ When shared evidence is enabled, independent results set the next review per obj
 ## Intelligence and dashboard implementation — 27 December 2026
 
 The review branch adds plain-language overview prompts, feature-specific provider order, daily and practice answer drafts on this device, a schedule-first dashboard and plan completion bars. With learning evidence enabled, activities show independent results and topic chat.
+
+Cohere JSON chat and Cloudflare eligibility diagnostics added on the review branch.

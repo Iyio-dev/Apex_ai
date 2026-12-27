@@ -2,7 +2,7 @@ import AppError from '../utils/AppError.js';
 import {rateLimitError} from '../utils/aiFailure.js';
 import {schemas,requestOptions} from './groqPolicy.js';
 
-const names=['groq','cloudflare','openai','xai'];
+const names=['groq','cloudflare','openai','xai','cohere'];
 const invalid=(reason='validation_failed')=>Object.assign(new AppError('AI response failed validation.',502,'AI_INVALID_RESPONSE'),{validationReason:reason});
 const operational=(message,status,code)=>Object.assign(new AppError(message,status,code),{status});
 const positive=(raw,fallback,min,max)=>Math.max(min,Math.min(max,Number(raw)||fallback));
@@ -10,22 +10,23 @@ const configured=value=>typeof value==='string'&&value.trim()&&!value.startsWith
 
 export function configuredProviders(env=process.env){
  const entries={
+  cohere:{key:env.COHERE_API_KEY,model:env.COHERE_MODEL,url:'https://api.cohere.ai/compatibility/v1/chat/completions'},
   openai:{key:env.OPENAI_API_KEY,model:env.OPENAI_MODEL,url:'https://api.openai.com/v1/chat/completions'},
   xai:{key:env.XAI_API_KEY,model:env.XAI_MODEL,url:'https://api.x.ai/v1/chat/completions'},
   groq:{key:env.GROQ_API_KEY,model:env.GROQ_MODEL||'openai/gpt-oss-20b',url:'https://api.groq.com/openai/v1/chat/completions'},
-  cloudflare:{key:env.CLOUDFLARE_API_TOKEN,model:env.CLOUDFLARE_MODEL||'@cf/meta/llama-3.3-70b-instruct-fp8-fast',url:`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(env.CLOUDFLARE_ACCOUNT_ID||'')}/ai/v1/chat/completions`}
+  cloudflare:{key:env.CLOUDFLARE_API_TOKEN,model:env.CLOUDFLARE_MODEL||'@cf/meta/llama-3.3-70b-instruct-fp8-fast',url:`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(env.CLOUDFLARE_ACCOUNT_ID?.trim()||'')}/ai/v1/chat/completions`}
  };
  const order=(env.AI_PROVIDER_ORDER||names.join(',')).split(',').map(x=>x.trim().toLowerCase());
  return [...new Set(order)].filter(name=>names.includes(name)).filter(name=>{
   if(!configured(entries[name].model)||!configured(entries[name].key))return false;
-  if(name==='cloudflare'&&!/^[a-f0-9]{32}$/i.test(env.CLOUDFLARE_ACCOUNT_ID||''))return false;
+  if(name==='cloudflare'&&!/^[a-f0-9]{32}$/i.test(env.CLOUDFLARE_ACCOUNT_ID?.trim()||''))return false;
   return true;
  }).map(name=>({name,...entries[name],key:entries[name].key.trim()}));
 }
 
 function bodyFor(provider,feature,maxTokens,messages,relaxed=false){
  const {name,model}=provider;
- if(name==='openai'||name==='xai'){
+ if(name==='openai'||name==='xai'||name==='cohere'){
   const limit=name==='openai'?'max_completion_tokens':'max_tokens';
   return {model,messages,[limit]:maxTokens,response_format:{type:'json_object'}};
  }
@@ -71,7 +72,7 @@ function validateResult(result,validate){
 
 // State is local to each server process, never persisted with credentials or prompts.
 export function createAIRouter({env=process.env,fetcher=globalThis.fetch,now=Date.now,logger=console,recordEvent=async()=>{}}={}){
- const state=new Map();
+ const state=new Map(),reported=new Set();
  const record=async event=>{try{await recordEvent(event);}catch{logger.warn?.("AI telemetry unavailable",{feature:event.feature,provider:event.provider});}};
  const safeCount=value=>Number.isSafeInteger(value)&&value>=0?value:undefined;
  const getState=p=>{const id=`${p.name}:${p.model}`;if(!state.has(id))state.set(id,{active:0,until:0,failures:0});return state.get(id);};
@@ -79,6 +80,17 @@ export function createAIRouter({env=process.env,fetcher=globalThis.fetch,now=Dat
   if(!schemas[feature])throw new Error('Unknown AI feature');
   const order=env['AI_PROVIDER_ORDER_'+feature.toUpperCase()];
   const providers=configuredProviders(order?{...env,AI_PROVIDER_ORDER:order}:env);
+  if(!reported.has(feature)){
+   const listed=(order||env.AI_PROVIDER_ORDER||names.join(',')).toLowerCase().split(',').map(x=>x.trim());
+   const approvedNames=(env.AI_APPROVED_PROVIDERS||'groq').toLowerCase().split(',').map(x=>x.trim());
+   const reason=!listed.includes('cloudflare')?'excluded by order':
+     !approvedNames.includes('cloudflare')?'not approved':
+     !configured(env.CLOUDFLARE_API_TOKEN)?'missing token':
+     !/^[a-f0-9]{32}$/i.test(env.CLOUDFLARE_ACCOUNT_ID?.trim()||'')?'invalid account ID':
+     !providers.some(p=>p.name==='cloudflare')?'invalid model':'eligible';
+   logger.info?.('Cloudflare routing '+feature+' '+reason);
+   reported.add(feature);
+  }
   if(!providers.length)throw operational('AI provider is not configured.',503,'AI_NOT_CONFIGURED');
   // Student-derived context must not be sent to new providers until the
   // operator has reviewed their data-processing terms and approved routing.
@@ -92,9 +104,10 @@ export function createAIRouter({env=process.env,fetcher=globalThis.fetch,now=Dat
   const delays=[];let attempted=0;let nonRateFailure=false;let invalidFailure=false;let bestPartial;
   for(const p of eligible){
    const s=getState(p);
-   if(s.until>now()){if(s.rateLimited)delays.push(Math.ceil((s.until-now())/1000));else nonRateFailure=true;continue;}
-   if(s.active>=maxActive){delays.push(3);continue;}
-   if(deadline-now()<500)break;
+   if(s.until>now()){logger.info?.('AI skip '+p.name+' cooldown');if(s.rateLimited)delays.push(Math.ceil((s.until-now())/1000));else nonRateFailure=true;continue;}
+   if(s.active>=maxActive){logger.info?.("AI skip "+p.name+" busy");delays.push(3);continue;}
+   if(deadline-now()<500){logger.info?.('AI skip '+p.name+' deadline');break;}
+   logger.info?.('AI attempt '+p.name+' '+feature);
    attempted++;s.active++;
    const start=now();
    let requests=1;
