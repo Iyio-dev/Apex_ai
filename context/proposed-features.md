@@ -700,3 +700,7 @@ Resume eligible attempts first, serve approved questions before generation, acce
 
 
 Bank-first delivery, revision recovery, short-set scoring and bounded provider attempts implemented. No changes to provider billing.
+
+Session chat and overview follow-up — Add contextual questions and follow-ups per study session and an explicit “I don’t know” choice on each overview question.
+
+Completed in the feature branch. The chart remains separate.

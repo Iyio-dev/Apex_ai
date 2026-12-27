@@ -169,3 +169,5 @@ APEX_PROVIDER_CHECK=openai selects only OpenAI for the startup probe. Disable it
 
 
 Student practice reads approved scoped inventory regardless of the hybrid assessment flag. Separate diagnostic generation retains its gates. Question requests have a 25 second provider budget. Credit exhaustion triggers a longer cooldown.
+
+Session chat uses the topicHelp router with server-scoped plan activities. The tab retains 12 turns per activity and sends three. Unknown overview responses count as missing information.

@@ -34,7 +34,7 @@ export function Analysis(){
   <Header title="Your study check-in" subtitle="Answer five questions about your study habits."/>
 
   <section className="panel space-y-4">
-   <p className="muted text-sm">To prepare your overview, APEX sends your academic records and answers to Groq or Cloudflare Workers AI. Leave out private details.</p>
+   <p className="muted text-sm">To prepare your overview, APEX sends your academic records and answers to an AI provider. Leave out private details.</p>
    {question&&<div className="space-y-3">
     <div className="overview-progress" aria-live="polite">
       Question {step+1} of {questions.length}
@@ -42,8 +42,8 @@ export function Analysis(){
     </div>
     <label htmlFor="overview-answer" className="block font-medium">{prompt?.question || question.question}</label>
     <textarea id="overview-answer" className="w-full rounded-lg border p-3 bg-transparent" rows={3} disabled={busy} maxLength={limits[question.id]} value={answers[question.id]||''} onChange={e=>setAnswers(a=>({...a,[question.id]:e.target.value}))}/>
-    <p className="muted text-sm">Choose an example, then edit your answer.</p>
-    <div className="grid gap-2 lg:grid-cols-3">{prompt?.options.map(example=>
+    <p className="muted text-sm">Choose an example or write your own answer.</p>
+    <div className="grid gap-2 lg:grid-cols-3">{[...(prompt?.options || []), "I don't know"].map(example=>
       <button key={example} type="button" disabled={busy} className="btn-secondary overview-choice" aria-pressed={answers[question.id]===example}
         onClick={()=>setAnswers(previous=>({...previous,[question.id]:example}))}>{example}</button>)}</div>
     {question.id==='availableTime' && <fieldset className="space-y-2">
