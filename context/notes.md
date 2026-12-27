@@ -166,3 +166,6 @@ Keep the same validator on retry. APEX_PROVIDER_CHECK=cloudflare isolates the sy
 
 
 APEX_PROVIDER_CHECK=openai selects only OpenAI for the startup probe. Disable it after verification.
+
+
+Student practice reads approved scoped inventory regardless of the hybrid assessment flag. Separate diagnostic generation retains its gates. Question requests have a 25 second provider budget. Credit exhaustion triggers a longer cooldown.

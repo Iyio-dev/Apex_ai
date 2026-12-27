@@ -693,3 +693,10 @@ Implemented explicit string output guidance and one bounded retry.
 
 
 Support an isolated OpenAI check without fallback.
+
+
+## Question availability during outages
+Resume eligible attempts first, serve approved questions before generation, accept shorter sets and allow review when fresh supply runs out. Preserve programme scope and withdrawal checks. Bound provider waits and improve structured output.
+
+
+Bank-first delivery, revision recovery, short-set scoring and bounded provider attempts implemented. No changes to provider billing.

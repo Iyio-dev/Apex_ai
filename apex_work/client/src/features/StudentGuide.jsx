@@ -47,16 +47,16 @@ const chapters = [
     id: "guide-session", label: "Study sessions", title: "Work through today’s plan",
     steps: [
       <>Go to <strong>Overview</strong> and check <strong>Today’s schedule</strong>. When sessions are due, select <strong>View today’s sessions</strong> to open your plan.</>,
-      <>Find today’s activity. Read the objectives, review the subtopics and add your own notes if needed. Use <strong>Start topic test</strong> to practise that topic.</>,
+      <>Find today’s activity. Read the objectives, review the subtopics and add your own notes if needed. Use <strong>Start or resume topic test</strong> to practise that topic.</>,
       <>Update the activity status after studying. Choose <strong>completed</strong> if you finished, <strong>partial</strong> if you did some of the work or <strong>skipped</strong> if you missed it.</>,
       <>For a partial session, open <strong>Carry over remaining work</strong> and enter the minutes left. Select <strong>Find available dates</strong>, choose a day and select <strong>Confirm move</strong>. For a missed session, use <strong>Reschedule</strong>.</>,
     ],
     tip: <>If you studied for 20 minutes out of 30, carry over the remaining 10 minutes. Available dates depend on your study hours and deadline.</>,
   },
   {
-    id: "guide-practice", label: "Daily practice", title: "Answer five questions and review mistakes",
+    id: "guide-practice", label: "Daily practice", title: "Answer available questions and review mistakes",
     steps: [
-      <>Open <strong>Daily assessment</strong> or tap <strong>Practice</strong> on your phone. Under <strong>Today’s five questions</strong>, choose one answer for each question. Select <strong>Submit all 5 answers</strong> when you’re ready.</>,
+      <>Open <strong>Daily assessment</strong> or tap <strong>Practice</strong> on your phone. Under <strong>Today’s practice</strong>, choose one answer for each question. Select <strong>Submit answers</strong> when you’re ready.</>,
       <>Check your score and read the explanations. Use <strong>Daily review history</strong> to revisit earlier assessments. You get one daily set, so return tomorrow for the next one.</>,
       <>For more practice today, open a saved plan. <strong>Practise this plan</strong> gives you one question per activity. You can also review past topics across subjects. Find these results under <strong>Topic test scores</strong>.</>,
     ],

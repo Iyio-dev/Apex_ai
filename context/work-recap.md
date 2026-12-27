@@ -169,3 +169,6 @@ Cloudflare topic help update passed 35 router tests. Check Render logs for the s
 
 
 OpenAI probe isolated from the other providers. Live results are in Render logs.
+
+
+Availability changes passed the isolated MongoDB suite, routing simulations and client build. Live coverage still depends on approved inventory.

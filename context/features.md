@@ -153,3 +153,6 @@ Cloudflare topic help specifies two text fields and retries once on malformed JS
 
 
 The server supports an OpenAI-only synthetic topic help check.
+
+
+Daily and revision serve up to five approved questions, including shorter sets and review when fresh supply runs out. Topic practice prioritizes approved material.

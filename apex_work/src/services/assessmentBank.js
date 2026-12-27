@@ -2,7 +2,7 @@ import {revisionPriority} from "./learningData/revisionSchedule.js";
 import HybridSet from "../models/HybridSet.js";
 import AppError from "../utils/AppError.js";
 import { digest } from "./bankValidation.js";
-import { hybridEnabled, inventory, previous } from "./hybridGenerator.js";
+import { inventory, previous } from "./hybridGenerator.js";
 import { makeScope, selectQuestions } from "./hybridSelection.js";
 import { evidenceEnabled, sharedEvidence } from "./learningData/sharedEvidence.js";
 import { profileProgramme } from "./programmePolicy.js";
@@ -21,14 +21,13 @@ export async function ensureApproved(scope, questions) {
 }
 
 export async function bankQuestions(user, scope, topics, purpose, units, focus = []) {
-  if (!hybridEnabled() || !evidenceEnabled())
-    throw new AppError("Bank assessments require the question generator and shared evidence.",503);
+  if (!topics.length) return [];
   const programme = profileProgramme(scope.profile);
   const names = new Map(topics.map(t => [t.topicId,t.topic]));
   const spec = { topics:[...names.keys()], source:"hybrid", purpose, count:1, allowReuse:false };
   const area = makeScope(scope.records,programme,spec);
   const [rows,seen,summary] = await Promise.all([
-    inventory(area,spec), previous(user,scope.profile,spec.topics), sharedEvidence(user)
+    inventory(area,spec), previous(user,scope.profile,spec.topics), evidenceEnabled() ? sharedEvidence(user) : {topics:[]}
   ]);
   for await (const set of HybridSet.find({user,programme}).select("exposures").lean().cursor())
     for (const key of set.exposures) seen.add(key);
@@ -61,6 +60,7 @@ export async function bankQuestions(user, scope, topics, purpose, units, focus =
     });
     return true;
   }
+  function fill() {
   if (units) {
     const matches = (q,u) => {
       const sub = subs.get(q.metadata.subtopic);
@@ -87,9 +87,13 @@ export async function bankQuestions(user, scope, topics, purpose, units, focus =
     }
     while (selected.length<5 && (take(rows.filter(q=>!usedTopics.has(q.topic))) || take(rows))) {}
   }
-  const required = units?.length ?? 5;
-  if (selected.length!==required)
-    throw new AppError(`Only ${selected.length} of ${required} fresh approved questions could be matched for this section. Try another topic or check back later.`,409,"BANK_SHORTAGE");
+  }
+  fill();
+  // Prefer a shorter fresh set. Allow review only when all matching families were seen.
+  if (!selected.length && seen.size) {
+    seen.clear();
+    fill();
+  }
   await ensureApproved(scope,selected);
   return selected;
 }
