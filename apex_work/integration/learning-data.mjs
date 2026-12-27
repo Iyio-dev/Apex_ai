@@ -32,7 +32,7 @@ test('learning data engine on isolated local MongoDB',async t=>{
  const engine=(path,actor=administrator,method='GET',body)=>call(actor,'/admin/learning-data'+path,method,body);
  const payload=async(response,status=200)=>{assert.equal(response.status,status,await response.clone().text());return (await response.json()).data;};
  const subjects=['Mathematics','Physics','Chemistry','Biology'];
- const syllabus=await Promise.all(subjects.map(subject=>Syllabus.create({subject,programme:'OAU JUPEB',topics:[{name:subject+' QA topic',lectureCovered:true}]})));
+ const syllabus=await Promise.all(subjects.map(subject=>Syllabus.create({subject,programme:'OAU JUPEB',topics:[{name:subject+' QA topic',lectureCovered:true,objectives:['Solve a linear equation']}]})));
  const topic=syllabus[0].topics[0],removed=syllabus[3].topics[0];
  await t.test('subject switching retains historical records and protects current syllabus scope',async()=>{
   await payload(await call(learner,'/academic/profile','PUT',{subjects,weeklyHours:10}));
@@ -65,10 +65,18 @@ test('learning data engine on isolated local MongoDB',async t=>{
  await t.test('review, duplicate prevention, bank promotion and revocation preserve original questions',async()=>{
   assert.equal((await engine(`/reviews/${key}`,administrator,'PUT',{...review,privacyConfirmed:false})).status,400);
   await payload(await engine(`/reviews/${key}`,administrator,'PUT',review));
+  const queued=await Question.findOne({learningSourceKey:key}).select('+correctAnswer +metadata').lean();
+  assert.equal(queued.status,'pending');
+  assert.equal(queued.metadata.programme,'oau_jupeb');
+  assert.equal(queued.metadata.origin,'ai_generated');
+  assert.equal(queued.correctAnswer,'2');
   const reviewed=await payload(await engine('/dataset'));assert.equal(reviewed.pagination.total,1);assert.equal(reviewed.results[0].curated.correctIndex,1);assert.ok(!('reviewedBy' in reviewed.results[0]));
   assert.equal((await engine('/dataset',administrator,'POST',{subject:'Mathematics',topicId:String(topic._id),difficulty:'medium',curated,privacyConfirmed:true})).status,409);
   const manual=await payload(await engine('/dataset',administrator,'POST',{subject:'Mathematics',topicId:String(topic._id),difficulty:'hard',curated:{...curated,text:'Solve a different equation 2x = 4'},privacyConfirmed:true}),201);assert.equal(manual.source,'manual');
-  const first=await payload(await engine(`/dataset/${key}/promote`,administrator,'POST'),201);const second=await payload(await engine(`/dataset/${key}/promote`,administrator,'POST'),201);assert.equal(first.id,second.id);assert.equal(await Question.countDocuments(),1);
+  const first=await payload(await engine(`/dataset/${key}/promote`,administrator,'POST'),201);const second=await payload(await engine(`/dataset/${key}/promote`,administrator,'POST'),201);assert.equal(first.id,second.id);
+  assert.equal(first.id,String(queued._id));
+  assert.equal(await Question.countDocuments(),2);
+  assert.equal(await Question.countDocuments({learningSourceKey:manual.key,status:'pending','metadata.origin':'manual'}),1);
   await payload(await engine(`/reviews/${key}`,administrator,'PUT',{...review,status:'rejected',privacyConfirmed:false}));
   assert.equal((await payload(await engine('/dataset'))).pagination.total,1);assert.equal((await payload(await engine('/dataset?status=rejected'))).pagination.total,1);
   assert.equal((await engine(`/dataset/${key}/promote`,administrator,'POST')).status,409);

@@ -48,3 +48,25 @@ The admin-only API is under `/api/v1/admin/learning-data/bank`. GET the queue wi
 Use a replica set or Atlas with permission to establish the bank indexes and run transactions. Indexes are sparse for legacy records. No seed, student migration or backfill runs at startup. Existing questions without a status keep their original scoped visibility until reviewed or edited. New manual entries, promotions and imports require approval. The old delete endpoint archives records. Prior versions remain available to administrators. Removing Learning Data approval revokes the linked bank copy.
 
 A rollback to an old server that ignores bank status could expose pending questions. Keep the status-aware reader in place or disable student bank access before rolling back. Test against an isolated replica set before deployment. Run `npm test`, `npm run check`, `node --test --test-concurrency=1 integration/*.mjs` and the client production build. The integration tests use loopback and random test databases.
+
+## Reusing newly generated questions
+
+The Learning Data corpus reads daily assessments, objective tests and revision
+attempts directly, regardless of AI provider. Saving the attempt captures the
+question even before submission. Unfinished drafts cannot be approved. Future
+generators should save validated MCQs through these paths. Keep bankId on any
+reused question. Never capture private chat, profile data or raw AI responses.
+
+1. In Learning Data, check the finalized question, answer, explanation and
+   difficulty. Remove personal details before confirming privacy and accuracy.
+2. Approving the example or saving a confirmed manual example now queues a
+   pending question in the same transaction. Existing bank deliveries and
+   duplicate stems are skipped. The promotion action remains available for
+   previous approvals. A retry never replaces or republishes a linked copy.
+3. In Import & review, check the pending copy. Only exact syllabus objectives
+   and unambiguous subtopic matches are prefilled. Complete the classification,
+   including family, timing and Bloom level. Approve only after academic review.
+   Withdrawing Learning Data approval revokes the linked copy. If you change an
+   already queued example, verify the bank copy separately before publication.
+
+No backfill runs. This does not switch on bank-based assessment delivery.

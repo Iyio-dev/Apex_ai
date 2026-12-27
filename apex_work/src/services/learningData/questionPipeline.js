@@ -24,6 +24,7 @@ export function sourceStages(source, filters = {}) {
   // Explicit allowlist: user identifier, raw profile fields, and free-text feedback never leave this pipeline.
   {$project:{_id:0,key:1,source:1,createdAt:1,submittedAt:1,state:1,programme:1,topicId:1,topicObjectId:1,outcome:1,selectedIndex:1,
    subject:{$ifNull:[blank('$items.subject'),blank('$subject'),null]},topicName:{$ifNull:[blank(daily?'$items.topic':'$items.topicName'),blank('$topicName'),null]},
+   fromBank:{$ne:[{$ifNull:['$items.bankId',null]},null]},
    text:'$items.text',options:'$items.options',correctIndex:'$items.correctIndex',explanation:'$items.explanation',objective:'$items.objective',coverageId:'$items.coverageId'}}
  ];
 }

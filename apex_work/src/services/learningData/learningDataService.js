@@ -1,4 +1,4 @@
-import {stemKey} from "../bankValidation.js";
+import {manual,stemKey} from "../bankValidation.js";
 import {archive,bankFields,checkDuplicate} from "../questionBank.js";
 import mongoose from 'mongoose';
 import Assessment from '../../models/Assessment.js';
@@ -16,7 +16,7 @@ import LearningQuestionReview from '../../models/LearningQuestionReview.js';
 import AppError from '../../utils/AppError.js';
 import {SOURCES,sourceStages,enrichStages,escapeRegex} from './questionPipeline.js';
 import {dates} from './validation.js';
-import {programmeLabel} from '../programmePolicy.js';
+import {programmeKey,programmeLabel} from '../programmePolicy.js';
 import {questionFingerprint} from './fingerprint.js';
 const bad=(message,status=400)=>{throw new AppError(message,status);};
 const collections=()=>({syllabus:Syllabus.collection.name,review:LearningQuestionReview.collection.name});
@@ -63,7 +63,51 @@ async function verifiedTopic(topicId,subject){
  if(!topic||record.subject!==subject)bad('The question topic does not match a current syllabus subject.',409);
  return {topicId:String(topic._id),subject:record.subject,topicName:topic.name};
 }
-async function saveReview(key,source,metadata,body,actor){
+// Only curated content can cross into the bank. Neither an attempt nor a
+// provider response is a bank document. Preserve the source link for withdrawal.
+async function queueCandidate(row, original, session){
+ const {key,topicId,subject,curated:q}=row;
+ if(!q||!row.privacyConfirmed||row.status!=='approved')bad('Approve this question before adding it to the question bank.',409);
+ if(original?.fromBank)return {reason:'bank'};
+ const prior=await Question.findOne({learningSourceKey:key}).session(session);
+ if(prior)return {bank:prior};
+ const records=await Syllabus.find({'topics._id':topicId}).limit(2).session(session).lean();
+ const syllabus=records[0],programme=programmeKey(syllabus?.programme);
+ if(records.length!==1||!programme||syllabus.subject!==subject||
+    (original?.programme && programmeKey(original.programme)!==programme))
+   bad('Check the current programme, subject and topic before approval.',409);
+ const parsed=manual.safeParse({subject,topic:String(topicId),text:q.text,options:[...q.options],
+   correctAnswer:q.options[q.correctIndex],explanation:q.explanation,difficulty:row.difficulty});
+ if(!parsed.success)bad('Check the question, answer and four distinct options before approval.',409);
+ const data=parsed.data;
+ data.stemKey=stemKey(data);
+ if(await Question.exists({stemKey:data.stemKey}).session(session))return {reason:'duplicate'};
+ try{await checkDuplicate(data,null,session);}
+ catch(error){if(error instanceof AppError&&error.statusCode===409)return {reason:'duplicate'};throw error;}
+ const topic=syllabus.topics.find(t=>String(t._id)===String(topicId));
+ const objective=q.objective?.trim();
+ const matches=topic.subtopics.filter(sub=>sub.objectives.some(x=>x.trim()===objective));
+ const atTopic=topic.objectives.some(x=>x.trim()===objective);
+ data.metadata={programme,origin:row.source==='manual'?'manual':'ai_generated',
+   ...(objective&&(atTopic||matches.length)?{objective}:{}),
+   ...(!atTopic&&matches.length===1?{subtopic:matches[0]._id}:{})};
+ const [bank]=await Question.create([{...data,learningSourceKey:key,status:'pending'}],{session});
+ return {bank};
+}
+
+// Transactions prevent an approval being committed without its queue entry.
+// A concurrent insert may win a unique index race. Re-read on a fresh snapshot.
+async function editorialWrite(work){
+ for(let attempt=0;;attempt++){
+  try{return await Question.db.transaction(work);}
+  catch(error){
+   if(error.code!==11000)throw error;
+   if(error.keyPattern?.fingerprint||error.keyValue?.fingerprint)bad('An equivalent approved question already exists for this topic.',409);
+   if(attempt>=1)bad('Concurrent review. Reload and retry.',409);
+  }
+ }
+}
+async function saveReview(key,source,metadata,body,actor,original){
  await ensureEditorialIndexes();
  const {privacyConfirmed,...fields}=body;
  const update={...fields,source,...metadata,privacyConfirmed:fields.status==='approved'&&privacyConfirmed,reviewedBy:actor,reviewedAt:new Date()};
@@ -85,11 +129,11 @@ async function saveReview(key,source,metadata,body,actor){
    return publicReview(saved);
   });
  }
- let result;
- try{result=await LearningQuestionReview.findOneAndUpdate({key},patch,{new:true,upsert:true,runValidators:true,setDefaultsOnInsert:true});}
- catch(error){if(error.code!==11000)throw error;if(error.keyPattern?.fingerprint||error.keyValue?.fingerprint)bad('An equivalent approved question already exists for this topic.',409);try{result=await LearningQuestionReview.findOneAndUpdate({key},patch,{new:true,runValidators:true});}catch(retry){if(retry.code===11000)bad('An equivalent approved question already exists for this topic.',409);throw retry;}}
- if(!result)bad('Review could not be saved; refresh and retry.',409);
- return publicReview(result);
+ return editorialWrite(async session=>{
+  const saved=await LearningQuestionReview.findOneAndUpdate({key},patch,{session,new:true,upsert:true,runValidators:true,setDefaultsOnInsert:true});
+  const {bank,reason}=await queueCandidate(saved,original,session);
+  return {...publicReview(saved),bankStatus:bank?.status||reason||'legacy'};
+ });
 }
 export async function reviewQuestion(key,body,actor){
  if(/^manual:[a-f\d]{24}$/.test(key)){
@@ -103,7 +147,7 @@ export async function reviewQuestion(key,body,actor){
  if(body.status==='approved'&&!['ready','submitted'].includes(row.state))bad('Only finalized assessment questions can be approved.',409);
  const meta={subject:row.subject,topicId:row.topicId,topicName:row.topicName};
  if(body.status==='approved')Object.assign(meta,await verifiedTopic(row.topicId,row.subject));
- return saveReview(key,row.source,meta,body,actor);
+ return saveReview(key,row.source,meta,body,actor,row);
 }
 export async function addManual(body,actor){
  const {topicId,subject,...fields}=body;
@@ -120,23 +164,14 @@ export async function listDataset(options){
 export async function promoteQuestion(key){
  await ensureEditorialIndexes();
  if(!/^manual:[a-f\d]{24}$/.test(key))parseKey(key);
- const row=await LearningQuestionReview.findOne({key,status:'approved'}).lean();
- if(!row?.curated||!row.privacyConfirmed)bad('Approve this question before adding it to the question bank.',409);
- await verifiedTopic(row.topicId,row.subject);
- const q=row.curated;
- const data={learningSourceKey:key,subject:row.subject,topic:row.topicId,text:q.text,options:q.options,correctAnswer:q.options[q.correctIndex],explanation:q.explanation,difficulty:row.difficulty};
- data.status='pending';
- data.metadata={origin:row.source==='manual'?'manual':'ai_generated',objective:q.objective};
- data.stemKey=stemKey(data);
- const prior=await Question.findOne({learningSourceKey:key});
- if(prior)return {id:prior._id,subject:prior.subject,text:prior.text};
- await checkDuplicate(data);
- // Idempotent even when two administrators promote the same example concurrently.
- let bank;
- try{bank=await Question.findOneAndUpdate({learningSourceKey:key},{$setOnInsert:data},{new:true,upsert:true,runValidators:true,setDefaultsOnInsert:true});}
- catch(error){if(error.code!==11000)throw error;bank=await Question.findOne({learningSourceKey:key});}
- if(!bank)bad('An equivalent bank question already exists. Review the existing copy.',409);
- return {id:bank._id,subject:bank.subject,text:bank.text};
+ const original=key.startsWith('manual:')?null:await originalQuestion(key);
+ return editorialWrite(async session=>{
+  const row=await LearningQuestionReview.findOne({key,status:'approved'}).session(session).lean();
+  if(!row)bad('Approve this question before adding it to the question bank.',409);
+  const {bank}=await queueCandidate(row,original,session);
+  if(!bank)bad('An equivalent bank question already exists. Review the existing copy.',409);
+  return {id:bank._id,subject:bank.subject,text:bank.text};
+ });
 }
 export async function listAIEvents(options){
  const {offset,limit,feature,provider,outcome}=options;
