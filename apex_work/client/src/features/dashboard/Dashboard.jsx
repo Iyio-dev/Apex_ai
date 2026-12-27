@@ -127,7 +127,7 @@ export function Dashboard() {
             ))}
           </div>
           <AndroidDownload className="welcome-action android-download" />
-          <p className="muted mt-2">Android beta · Debug-signed · Internet required</p>
+          <p className="muted mt-2">Android beta · Debug-signed · Internet required. If Android reports a signature conflict, you may need to reinstall.</p>
         </section>
       </div>
     </div>

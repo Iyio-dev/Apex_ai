@@ -172,3 +172,5 @@ For peak-speed follow-ups with an explicit horizontal velocity in m/s, use its m
 The shared renderer recognizes simple variable equations with a missing opening escape.
 
 Known JSON escape damage is repaired inside formulas before KaTeX rendering.
+
+Android beta downloads on the landing page and dashboard use the latest GitHub release asset and explain possible reinstall requirements.
