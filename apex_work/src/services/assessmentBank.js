@@ -7,8 +7,6 @@ import { makeScope, selectQuestions } from "./hybridSelection.js";
 import { evidenceEnabled, sharedEvidence } from "./learningData/sharedEvidence.js";
 import { profileProgramme } from "./programmePolicy.js";
 
-export const bankAssessments = () => process.env.HYBRID_ASSESSMENTS === "true";
-
 export async function ensureApproved(scope, questions) {
   const saved = questions.filter(q => q.bankId);
   if (!saved.length) return;
@@ -20,17 +18,19 @@ export async function ensureApproved(scope, questions) {
     throw new AppError("A question changed or was withdrawn. This test is unavailable.",409);
 }
 
-export async function bankQuestions(user, scope, topics, purpose, units, focus = []) {
+export async function bankQuestions(user, scope, topics, purpose, units, focus = [], existing = []) {
   if (!topics.length) return [];
   const programme = profileProgramme(scope.profile);
   const names = new Map(topics.map(t => [t.topicId,t.topic]));
   const spec = { topics:[...names.keys()], source:"hybrid", purpose, count:1, allowReuse:false };
   const area = makeScope(scope.records,programme,spec);
-  const [rows,seen,summary] = await Promise.all([
+  const [inventoryRows,seen,summary] = await Promise.all([
     inventory(area,spec), previous(user,scope.profile,spec.topics), evidenceEnabled() ? sharedEvidence(user) : {topics:[]}
   ]);
   for await (const set of HybridSet.find({user,programme}).select("exposures").lean().cursor())
     for (const key of set.exposures) seen.add(key);
+  const existingText = new Set(existing.map(q => q.text.trim().toLowerCase()));
+  const rows = inventoryRows.filter(q => !existingText.has(q.text.trim().toLowerCase()));
   const evidence = new Map(summary.topics.map(t => [t.topicId,t]));
   const subs = new Map();
   for (const s of scope.records) for (const t of s.topics)

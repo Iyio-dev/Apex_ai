@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { randomUUID, randomBytes } from "node:crypto";
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
-import app from "../src/app.js";
 import User from "../src/models/User.js";
 import Syllabus from "../src/models/Syllabus.js";
 import AcademicProfile from "../src/models/AcademicProfile.js";
@@ -11,9 +10,32 @@ import Question from "../src/models/Question.js";
 import Assessment from "../src/models/Assessment.js";
 import AIPractice from "../src/models/AIPractice.js";
 import HybridSet from "../src/models/HybridSet.js";
-import { preview, commit, decide } from "../src/services/questionBank.js";
 
-test("approved practice with all providers unavailable", async (t) => {
+test("AI-first assessments with approved bank fallback", async (t) => {
+  const originalFetch = globalThis.fetch;
+  const providerCalls = [];
+  let responseMode = "full";
+  globalThis.fetch = async (url, options) => {
+    if (String(url).startsWith("http://127.0.0.1:")) return originalFetch(url, options);
+    assert.equal(String(url), "https://api.openai.com/v1/chat/completions");
+    const input = JSON.parse(JSON.parse(options.body).messages[1].content);
+    providerCalls.push(input);
+    if (responseMode === "unavailable") return Response.json({ error: {} }, { status: 503 });
+    const units = input.coverageUnits || [];
+    const questions = Array.from({ length: responseMode === "partial" ? 1 : units.length || 5 }, (_, i) => ({
+      topicId: units[i]?.topicId || input.topic?.topicId ||
+        input.topics?.[0].topicId || input.syllabusTopics?.[0].topicId,
+      text: responseMode === "partial" ? "Sound tone 0?" : `Provider question ${providerCalls.length}-${i}?`,
+      options: ["A", "B", "C", "D"],
+      correctIndex: 2,
+      explanation: "Synthetic explanation",
+      objective: units[i]?.id || "Pitch",
+    }));
+    return Response.json({ choices: [{ message: { content: JSON.stringify({ questions }) } }] });
+  };
+  t.after(() => { globalThis.fetch = originalFetch; });
+  const { default: app } = await import("../src/app.js");
+  const { preview, commit, decide } = await import("../src/services/questionBank.js");
   process.env.JWT_SECRET = randomBytes(48).toString("hex");
   delete process.env.HYBRID_QUESTION_GENERATOR;
   await mongoose.connect(
@@ -105,7 +127,7 @@ test("approved practice with all providers unavailable", async (t) => {
   ].map((family, i) => ({
     subject: "Physics",
     topic,
-    text: "Tone " + i + "?",
+    text: "Sound tone " + i + "?",
     options: ["A", "B", "C", "D"],
     correctAnswer: "C",
     explanation: "Private explanation",
@@ -138,8 +160,75 @@ test("approved practice with all providers unavailable", async (t) => {
  const {createPractice,continuePractice,submitPractice}=await import('../src/services/aiPracticeService.js');
  const {default:Plan}=await import('../src/models/StudyPlan.js');
  const plan=await Plan.create({user:user.id,name:'Physics',activities:[{subject:'Physics',topic,title:'Sound',estimatedMinutes:30,date:new Date(),status:'completed'}]});
- const original=global.fetch;let calls=0;
- global.fetch=(url,...rest)=>{if(String(url).startsWith('http://127.0.0.1:'))return original(url,...rest);calls++;throw Error('External network blocked')};
+ const practice = async opts => {
+   let attempt = await createPractice(user.id, { planId: plan.id, ...opts });
+   for (let i = 0; i < 6 && attempt.generationStatus === "generating"; i++) {
+     attempt = await continuePractice(user.id, attempt._id);
+   }
+   assert.equal(attempt.generationStatus, "ready");
+   return attempt;
+ };
+ Object.assign(process.env, {
+   AI_APPROVED_PROVIDERS: "openai",
+   AI_PROVIDER_ORDER_QUESTIONS: "openai",
+   OPENAI_API_KEY: "synthetic-key",
+   OPENAI_MODEL: "synthetic-model",
+   HYBRID_ASSESSMENTS: "true",
+ });
+ await t.test("every new assessment queries AI with approved inventory available", async () => {
+   const batch = await daily(user.id, "2027-01-01");
+   assert.equal(batch.questions.length, 5);
+   assert.ok(batch.questions.every(q => q.text.startsWith("Provider question ")));
+   const dailyCalls = providerCalls.length;
+   assert.equal(dailyCalls, 1);
+   assert.deepEqual(await daily(user.id, "2027-01-01"), batch);
+   assert.equal(providerCalls.length, dailyCalls);
+   for (const opts of [
+     { mode: "objective", activityId: plan.activities[0].id },
+     { mode: "revision", revisionScope: "plan" },
+     { mode: "revision", revisionScope: "history" },
+   ]) {
+     const before = providerCalls.length;
+     const attempt = await practice(opts);
+     assert.ok(attempt.questions.length);
+     assert.ok(attempt.questions.every(q => q.text.startsWith("Provider question ")));
+     assert.ok(providerCalls.length > before);
+     const after = providerCalls.length;
+     assert.equal(String((await practice(opts))._id), String(attempt._id));
+     assert.equal(providerCalls.length, after);
+   }
+ });
+ await t.test("partial AI output is kept and filled without duplicates", async () => {
+   responseMode = "partial";
+   const before = providerCalls.length;
+   const batch = await daily(user.id, "2027-01-02");
+   assert.equal(providerCalls.length, before + 1);
+   assert.equal(batch.questions[0].text, "Sound tone 0?");
+   assert.equal(new Set(batch.questions.map(q => q.text)).size, 5);
+   const saved = await Assessment.findOne({ user: user.id, day: batch.day });
+   assert.ok(!saved.generatedQuestions[0].bankId);
+   assert.ok(saved.generatedQuestions.slice(1).every(q => q.bankId));
+
+   await AIPractice.deleteMany({ user: user.id, mode: "objective" });
+   const attempt = await practice({ mode: "objective", activityId: plan.activities[0].id });
+   assert.equal(attempt.coverage.covered, attempt.coverage.total);
+   const stored = await AIPractice.findById(attempt._id);
+   assert.ok(!stored.questions[0].bankId);
+   assert.ok(stored.questions.slice(1).every(q => q.bankId));
+   assert.equal(new Set(attempt.questions.map(q => q.text)).size, attempt.questions.length);
+ });
+ await t.test("a configured provider outage falls back to the bank", async () => {
+   responseMode = "unavailable";
+   const before = providerCalls.length;
+   const batch = await daily(user.id, "2027-01-03");
+   assert.equal(providerCalls.length, before + 1);
+   assert.ok(batch.questions.length);
+   const saved = await Assessment.findOne({ user: user.id, day: batch.day });
+   assert.ok(saved.generatedQuestions.every(q => q.bankId));
+ });
+ await Promise.all([Assessment.deleteMany({ user: user.id }), AIPractice.deleteMany({ user: user.id })]);
+ process.env.AI_APPROVED_PROVIDERS = "none";
+ const providerCallsBeforeDisabled = providerCalls.length;
  await t.test("daily outage",async()=>{
  const batch=await daily(user.id);
  assert.equal(batch.questions.length,5);
@@ -178,5 +267,5 @@ test("approved practice with all providers unavailable", async (t) => {
  const r=await submitPractice(user.id,a._id,a.questions.map(q=>q.options.indexOf('C')));
  assert.equal(r.score,a.questions.length);
  });
- console.log('External calls',calls); assert.equal(calls,0);
+ assert.equal(providerCalls.length, providerCallsBeforeDisabled);
 });
