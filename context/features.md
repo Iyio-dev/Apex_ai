@@ -174,3 +174,7 @@ The shared renderer recognizes simple variable equations with a missing opening 
 Known JSON escape damage is repaired inside formulas before KaTeX rendering.
 
 Android beta downloads on the landing page and dashboard use the latest GitHub release asset and explain possible reinstall requirements.
+
+## Assessment question sources
+
+New daily assessments, study activity practice, full-plan revision and past-topic revision use the configured AI provider order first. Valid partial results are kept and gaps can be filled from the approved question bank. Existing attempts resume from their saved questions. Test Your Understanding uses approved bank questions.

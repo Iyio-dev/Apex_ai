@@ -737,3 +737,9 @@ Implemented and verified locally. Offer JUPEB, OAU JUPEB and JAMB/WAEC. Restrict
 
 ## Android beta refresh, 27 December 2026
 Rebuild the merged APEX client, verify a versioned APK and publish it through the existing website download links.
+
+## AI-first question generation
+
+Use the existing AI provider router first for new daily assessments, study activity practice, full-plan revision and past-topic revision. Fill gaps with scoped, approved bank questions and keep usable questions during outages. Preserve saved attempts and keep Test Your Understanding on its existing approved-bank flow.
+
+Implemented and verified with simulated provider success, partial responses and outages against approved inventory.

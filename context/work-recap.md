@@ -196,3 +196,7 @@ Added tests for JSON-decoded fraction commands, theta and multiplication. Client
 Updated public copy, programme selection, student syllabus views, planning, assessment and AI context. Verified 175 server tests, three client tests and the client release build locally. New tests cover programme switching, topic visibility, question eligibility and the Progress card. Live MongoDB, provider responses and deployment remain unverified.
 
 Android beta refresh prepared for release v1.0.1. Client tests and build passed. Check the main branch build and publication runs for verification. No device test performed.
+
+### AI-first assessments
+
+Updated daily, activity, full-plan and past-topic assessment generation. Verified with the 175-unit-test suite and isolated MongoDB integration checks using simulated AI responses. The production provider configuration and rollout were outside the verification.
