@@ -20,3 +20,7 @@ Admin-only aggregate endpoints, bounded queries, no PII or raw prompts in analyt
 Admins open Learning data → Growth. GET /api/v1/admin/learning-data/growth uses fixed Lagos windows. The first seven calendar days include registration day through day 6. This estimate requires a currently supported profile with three or four distinct subjects. Exact return days exclude unfinished days. Next-week returns cover registration weeks in the previous eight weeks with complete follow-up and at least five registrations. The minimum of five is an initial suppression threshold.
 
 The query joins existing student accounts to profiles and submitted records using their user indexes. Each saved attempt counts once. The two assessment collections remain distinct. Activity feed messages do not identify reliable session completions and would duplicate some submissions. The database groups older history outside relevant windows into a single bucket per source per student. The server streams batches of 100 student summaries with a 10-second database time limit. Work still scales with stored history. Earliest retained dates do not establish continuous tracking. Test accounts cannot yet be identified. No event-time segmentation is inferred from current profiles.
+
+## Founder view
+
+[Dashboard review, definitions and staged event plan](founder-dashboard.md). The new seven-day comparison is separate from exact-day retention.

@@ -48,3 +48,17 @@ test('next calendar week counts distinct returners and hides small cohorts',asyn
   students.push(student('2026-12-20',[bucket('2026-12-21',3)]));
   assert.deepEqual((await report(students)).weeklyRetention,[{weekStart:'2026-12-14',eligible:5,returned:1,rate:20}]);
 });
+
+test('complete weeks count people once, exclude today and distinguish sessions',async()=>{
+ const r=await report([
+   {...student('2026-12-15',[bucket('2026-12-15'),bucket('2026-12-22')],[bucket('2026-12-22',2)]),sessions:[{_id:'completed',count:2}]},
+   student('2026-12-21',[bucket('2026-12-21'),bucket('2026-12-29')]),
+   student('2026-12-28',[bucket('2026-12-28')]),
+   student('2026-12-29')
+ ]);
+ assert.deepEqual(r.comparison,{previous:2,current:2,returned:1,newcomers:1,withProfile:1,submitted:1});
+ assert.deepEqual(r.trend[7],{date:'2026-12-22',joined:0,students:1,daily:1,practice:2});
+ assert.equal(r.trend[14].joined,1);
+ assert.equal(r.sessions.completed,2);
+ assert.equal(r.trend[8].students,0);
+});

@@ -747,3 +747,7 @@ Implemented and verified with simulated provider success, partial responses and 
 ## APEX Intelligence growth metrics — Phase 1
 
 Complete on the review branch. Implemented the read-only baseline in analytics-growth.md with bounded database queries, aggregate counts for submitted assessments, activation and retention, an admin view and regression tests. Leave new tracking for Phase 2.
+
+## APEX Intelligence growth metrics — Phase 2
+
+First increment complete on the review branch. Simplify the founder view before collecting new events. See founder-dashboard.md for the phased tracking design. Login and event capture remain pending.

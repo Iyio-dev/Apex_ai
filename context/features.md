@@ -182,3 +182,7 @@ New daily assessments, study activity practice, full-plan revision and past-topi
 ## APEX Intelligence growth metrics
 
 Administrators can open Learning data → Growth to review registration, valid profiles, submitted daily and practice assessments, active and weekly meaningful learners, estimated activation and exact-day and following-week retention. Counts reflect saved records. See [metric definitions](analytics-growth.md).
+
+## Growth overview revision
+
+Learning data opens with Growth. Compare two complete seven-day periods, daily signups and submissions, new-student participation, today so far, and current session states. Older metrics remain expandable.
