@@ -80,3 +80,19 @@ test('yesterday at the same Lagos time excludes later activity and deduplicates 
  assert.deepEqual(r.yesterday,{joined:1,students:1,assessments:4});
  assert.equal(r.trend[13].students,2);
 });
+
+test('weekly activity separates repeat days, consecutive weeks, gaps and first saved submissions',async()=>{
+ const r=await report([
+  student('2026-12-01',[bucket('2026-12-21'),bucket('2026-12-22')],[bucket('2026-12-22',2)]),
+  student('2026-12-01',[bucket('2026-12-22'),bucket('2026-12-28')],[bucket('2026-12-28')]),
+  student('2026-10-01',[{_id:null,first:new Date('2026-10-03'),count:1},bucket('2026-12-22'),bucket('2026-12-24')]),
+  student('2026-12-01',[bucket('2026-12-20'),bucket('2026-12-29')]),
+  student('2026-12-29',[bucket('2026-12-29')])
+ ]);
+ assert.deepEqual(r.weeks.at(-1),{end:'2026-12-28',previous:2,returned:1,once:1,repeat:2,consistent:1,first:1,back:1,missed:1});
+ for(const w of r.weeks){
+  assert.equal(w.once+w.repeat,w.first+w.returned+w.back);
+  assert.equal(w.previous,w.missed+w.returned);
+ }
+ assert.equal(r.comparison.current,3);
+});

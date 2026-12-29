@@ -775,3 +775,7 @@ Review earlier reports with realistic student journeys. Put current counts, dail
 ### Visit and login accuracy (implemented on review branch)
 
 Verify the production URL, check actual aggregate records against the reporting path, fix missing or ambiguous counts and test successful logins, public visits, returns and exclusions. Preserve privacy choices.
+
+### Phase 2F — weekly student activity and traffic (implemented on review branch)
+
+Continue the analytics-only dashboard. Compare weekly submission frequency, new and returning submitters and missed returns. Chart anonymous traffic by day without treating missing history as zero. Keep PR #46 on hold.

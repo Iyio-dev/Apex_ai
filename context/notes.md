@@ -225,3 +225,7 @@ Phase 2F recommendations are on hold. This branch starts from main after PR #45.
 ### Visit and login counting decisions
 
 Anonymous totals use a separate traffictotals collection in the existing database. Successful authentication increments one role counter before returning. Account-linked event sharing stays opt-in. Page loads are client signals with no credentials, referrer or visitor code. They include reloads and cannot measure unique visitors. No backfill. See founder-dashboard.md.
+
+### Weekly reporting decisions
+
+The analytics-only Phase 2F branch is based on merged PR #48. Leave the earlier recommendation PR #46 on hold. Reuse the existing growth query, including the earliest saved submission from older grouped records. Traffic comparisons exclude both today and the partial launch day. No new tracking or database changes.

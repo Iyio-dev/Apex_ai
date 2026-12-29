@@ -26,7 +26,7 @@ function Lines({rows,prior,percent=false,title}){
   const max=percent?100:Math.max(2,Math.ceil(Math.max(...series.flat().map(p=>p.value??0))/2)*2);
   const x=j=>100*j/(rows.length-1);
   const y=v=>100-100*v/max;
-  const label=p=>p.value==null?'No baseline':fmt(round(p.value))+(percent?'%':'');
+  const label=p=>p.value==null?'Unavailable':fmt(round(p.value))+(percent?'%':'');
   return <div className="trend-plot">
     <div className="trend-key" aria-live="polite">
       <strong>● {date(rows[i].date)} · {label(rows[i])}</strong>
@@ -98,7 +98,15 @@ export function Trends({data}){
       <p>{last.previous?last.returned+' of '+last.previous+' students who submitted in '+span(before)+' submitted again in '+span(week)+'.':'Nobody submitted in the earlier week, so there is no return rate.'}</p>
       {weeks.some(w=>w.previous>0)&&<Lines title="Weekly retention" percent rows={weeks.map(w=>({date:w.end,value:rate(w),detail:w.previous?w.returned+' of '+w.previous+' returned':'No earlier submissions'}))}/>}
       <p className="text-sm muted">Each date ends a seven-day period. The change compares the two latest weekly rates. Gaps mean there was no earlier group.</p>
+      {last.once!=null&&<details>
+        <summary className="cursor-pointer font-semibold">Who submitted this week?</summary>
+        <div className="space-y-3 mt-3">
+          <Bars items={[[ 'First recorded submission',last.first],['Also submitted the week before',last.returned],['Back after a gap',last.back]]}/>
+          <p className="muted text-sm">{last.missed} of the {last.previous} students from the earlier week did not submit this week. They may still have used other tools.</p>
+        </div>
+      </details>}
     </section>
+    {last.once!=null&&<StudyFrequency weeks={weeks} range={span(week)}/>}
   </>;
 }
 
@@ -132,4 +140,58 @@ export function Bars({items,max,unit=""}){
     <div className="trend-header text-sm"><span>{name}</span><strong>{n}{unit}</strong></div>
     <div className="trend-track"><div style={{width:n/ceiling*100+'%'}}/></div>
   </div>)}</div>;
+}
+
+function StudyFrequency({weeks,range}){
+  const [key,setKey]=useState('repeat');
+  const latest=weeks.at(-1),prior=weeks.at(-2);
+  const total=latest.once+latest.repeat;
+  const choices={once:'One day',repeat:'Two or more days',consistent:'3+ assessments on 2+ days'};
+  return <section className="panel space-y-3">
+    <div className="trend-header">
+      <h2 className="heading">How often did students practise?</h2>
+      <span className="muted text-sm">{range}</span>
+    </div>
+    {total?<p><strong>{latest.repeat} of {total}</strong> submitted on more than one day. One day only · {latest.once}.</p>:
+      <p>No daily or practice assessments were submitted during these seven days.</p>}
+    <div className="trend-cards frequency-cards">
+      {Object.entries(choices).map(([field,title])=><button type="button" key={field} aria-pressed={key===field} onClick={()=>setKey(field)}>
+        <span>{title}</span><b>{fmt(latest[field])}</b>
+        <Delta value={latest[field]} base={prior[field]}/><small>Prior week · {fmt(prior[field])}</small>
+      </button>)}
+    </div>
+    <p className="muted text-sm">The 3+ group is included in the two-or-more-days count. Each day starts at midnight in Lagos.</p>
+    <h3 className="font-semibold">{choices[key]} · students by week</h3>
+    <Lines key={key} title={choices[key]} rows={weeks.map(w=>({date:w.end,value:w[key],detail:w[key]===1?'student':'students'}))}/>
+  </section>;
+}
+
+const counters={loads:'Page loads',students:'Student logins',staff:'Staff logins',all:'All logins'};
+export function TrafficTrend({days}){
+  const [key,setKey]=useState('loads');
+  const latest=days.at(-1);
+  const value=(row,field)=>field==='all'?row.students+row.staff:row[field];
+  const series=rows=>rows.map(row=>({
+    date:row.day,value:row.partial||row.loads==null?null:value(row,key)
+  }));
+  const week=series(days.slice(-8,-1)),prior=series(days.slice(-15,-8));
+  const sum=rows=>rows.every(r=>r.value!=null)?rows.reduce((n,r)=>n+r.value,0):null;
+  const current=sum(week),previous=sum(prior);
+  const hasFullDay=week.some(r=>r.value!=null);
+  return <>
+    <div className="trend-cards">{Object.entries(counters).map(([field,title])=>
+      <button key={field} type="button" aria-pressed={field===key} onClick={()=>setKey(field)}>
+        <span>{title}</span><b>{fmt(value(latest,field))}</b>
+        <small>{latest.partial?'Since launch today':'Today so far'}</small>
+      </button>)}</div>
+    <h3 className="font-semibold">{counters[key]} by day</h3>
+    {hasFullDay?<div className="space-y-3">
+      <div className="trend-header">
+        <span>{span(week)} · <strong>{current==null?'Partial week':fmt(current)}</strong></span>
+        <Delta value={current} base={previous}/>
+      </div>
+      <p className="muted text-sm">Previous week · {span(prior)} · {previous==null?'Incomplete history':fmt(previous)}. Only complete days appear.</p>
+      <Lines key={key} rows={week} prior={prior} title={counters[key]}/>
+    </div>:<p className="muted text-sm">The graph starts after the first full Lagos day. Today’s counts are shown above.</p>}
+  </>;
 }
