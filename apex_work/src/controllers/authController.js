@@ -1,3 +1,4 @@
+import {enqueueUsage,recordAccount} from "../services/learningData/usage.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
@@ -18,6 +19,7 @@ const publicUser = (user) => ({
   bio: user.bio,
   role: user.role,
   createdAt: user.createdAt,
+  usageEnabled: Boolean(user.usageSince),
 });
 
 const setSession = (res, token) =>
@@ -30,6 +32,7 @@ const setSession = (res, token) =>
   });
 export const logout = asyncHandler(async (req, res) => {
   await User.updateOne({ _id: req.user._id }, { $inc: { tokenVersion: 1 } });
+  enqueueUsage(()=>recordAccount(req.user,"logout",req.id));
   res.clearCookie("apex_session", {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -52,10 +55,12 @@ export const register = asyncHandler(async (req, res) => {
     email,
     password: hashedPassword,
     bio,
+    ...(req.body.usage ? {usageSince:new Date()} : {}),
   });
   const token = generateToken(user);
 
   setSession(res, token);
+  if(req.body.usage) enqueueUsage(()=>recordAccount(user,"registered",String(user._id),req.body.usage.tags));
   res.status(201).json({
     success: true,
     message: "Account created successfully.",
@@ -74,6 +79,7 @@ export const login = asyncHandler(async (req, res) => {
   const token = generateToken(user);
 
   setSession(res, token);
+  enqueueUsage(()=>recordAccount(user,"login",req.id));
   res.status(200).json({
     success: true,
     message: "Login successful.",

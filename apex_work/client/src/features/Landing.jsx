@@ -1,3 +1,4 @@
+import {VisitChoice} from './Usage';
 import { AndroidDownload } from "../components/ui/AndroidDownload";
 import { BrandMark } from "../components/ui/BrandMark";
 import React from "react";
@@ -278,6 +279,7 @@ export function Landing() {
             <Link to="/register">Create account</Link>
           </nav>
         </div>
+        <VisitChoice/>
       </footer>
     </div>
   );

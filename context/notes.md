@@ -201,3 +201,7 @@ The read-only report uses submittedAt across both assessment sources. Current pr
 ## Founder dashboard review
 
 Read-only first increment. Never infer login hours from session restoration or completion dates from saved plan dates. See founder-dashboard.md for the event catalogue. Keep private production figures out of this repository.
+
+## Phase 2B
+
+Use founder-dashboard.md for coverage, measurement limitations and verification. Explicit sign-ins exclude restoration. Raw events expire after 90 days. Suppress login hours below five distinct students. The report covers voluntary activity only. Phase 2C covers assessment, learning session and AI events.

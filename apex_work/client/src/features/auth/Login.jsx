@@ -1,3 +1,4 @@
+import {signupTags,usageNotice} from '../Usage';
 import { BrandMark } from "../../components/ui/BrandMark";
 import { Eye, EyeOff, Sun, Moon, Monitor, Sparkles } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
@@ -8,6 +9,7 @@ import { LayoutDashboard, BookOpen, CalendarDays, ClipboardCheck, ChartNoAxesCom
 import { api, errorText } from "../../api";
 import { useAuth } from "../../context/AuthContext";
 export function Login({ register = false }) {
+  const [share,setShare]=useState(false);
   const {theme,setTheme} = useTheme();
   const [showPassword,setShowPassword] = useState(false);
   const [confirmPassword,setConfirmPassword] = useState("");
@@ -28,7 +30,7 @@ export function Login({ register = false }) {
     try {
       const r = await api("/auth/" + (register ? "register" : "login"), {
         method: "POST",
-        body: register ? form : { email: form.email, password: form.password },
+        body: register ? {...form,...(share?{usage:{allowed:true,tags:signupTags()}}:{})} : { email: form.email, password: form.password },
       });
       setUser(r.user);
       nav("/");
@@ -96,6 +98,7 @@ export function Login({ register = false }) {
           </label>
           <button type="button" className="text-sm text-sky-600 dark:text-sky-300 font-medium" onClick={()=>setShowPassword(!showPassword)}>{showPassword ? <><EyeOff size={15} className="inline mr-1"/>Hide password</> : <><Eye size={15} className="inline mr-1"/>Show password</>}</button>
           {register && <label className="block text-sm font-medium">Confirm password<input className="field mt-1" type={showPassword?"text":"password"} required minLength={8} autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)}/></label>}
+          {register && <label className="block text-sm"><input type="checkbox" checked={share} onChange={e=>setShare(e.target.checked)} /> {usageNotice} Include signup time, platform and campaign label.</label>}
           <button className="btn w-full" disabled={busy}>
             {busy ? "Please wait…" : register ? "Create account" : "Sign in"}{" "}
             <ArrowRight size={17} className="ml-2" />

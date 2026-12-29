@@ -50,7 +50,7 @@ Use the existing admin-only GET /api/v1/admin/learning-data/growth. All dates us
 - Show one row for every day, including zero days. Keep today separate. Aggregate saved plan activities by current status across all dates. A future session cannot be called abandoned. Deleted plans disappear. A self-reported completion is not proof of time studied.
 - Only explicit student roles are included. Review legacy accounts with missing roles separately. Add a test-account flag before treating figures as a clean baseline. Keep older metrics labelled with their own windows. Retain the original assessment-only definition when future sessions are added.
 
-### 2. Logins and visits — proposed
+### 2. Logins and visits — implemented for review
 
 First implement a short notice, age-appropriate choices, withdrawal, event expiry and deletion tests. Then instrument the following events. Report the first reliable tracking date. Before that date show “Not tracked yet”.
 
@@ -92,3 +92,20 @@ Use a strict event allowlist, server time, version, source and a unique action k
 Write asynchronously after confirmed actions. Deduplicate retries with a unique index. Bound the queue and database time, count dropped writes and flag missing coverage. Analytics failure must leave learning usable. Check successful sign-in versus session restore, midnight, double submission, resumed practice, repeated status saves, old accounts, deletion, staff access, no data, slow connections and provider failover.
 
 Before release, ask a founder to answer in 30 seconds how many joined, how many returned, how many finished and what to investigate next. Record misunderstandings. This human comprehension test remains outstanding.
+
+## Phase 2B review guide
+
+Open Learning data → Visits & logins. The original Growth view keeps its saved assessment and registration counts. This new report is a separate, voluntary sample. Never divide its sign-ins by all registrations to claim a retention rate.
+
+- **Opened today** counts students with a workspace visit starting today. **Signed in today** counts students who successfully entered credentials. A restored session can produce a visit without a sign-in. A visit crossing midnight remains on its starting day.
+- **Visits** begin after 30 minutes without a recorded foreground or interaction signal. Signals are throttled to once per minute. Only the signal is sent. No keystrokes, page paths, touch coordinates or scroll positions are collected. Tabs share a server-side inactivity window per account.
+- The daily view expands from seven to 28 Lagos calendar days including today. The first observed event in the period marks the start of the displayed sample. Missing history cannot be filled in. The hourly view needs five distinct students in a given hour over the reporting period. Repeat visits can occur on the same day.
+- Registration offers an unchecked choice. Existing students can enable sharing in Academic profile. Disabling clears optional account events and the visit timestamp. It leaves academic records intact. Accounts that opt in later do not generate past signup or profile events.
+- The public landing footer offers a separate browser choice for visits and Android clicks. Approved labels are whatsapp, linkedin, school and friend for utm_source or ref, and jamb, waec and jupeb for utm_campaign. Unrecognized values become unknown. Public visits use a random code renewed after 30 minutes away. Signup receives approved labels only with its own permission. No browser code is attached to the account.
+- Turning browser sharing off requests deletion by the codes still available on that browser. Clearing browser storage loses the codes. Browser events are best effort, and blocked requests, closed tabs or clients that send false signals can affect counts. One download click per visit is counted. There is no install signal.
+- Only aggregate totals leave GET /api/v1/admin/learning-data/usage. Public breakdowns require five events per label. No individual usage timelines are available. The raw collection has a 90-day TTL index. Database expiry is asynchronous. Deleted or withdrawn accounts drop out of reports immediately. Startup and daily maintenance remove up to 1,000 stale account events per run and clear old inactivity timestamps.
+- Auth and academic actions do not wait for analytics writes. The in-process queue admits 32 concurrent jobs and reports dropped jobs since process startup. A restart can lose unfinished jobs. Voluntary sharing and incomplete capture mean counts are directional.
+
+### Before merging
+
+Review the consent wording for the intended student age groups and confirm the rollout audience. Check a fresh registration, an existing signed-in account, opt-out and a shared device. The release does not backfill. Use the isolated MongoDB replica-set integration suites in apex_work/integration/usage.mjs and learning-data.mjs. Verify the expiry and unique indexes after release. Rebuild the Android package separately for users running installed bundled assets.

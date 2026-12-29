@@ -7,6 +7,7 @@ import cookieParser from "cookie-parser";
 import { generalLimiter, loginLimiter, registrationLimiter } from "./middleware/rateLimiters.js";
 import cors from "cors";
 import { configuredOrigins, isTrustedCookieMutation, isTrustedSessionCreation } from "./utils/originSecurity.js";
+import usageRoutes from "./routes/usageRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import academicRoutes from "./routes/academicRoutes.js";
 import learningDataRoutes from "./routes/learningDataRoutes.js";
@@ -58,6 +59,7 @@ app.get("/ready", (req, res) => {
 app.use("/api/v1", generalLimiter);
 app.use("/api/v1/auth/login", loginLimiter);
 app.use("/api/v1/auth/register", registrationLimiter);
+app.use("/api/v1/usage",usageRoutes);
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/academic", academicRoutes);
 app.use("/api/v1/admin/learning-data", learningDataRoutes);

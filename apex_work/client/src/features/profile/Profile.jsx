@@ -1,3 +1,4 @@
+import {AccountChoice} from '../Usage';
 import {MIN_SUBJECTS,MAX_SUBJECTS,validSubjectCount} from "../../lib/subjectPolicy";
 import { ReminderSettings } from "./ReminderSettings";
 import { ApexLoader } from "../../components/ui/ApexLoader";
@@ -178,6 +179,7 @@ export function Profile() {
         </form>
       )}
       <ReminderSettings />
+      <AccountChoice/>
     </>
   );
 }

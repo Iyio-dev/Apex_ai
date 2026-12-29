@@ -1,4 +1,5 @@
 import "dotenv/config";
+import {cleanUsage} from './services/learningData/usage.js';
 import app from "./app.js";
 import connectDB from "./config/db.js";
 import { validateProductionConfig } from "./utils/productionConfig.js";
@@ -13,6 +14,9 @@ const startServer = async () => {
 
     validateProductionConfig(process.env);
     await connectDB();
+    const cleanup=()=>cleanUsage().catch(()=>console.warn('Optional usage cleanup deferred'));
+    cleanup();
+    setInterval(cleanup,24*60*60*1000).unref();
     app.listen(PORT, () => {
       console.log(`APEX API is running on port ${PORT}`);
     });

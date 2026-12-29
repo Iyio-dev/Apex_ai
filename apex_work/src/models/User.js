@@ -26,6 +26,8 @@ const userSchema = new mongoose.Schema(
     },
     role: { type: String, enum: ["student", "content_editor", "admin"], default: "student" },
     tokenVersion: { type: Number, default: 0, select: false },
+    usageSince: Date,
+    usageLastSeen: Date,
     bio: {
       type: String,
       trim: true,

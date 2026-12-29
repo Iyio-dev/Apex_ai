@@ -186,3 +186,7 @@ Administrators can open Learning data → Growth to review registration, valid p
 ## Growth overview revision
 
 Learning data opens with Growth. Compare two complete seven-day periods, daily signups and submissions, new-student participation, today so far, and current session states. Older metrics remain expandable.
+
+## Optional activity reporting
+
+Learning data → Visits & logins shows explicit sign-ins, workspace visits, repeat visits, grouped Lagos hours, signup attribution, profile saves and public download intent. Student registration and Academic profile control account sharing. The landing footer controls separate browser sharing. Both default off.

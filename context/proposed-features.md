@@ -750,4 +750,8 @@ Complete on the review branch. Implemented the read-only baseline in analytics-g
 
 ## APEX Intelligence growth metrics — Phase 2
 
-First increment complete on the review branch. Simplify the founder view before collecting new events. See founder-dashboard.md for the phased tracking design. Login and event capture remain pending.
+Phase 2A merged and deployed via PR #41. See founder-dashboard.md for the phased tracking design.
+
+### Phase 2B — visits and sign-ins
+
+Complete on the review branch. Added an opt-in view of public visits, download intent, registrations, successful logins, workspace returns and account activity. Include Lagos time breakdowns, deduplication, consent controls and isolated tests. Keep learning events for 2C.
