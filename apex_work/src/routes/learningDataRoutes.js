@@ -1,3 +1,4 @@
+import {growthSummary} from '../services/learningData/growthMetrics.js';
 import bankRoutes from "./bankRoutes.js";
 import {Router} from 'express';
 import auth from '../middleware/authMiddleware.js';
@@ -17,6 +18,7 @@ const checked = (schema, value) => {
   return result.data;
 };
 router.get('/access',handle(()=>({allowed:true})));
+router.get('/growth',handle(()=>growthSummary()));
 router.get('/summary',handle(req=>service.summary(checked(summaryQuery,req.query))));
 router.get('/questions',handle(req=>service.listCorpus(checked(corpusQuery,req.query))));
 router.get('/dataset',handle(req=>service.listDataset(checked(datasetQuery,req.query))));
