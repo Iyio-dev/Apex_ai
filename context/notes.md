@@ -205,3 +205,7 @@ Read-only first increment. Never infer login hours from session restoration or c
 ## Phase 2B
 
 Use founder-dashboard.md for coverage, measurement limitations and verification. Explicit sign-ins exclude restoration. Raw events expire after 90 days. Suppress login hours below five distinct students. The report covers voluntary activity only. Phase 2C covers assessment, learning session and AI events.
+
+## Phase 2C
+
+A separate learningSince choice avoids expanding the meaning of existing sign-in consent. See founder-dashboard.md for definitions. Learning events contain only action metadata. Comparisons across reports must account for voluntary participation. Use a local MongoDB replica set for the integration checks and review Android reminder actions on device before distributing a new APK.

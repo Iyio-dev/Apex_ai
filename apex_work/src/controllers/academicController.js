@@ -1,3 +1,4 @@
+import {capture,sharing} from '../services/learningData/learningEvents.js';
 import asyncHandler from "../utils/asyncHandler.js";
 import * as s from "../services/academicService.js";
 import { analyzeAcademicProfile } from "../services/aiService.js";
@@ -10,7 +11,13 @@ import LearningAnalysis from "../models/LearningAnalysis.js";
 
 export const handle = (fn, status = 200) =>
   asyncHandler(async (req, res) => {
-    const result = await fn(req, res);
+    let result;
+    try { result = await fn(req, res); }
+    catch(error){ capture(req,null,true); throw error; }
+    capture(req,result);
+    if(sharing(req.user) && ['/plans/chat','/evidence/help','/overview/generate'].includes(req.route?.path)){
+      result={...(result?.toObject?.() ?? result),feedbackId:req.id};
+    }
     await recordActivity(req, result);
     res.status(status).json({ success: true, data: result ?? null });
   });

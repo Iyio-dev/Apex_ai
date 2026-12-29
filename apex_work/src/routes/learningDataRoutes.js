@@ -1,3 +1,4 @@
+import {learningReport} from '../services/learningData/learningReport.js';
 import {usageReport} from '../services/learningData/usage.js';
 import {growthSummary} from '../services/learningData/growthMetrics.js';
 import bankRoutes from "./bankRoutes.js";
@@ -19,6 +20,7 @@ const checked = (schema, value) => {
   return result.data;
 };
 router.get('/access',handle(()=>({allowed:true})));
+router.get('/learning',handle(()=>learningReport()));
 router.get('/usage',handle(()=>usageReport()));
 router.get('/growth',handle(()=>growthSummary()));
 router.get('/summary',handle(req=>service.summary(checked(summaryQuery,req.query))));

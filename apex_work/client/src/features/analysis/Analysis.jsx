@@ -1,3 +1,4 @@
+import {ChatRating} from '../LearningSharing';
 import { QuestionText } from '../../components/ui/QuestionText';
 import {overviewPrompts} from "../interview";
 import {useRetryDelay} from '../../hooks/useRetryDelay';
@@ -28,7 +29,7 @@ export function Analysis(){
  const [wait,handleRateLimit]=useRetryDelay();
  const [error,setError]=useState('');
  useEffect(()=>{let active=true;Promise.all([api('/academic/overview/context'),api('/academic/overview/latest')]).then(([ctx,last])=>{if(active){setInterview(ctx);setOverview(last?.overview?{...last.overview,createdAt:last.createdAt}:null);}}).catch(e=>{if(active)setError(errorText(e));});return()=>{active=false;};},[]);
- const generate=async()=>{if(busy||wait>0)return;setBusy(true);setError('');try{const result=await api('/academic/overview/generate',{method:'POST',body:{...answers,sessions}});setOverview({...result.overview,createdAt:result.createdAt});setRetry(false);}catch(e){setError(errorText(e));setRetry(true);handleRateLimit(e);}finally{setBusy(false);}};
+ const generate=async()=>{if(busy||wait>0)return;setBusy(true);setError('');try{const result=await api('/academic/overview/generate',{method:'POST',body:{...answers,sessions}});setOverview({...result.overview,createdAt:result.createdAt,feedbackId:result.feedbackId});setRetry(false);}catch(e){setError(errorText(e));setRetry(true);handleRateLimit(e);}finally{setBusy(false);}};
  const question=questions[step];
  const prompt=question && overviewPrompts(interview,step===0?{}:answers)[question.id];
  return <>
@@ -74,6 +75,7 @@ export function Analysis(){
    <div className="panel"><h2 className="font-bold mb-2">Study summary</h2><p><QuestionText>{overview.summary}</QuestionText></p></div>
    <div className="grid md:grid-cols-2 gap-4">{sections.map(([key,title])=><section className="panel" key={key}><h2 className="font-bold text-lg mb-3">{title}</h2><div className="space-y-4">{(overview[key]||[]).map((item,i)=><article key={i} className="space-y-1"><h3 className="font-semibold"><QuestionText>{item.action}</QuestionText></h3><p><QuestionText>{item.reason}</QuestionText></p><strong>What to try</strong>
      <ol className="list-decimal pl-5 space-y-1">{[...new Set([item.firstStep,...(item.steps?.length?item.steps:followUp[key])])].map(step=><li key={step}><QuestionText>{step}</QuestionText></li>)}</ol><p className="muted text-sm"><strong>Evidence:</strong> <QuestionText>{item.evidence}</QuestionText></p></article>)}</div></section>)}</div>
+   <ChatRating key={overview.feedbackId} response={overview.feedbackId}/>
   </section>}
  </>;
 }

@@ -11,7 +11,7 @@ export const syllabusArchiveSchema=z.array(syllabusSchema).min(1).max(100);
 export const planSchema=z.object({name:z.string().min(1),activities:z.array(activity).default([])}).strict();
 export const planPatchSchema=z.object({name:z.string().min(1).optional()}).strict();
 export const activitySchema=activity;
-export const activityPatchSchema=activity.partial().extend({status:z.enum(["scheduled","completed","partial","skipped"]).optional(),actualMinutes:z.number().min(0).optional(),understanding:z.number().min(0).max(5).optional(),feedback:z.string().max(1000).optional(),personalSubtopics:z.array(z.string().trim().min(1).max(160)).max(30).optional(),personalObjectives:z.array(z.string().trim().min(1).max(240)).max(30).optional(),interestNote:z.string().max(500).optional()}).strict();
+export const activityPatchSchema=activity.partial().extend({studyState:z.enum(["running","paused"]).optional(),status:z.enum(["scheduled","completed","partial","skipped"]).optional(),actualMinutes:z.number().min(0).optional(),understanding:z.number().min(0).max(5).optional(),feedback:z.string().max(1000).optional(),personalSubtopics:z.array(z.string().trim().min(1).max(160)).max(30).optional(),personalObjectives:z.array(z.string().trim().min(1).max(240)).max(30).optional(),interestNote:z.string().max(500).optional()}).strict();
 export const questionSchema=basic;
 export const questionPatch=basic.partial().extend({version:z.number().int().nonnegative().optional()})
  .refine(body=>Object.keys(body).some(k=>k!=='version'),'Choose a field to edit.');

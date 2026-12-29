@@ -63,7 +63,7 @@ First implement a short notice, age-appropriate choices, withdrawal, event expir
 
 Show daily unique visitors, new accounts, students signing in, total sign-ins and returning signed-in visitors. Group explicit logins by Lagos hour across four complete weeks. Suppress hours with fewer than five students. Show a broad time band where possible. A signed-in student can study for days without another login. Avoid inferring the best reminder hour from sparse login data.
 
-### 3. Learning events — proposed
+### 3. Learning events — implemented for review
 
 | Area | Events | Check before counting |
 | --- | --- | --- |
@@ -109,3 +109,23 @@ Open Learning data → Visits & logins. The original Growth view keeps its saved
 ### Before merging
 
 Review the consent wording for the intended student age groups and confirm the rollout audience. Check a fresh registration, an existing signed-in account, opt-out and a shared device. The release does not backfill. Use the isolated MongoDB replica-set integration suites in apex_work/integration/usage.mjs and learning-data.mjs. Verify the expiry and unique indexes after release. Rebuild the Android package separately for users running installed bundled assets.
+
+## Phase 2C review guide
+
+**Open Learning data → Study activity.** This is a separate voluntary sample for the last 28 Lagos calendar days, including today. The previous Growth and Visits & logins reports keep their definitions. Students choose Learning statistics in Academic profile. Existing activity-sharing permission does not automatically enable the new events.
+
+### How to read the numbers
+
+- **Assessment starts** require a first answer interaction on a saved daily or practice attempt, or a saved answer in a topic test. A ready set alone never counts. Reopening and answering again can count as a resume. Attempts use a student and assessment type plus the unique daily date or saved attempt ID. The server confirms submissions. Starts may be missing if an interaction request failed, the student used an older client or the start predates the reporting window.
+- **Still unfinished** counts starts at least 24 hours old in the displayed period without a recorded submission. The denominator includes only those mature starts. A late submission removes the attempt from this count. Work in progress, connection failures and restarts can all explain the gap. Ask students before drawing conclusions.
+- **Study sessions** now have start, pause and resume controls. They save state without estimating time. Students can still mark work complete directly. A first completion is counted once per saved session within retained event history. Status changes, skipped sessions, partial work, reopening and rescheduling remain separate. A continued partial session creates a new scheduled item.
+- **Due sessions** use current dates and statuses of saved sessions from the report window, after the student's sharing choice and before today. Future sessions are excluded. Deleting or rescheduling work changes this snapshot. A completion event can describe work with a different due date.
+- **Repeat use** means use on at least two distinct Lagos dates per feature. Ready sets, scheduling and failures alone do not count. Plan opens measure opening the plans screen. Past assessment details and revision opens are tracked separately.
+- **AI outcomes** count one completed application request across internal provider retries. Failures here are handler errors, excluding requests stopped earlier by authentication, validation or rate limits. A delivered response is not proof of accuracy. Optional yes/no votes are linked to a delivered response and counted once. No chat text, answers, scores, notes or prompts are copied into learning events.
+- **Coverage** is best effort. The analytics queue is shared with Phase 2B. Browser signals, especially notification opens, require the updated client. Android notification actions require a rebuilt app and a device check. The oldest retained event is not necessarily the original release date.
+
+### Data handling
+
+GET /api/v1/admin/learning-data/learning is admin-only and returns grouped statistics. User and resource references stay server-side. Client interaction routes accept a small allowlist and check ownership before recording assessment starts. Opting out removes optional events and keeps study data. Account deletion and consent changes exclude rows from reports immediately. Startup and daily cleanup remove stale records in batches. Raw events have a 90-day TTL. A fresh opt-in starts a new measurement period.
+
+Before rollout, check the new choice on a student account and submit a short practice assessment. Confirm the report shows one submission, then withdraw and confirm the optional rows disappear. Use the isolated integration/learning-usage.mjs suite for repeatable checks. Confirm indexes after deploying and keep the new release separate from historical reporting.

@@ -1,3 +1,4 @@
+import {useInteraction} from '../LearningSharing';
 import { QuestionText } from '../../components/ui/QuestionText';
 import { SessionChat } from "./SessionChat";
 import {useEvidence} from "../evidence/LearningEvidence";
@@ -15,6 +16,7 @@ import { Metric } from "../../components/ui/Metric";
 import { Notice } from "../../components/ui/Notice";
 import { subjects, dateISO, prettyDate, cls } from "../../lib/format";
 export function Plans() {
+  const {record}=useInteraction('plan');
   const evidence=useEvidence();
   const { data, error, loading, refresh } = useLoad("/academic/plans"),
     [days, setDays] = useState(7),
@@ -118,7 +120,7 @@ export function Plans() {
             {!!p.activities.length && <PracticePanel planId={p._id} mode="revision" revisionScope="plan"
               label={`Practise this plan · ${p.activities.length} ${p.activities.length===1?"question":"questions"} · 1 per activity`}
               onSubmitted={()=>{refreshScores();evidence.retry()}}/>}
-            <details><summary className="cursor-pointer">Review past topics across subjects</summary>
+            <details onToggle={e=>{if(e.currentTarget.open)record({kind:'revision'})}}><summary className="cursor-pointer">Review past topics across subjects</summary>
               <PracticePanel planId={p._id} mode="revision" onSubmitted={()=>{refreshScores();evidence.retry()}}/>
             </details>
             <div className="space-y-3">
@@ -142,6 +144,13 @@ export function Plans() {
                     <SessionChat key={a._id} planId={p._id} activityId={a._id}/>
                     <ActivityObjectives topicId={a.topic}/><PracticePanel planId={p._id} activityId={a._id} topicId={a.topic} latestScore={latestByTopic.get(String(a.topic))} onSubmitted={()=>{refreshScores();evidence.retry()}}/></div>
                   <div className="flex flex-wrap gap-2">
+                    {!a.continued && ['scheduled','partial'].includes(a.status) &&
+                      <button type="button" className="btn-secondary" disabled={busy}
+                        onClick={()=>run(()=>api(`/academic/plans/${p._id}/activities/${a._id}`,{
+                          method:'PATCH',body:{studyState:a.studyState==='running'?'paused':'running'}
+                        }))}>
+                        {a.studyState==='running'?'Pause study':a.studyState==='paused'?'Resume study':'Start study'}
+                      </button>}
                     <select
                       aria-label="Activity status"
                       className="field w-auto"

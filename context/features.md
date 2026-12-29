@@ -190,3 +190,7 @@ Learning data opens with Growth. Compare two complete seven-day periods, daily s
 ## Optional activity reporting
 
 Learning data → Visits & logins shows explicit sign-ins, workspace visits, repeat visits, grouped Lagos hours, signup attribution, profile saves and public download intent. Student registration and Academic profile control account sharing. The landing footer controls separate browser sharing. Both default off.
+
+## Study activity
+
+Administrators can see assessment starts and submissions, attempts still unfinished after 24 hours, study sessions due, use on multiple days, AI delivery and optional helpfulness votes. Students can start, pause and resume a session without changing its completion status. Academic profile includes a separate, optional Learning statistics setting.

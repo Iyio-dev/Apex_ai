@@ -37,6 +37,7 @@ export async function recordAccount(user,kind,id,tags={},at=new Date()){
 
 let pending=0;
 let dropped=0;
+export const droppedUsage=()=>dropped;
 export function enqueueUsage(work){
   if(pending>=32){ dropped++; return; }
   pending++;

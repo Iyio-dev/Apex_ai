@@ -60,7 +60,14 @@ async function schedule(id,time,manual=false){
   return items.length;
 }
 
-export function useRevisionReminders(id,loading){
+export function useRevisionReminders(id,loading,enabled){
+  useEffect(()=>{
+    if(!native||!enabled||!id)return;
+    const listener=notifications.addListener("localNotificationActionPerformed",({notification})=>{
+      if(notification.id>=first&&notification.id<first+limit) api('/usage/interaction',{method:'POST',body:{kind:'reminder'}}).catch(()=>{});
+    });
+    return ()=>{listener.then(handle=>handle.remove()).catch(()=>{});};
+  },[id,enabled]);
   useEffect(()=>{
     if(!native||loading)return;
     owner=id;

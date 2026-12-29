@@ -19,6 +19,7 @@ const publicUser = (user) => ({
   bio: user.bio,
   role: user.role,
   createdAt: user.createdAt,
+  learningEnabled: Boolean(user.learningSince),
   usageEnabled: Boolean(user.usageSince),
 });
 

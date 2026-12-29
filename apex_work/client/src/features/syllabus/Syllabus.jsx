@@ -1,3 +1,4 @@
+import {useInteraction} from '../LearningSharing';
 import { QuestionText } from '../../components/ui/QuestionText';
 import {useEvidence,EvidenceNotice,TopicEvidence} from "../evidence/LearningEvidence";
 import { ApexLoader } from "../../components/ui/ApexLoader";
@@ -11,6 +12,7 @@ import { Metric } from "../../components/ui/Metric";
 import { Notice } from "../../components/ui/Notice";
 import { subjects, dateISO, prettyDate, cls } from "../../lib/format";
 export function Syllabus() {
+  useInteraction('syllabus');
   const evidence=useEvidence();
   const { data, error, loading, refresh } = useLoad("/academic/syllabuses"),
     { data: progress, refresh: refreshProgress } =
