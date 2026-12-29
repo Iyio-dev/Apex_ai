@@ -36,6 +36,8 @@ test('learning data engine on isolated local MongoDB',async t=>{
  const topic=syllabus[0].topics[0],removed=syllabus[3].topics[0];
  await t.test('growth requires an authenticated administrator',async()=>{
   assert.equal((await call(null,'/admin/learning-data/growth')).status,401);
+  assert.equal((await call(null,'/admin/learning-data/student-activity')).status,401);
+  for(const actor of [learner,editor])assert.equal((await engine('/student-activity',actor)).status,403);
   for(const actor of [learner,editor]) assert.equal((await engine('/growth',actor)).status,403);
  });
  await t.test('subject switching retains historical records and protects current syllabus scope',async()=>{
@@ -118,7 +120,12 @@ test('learning data engine on isolated local MongoDB',async t=>{
   await AIPractice.collection.insertMany(records.map(([user,submittedAt])=>({user,submittedAt})));
   const report=await payload(await engine('/growth'));
   assert.deepEqual(report.submissions,{daily:1,practice:1});
+  const response=await engine('/student-activity');
+  assert.match(response.headers.get('cache-control'),/no-store/);
+  const ranked=await payload(response);
+  assert.deepEqual(ranked.students,[{name:learner.name,days:1,total:2,last:ranked.through}]);
   await User.deleteOne({_id:learner._id});
+  assert.deepEqual((await payload(await engine('/student-activity'))).students,[]);
   const empty=await payload(await engine('/growth'));
   assert.equal(empty.registered,0);
   assert.deepEqual(empty.submissions,{daily:0,practice:0});

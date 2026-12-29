@@ -202,3 +202,7 @@ Learning data → Growth → See who returned and where students stopped compare
 ## Learning outcomes
 
 Learning data → Learning outcomes compares first and later scores using matched, verified questions. Academic profile → Group score comparisons controls participation separately from optional activity logs. The report shows exclusions, topic changes and how many students crossed 60% after starting below it.
+
+### Visual analytics review branch
+
+Growth includes same-time daily comparisons, weekly metric cards, selectable two-line graphs, a four-week retention chart and a separate admin-only list of the ten most active assessment users. Signup steps, plan statuses, login hours, tool adoption and matched scores have bar charts. See founder-dashboard.md for definitions.

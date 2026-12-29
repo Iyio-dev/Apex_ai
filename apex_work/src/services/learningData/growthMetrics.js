@@ -31,6 +31,7 @@ export function submissions(model, as, now, recent) {
           { $dateToString: { date:'$submittedAt', format:'%Y-%m-%d', timezone } },
           null
         ] },
+        byCutoff: { $sum:{ $cond:[{$lte:['$submittedAt',new Date(+now-DAY)]},1,0] } },
         count: { $sum:1 }, first: { $min:'$submittedAt' }
       } }
     ]
@@ -38,7 +39,7 @@ export function submissions(model, as, now, recent) {
 }
 
 export async function growthSummary(now = new Date()) {
-  const recent = new Date((dayNumber(now)-29)*DAY - 3600000);
+  const recent = new Date((dayNumber(now)-35)*DAY - 3600000);
   const rows = User.aggregate([
     { $match: { role:'student', createdAt:{ $type:'date', $lte:now } } },
     { $project: { createdAt:1 } },
@@ -66,6 +67,10 @@ export async function calculateGrowth(rows, now = new Date()) {
   const trend = Array.from({length:15},(_,i)=>({
     date:label(today-14+i), joined:0, students:0, daily:0, practice:0
   }));
+  const yesterday={joined:0,students:0,assessments:0};
+  const weeks=Array.from({length:4},(_,i)=>({
+    end:label(today-1-(3-i)*7),previous:0,returned:0
+  }));
   const sessions = { completed:0, partial:0, skipped:0, scheduled:0 };
   const comparison = { previous:0, current:0, returned:0, newcomers:0, withProfile:0, submitted:0 };
   const active = { daily:0, weekly:0, monthly:0 };
@@ -78,6 +83,8 @@ export async function calculateGrowth(rows, now = new Date()) {
   for await (const row of rows) {
     const joined = dayNumber(row.createdAt);
     registered++;
+    if(joined===today-1 && +new Date(row.createdAt)<=+now-DAY)yesterday.joined++;
+    let yesterdayCount=0;
     const signup = trend[joined-today+14];
     if (signup) signup.joined++;
     for (const session of row.sessions || []) {
@@ -96,6 +103,7 @@ export async function calculateGrowth(rows, now = new Date()) {
         if (firstSubmission === null || first < firstSubmission) firstSubmission = first;
         if (bucket._id === null) continue;
         const day = Date.parse(bucket._id) / DAY;
+        if(day===today-1)yesterdayCount+=bucket.byCutoff??0;
         const point = trend[day-today+14];
         if (point) point[kind] += bucket.count;
         days.set(day,(days.get(day) || 0) + bucket.count);
@@ -106,6 +114,13 @@ export async function calculateGrowth(rows, now = new Date()) {
       const point = trend[day-today+14];
       if (point) point.students++;
     }
+    if(yesterdayCount){yesterday.students++;yesterday.assessments+=yesterdayCount;}
+    const periods=new Set(dates.filter(d=>d<today).map(d=>Math.floor((today-1-d)/7)));
+    weeks.forEach((w,i)=>{
+      if(!periods.has(4-i))return;
+      w.previous++;
+      if(periods.has(3-i))w.returned++;
+    });
     const current = dates.some(d=>d>=today-7 && d<today);
     const previous = dates.some(d=>d>=today-14 && d<today-7);
     if (previous) comparison.previous++;
@@ -144,7 +159,7 @@ export async function calculateGrowth(rows, now = new Date()) {
     asOf:now.toISOString(), timezone, weekStart:label(start),
     firstRegistration:firstRegistration === null ? null : label(firstRegistration),
     firstSubmission:firstSubmission === null ? null : label(firstSubmission),
-    trend, comparison, sessions,
+    trend, comparison, sessions, yesterday, weeks,
     registered, profiles, newLast7Days, active, submissions, weeklyMeaningfulLearners,
     retention:retention.map(withRate),
     weeklyRetention:[...cohorts.values()].filter(c=>c.eligible>=5)

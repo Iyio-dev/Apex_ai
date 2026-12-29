@@ -62,3 +62,21 @@ test('complete weeks count people once, exclude today and distinguish sessions',
  assert.equal(r.sessions.completed,2);
  assert.equal(r.trend[8].students,0);
 });
+
+test('weekly retention keeps gaps and counts distinct returners across assessment types',async()=>{
+ const r=await report([
+   student('2026-11-01',[bucket('2026-11-24'),bucket('2026-12-01'),bucket('2026-12-21')],[bucket('2026-12-23',4)]),
+   student('2026-12-10',[bucket('2026-12-20'),bucket('2026-12-29')])
+ ]);
+ assert.deepEqual(r.weeks.map(w=>[w.end,w.previous,w.returned]),[
+   ['2026-12-07',1,1],['2026-12-14',1,0],['2026-12-21',0,0],['2026-12-28',2,1]
+ ]);
+});
+
+test('yesterday at the same Lagos time excludes later activity and deduplicates students',async()=>{
+ const before={...bucket('2026-12-28',3),byCutoff:2};
+ const after={...bucket('2026-12-28'),byCutoff:0};
+ const r=await report([student('2026-12-28T12:00Z',[before],[before]),student('2026-12-28T12:01Z',[after])]);
+ assert.deepEqual(r.yesterday,{joined:1,students:1,assessments:4});
+ assert.equal(r.trend[13].students,2);
+});

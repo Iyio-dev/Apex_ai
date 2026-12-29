@@ -1,0 +1,23 @@
+.trend-header,.trend-key{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.5rem}
+.trend-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem}
+.trend-cards>*{display:flex;flex-direction:column;align-items:flex-start;gap:.25rem;border:1px solid #94a3b845;padding:.9rem;border-radius:14px;text-align:left;font-size:.85rem;font-variant-numeric:tabular-nums}
+.trend-cards button:is(:hover,[aria-pressed=true]){border-color:#3881fa;background:#3881fa10}
+.trend-cards span:first-child{flex:1;font-weight:600}
+.trend-cards b{font-size:1.8rem;line-height:1.25}
+.trend-cards small{font-size:.78rem;color:inherit;opacity:.78}
+.rise{color:#047857}.fall{color:#be123c}.dark .rise{color:#34d399}.dark .fall{color:#fb7185}
+.trend-key{justify-content:flex-start;gap:1rem;font-size:.85rem}
+.trend-key strong{color:#2563eb}.dark .trend-key strong{color:#93c5fd}
+.trend-plot{padding-bottom:2.15rem}
+.trend-chart{position:relative;margin:1.6rem 1.7rem 0 3.4rem;height:clamp(145px,20vw,215px);font-size:.78rem;font-variant-numeric:tabular-nums}
+.trend-chart svg{position:absolute;width:100%;height:100%;overflow:visible}
+.trend-rule{position:absolute;width:100%;border-top:1px solid #94a3b845}
+.trend-rule span{white-space:nowrap;position:absolute;right:calc(100% + 10px);transform:translateY(-55%)}
+.trend-dot{position:absolute;width:9px;height:9px;background:#94a3b8;border:1px solid white;border-radius:50%;transform:translate(-50%,-50%)}
+.trend-dot.current,.trend-track div{background:#3881fa}
+.trend-chart button{max-width:44px;position:absolute;top:0;bottom:0;transform:translateX(-50%);border-radius:5px}
+.trend-chart button[aria-pressed=true]{background:#3881fa0c}
+.trend-chart button span{position:absolute;top:calc(100% + .6rem);left:50%;transform:translateX(-50%);white-space:nowrap}
+.trend-track{height:7px;border-radius:8px;background:#94a3b825;margin:.4rem 0}
+.trend-track div{height:100%;border-radius:8px}
+@media(max-width:760px){.trend-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.trend-cards>*{padding:.65rem}.trend-chart{font-size:.7rem;margin-left:2.8rem;margin-right:1.2rem}.trend-chart.seven button:nth-of-type(even) span{display:none}}
