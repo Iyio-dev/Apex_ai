@@ -116,4 +116,31 @@ test('optional learning events on isolated local MongoDB',async t=>{
   await saveEvents(owner,[['chat','requested']],randomUUID());
   assert.equal(await LearningEvent.countDocuments({}),0);
  });
+
+ await t.test('retention validates windows and hides small event groups',async()=>{
+  for(const path of ['/retention','/event-groups']){
+   assert.equal((await engine(path,learner)).status,403);
+   assert.equal((await engine(path+'?days=8')).status,400);
+   assert.equal((await engine(path+'?name=x')).status,400);
+  }
+  const at=new Date(Date.now()-86400000*2);
+  const consent=new Date(Date.now()-86400000*12);
+  const users=await User.create(Array.from({length:5},(_,i)=>({name:'Tester',email:'test'+i+'@example.invalid',password:randomUUID(),learningSince:consent,createdAt:consent})));
+  for(const user of users){
+    await AcademicProfile.create({user:user._id,subjects,firstValidAt:consent});
+    await Assessment.create({user:user._id,day:'fixture',programme:'jamb_waec',submittedAt:new Date(+consent+60000)});
+    await AIPractice.collection.insertOne({user:user._id,submittedAt:at});
+    await saveEvents(user,[['daily','submitted','fixture']],randomUUID(),at);
+  }
+  const report=await payload(await engine('/retention?days=7'));
+  assert.equal(report.current.returned,5);
+  assert.equal(report.funnel.submitted,5);
+  assert.equal(report.funnel.medianMinutes,1);
+  const groups=await payload(await engine('/event-groups?days=28'));
+  assert.equal(groups.events[0].programme,'jamb_waec');
+  assert.equal(groups.events[0].students,5);
+  assert.ok(!JSON.stringify(groups).includes(users[0].id));
+  await User.deleteOne({_id:users[0]._id});
+  assert.deepEqual((await payload(await engine('/event-groups'))).events,[]);
+ });
 });

@@ -1,3 +1,4 @@
+import {retention,eventGroups,retentionQuery} from '../services/learningData/retention.js';
 import {learningReport} from '../services/learningData/learningReport.js';
 import {usageReport} from '../services/learningData/usage.js';
 import {growthSummary} from '../services/learningData/growthMetrics.js';
@@ -20,6 +21,8 @@ const checked = (schema, value) => {
   return result.data;
 };
 router.get('/access',handle(()=>({allowed:true})));
+router.get('/retention',handle(req=>retention(checked(retentionQuery,req.query).days)));
+router.get('/event-groups',handle(req=>eventGroups(checked(retentionQuery,req.query).days)));
 router.get('/learning',handle(()=>learningReport()));
 router.get('/usage',handle(()=>usageReport()));
 router.get('/growth',handle(()=>growthSummary()));

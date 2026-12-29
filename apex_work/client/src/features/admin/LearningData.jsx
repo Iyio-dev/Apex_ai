@@ -113,7 +113,7 @@ export default function LearningData(){
  {tab==='ai-events'&&<p className="muted text-sm">Operational metadata is retained for 90 days. Logs exclude prompts, responses, credentials and student IDs. Token counts may be missing.</p>}
  {editor&&<Editor key={editor.key} row={editor} onClose={()=>setEditor(null)} onSaved={saved}/>}{manual&&<Editor key="manual" manual onClose={()=>setManual(false)} onSaved={saved}/>}
  {error&&<div className="panel data-error" role="alert">{error} <button className="data-secondary ml-2" onClick={refresh}>Retry</button></div>}
- {loading?<ApexLoader message="Loading learning data"/>:data&&tab==='learning'?<Learning data={data}/>:data&&tab==='usage'?<Usage data={data}/>:data&&tab==='growth'?<Growth data={data}/>:data&&tab==='summary'?<Summary data={data}/>:data&&tab==='ai-events'?<section className="panel"><Table headers={['Time','Provider / model','Feature','Outcome','Requests','Duration','Reported tokens','Diagnostic']} rows={rows.map(r=>[date(r.createdAt),<span>{r.provider}<small className="block muted">{r.model}</small></span>,label(r.feature),<Tag value={r.outcome}/>,number(r.requests),`${r.durationMs} ms`,`${number(r.inputTokens)} / ${number(r.outputTokens)}`,r.errorCode||r.validationReason||'—'])}/><Pager {...{pagination:data.pagination,offset,setOffset,busy:loading}}/></section>:data&&<div className="space-y-3">{!rows.length&&<div className="panel muted">No results match these filters.</div>}{rows.map(r=><QuestionCard key={r.key} row={r} dataset={tab==='dataset'} onReview={row=>{setEditor(row);setManual(false);window.scrollTo({top:0,behavior:'smooth'})}} onPromote={promote}/>)}<Pager {...{pagination:data.pagination,offset,setOffset,busy:loading}}/></div>}
+ {loading?<ApexLoader message="Loading learning data"/>:data&&tab==='learning'?<Learning data={data}/>:data&&tab==='usage'?<Usage data={data}/>:data&&tab==='growth'?<Growth key={version} data={data}/>:data&&tab==='summary'?<Summary data={data}/>:data&&tab==='ai-events'?<section className="panel"><Table headers={['Time','Provider / model','Feature','Outcome','Requests','Duration','Reported tokens','Diagnostic']} rows={rows.map(r=>[date(r.createdAt),<span>{r.provider}<small className="block muted">{r.model}</small></span>,label(r.feature),<Tag value={r.outcome}/>,number(r.requests),`${r.durationMs} ms`,`${number(r.inputTokens)} / ${number(r.outputTokens)}`,r.errorCode||r.validationReason||'—'])}/><Pager {...{pagination:data.pagination,offset,setOffset,busy:loading}}/></section>:data&&<div className="space-y-3">{!rows.length&&<div className="panel muted">No results match these filters.</div>}{rows.map(r=><QuestionCard key={r.key} row={r} dataset={tab==='dataset'} onReview={row=>{setEditor(row);setManual(false);window.scrollTo({top:0,behavior:'smooth'})}} onPromote={promote}/>)}<Pager {...{pagination:data.pagination,offset,setOffset,busy:loading}}/></div>}
  </div>
 }
 
@@ -135,6 +135,7 @@ function Growth({data}) {
       <p className="muted">{c.previous ? 'We counted students who submitted in both weeks. ' : 'There is no return rate yet. '}The comparison week was {short(trend[0].date)} – {short(trend[6].date)}.</p>
       {c.previous>0 && c.previous<10 && <p className="text-sm">Only {c.previous} in the earlier group. Wait for more students before judging the trend.</p>}
     </section>
+    <RetentionDetails/>
     <div className="data-metrics-grid">
       <Metric title="New students" value={c.newcomers} note="Accounts created"/>
       <Metric title="Students who submitted" value={c.current} note={c.previous+' in the previous 7 days'}/>
@@ -307,4 +308,79 @@ function Learning({data}){
       </details>
     </>}
   </div>;
+}
+
+function RetentionDetails(){
+  const [open,setOpen]=useState(false);
+  const [days,setDays]=useState(7);
+  const [events,setEvents]=useState(false);
+  const [report,setReport]=useState(null);
+  const [error,setError]=useState('');
+  const [retry,setRetry]=useState(0);
+  useEffect(()=>{
+    if(!open)return;
+    let active=true;
+    setError('');
+    api(ROOT+'/'+(events?'event-groups':'retention')+'?days='+days)
+      .then(value=>{if(active)setReport({value,days,events});})
+      .catch(e=>{if(active)setError(errorText(e));});
+    return ()=>{active=false;};
+  },[days,events,open,retry]);
+  const ready=report?.days===days&&report.events===events;
+  return <section className="panel space-y-4">
+    <button type="button" className="data-secondary" aria-expanded={open} onClick={()=>{setOpen(!open);setReport(null);}}>
+      {open?'Hide details':'See who returned and where students stopped'}
+    </button>
+    {open&&<>
+      <div className="data-tabs" aria-label="Report period" role="group">
+        {[7,28].map(n=><button key={n} aria-pressed={days===n} className={days===n?'selected':''} onClick={()=>setDays(n)}>{n} full days</button>)}
+        <button className="underline" onClick={()=>setEvents(!events)}>{events?'Back to retention':'See grouped events'}</button>
+      </div>
+      {error?<p role="alert">{error} <button className="underline" onClick={()=>setRetry(retry+1)}>Retry</button></p>:
+        !ready?<p role="status">Loading details…</p>:events?<EventGroups data={report.value}/>:<ReturnBreakdown data={report.value}/>}
+    </>}
+  </section>;
+}
+function ReturnBreakdown({data}){
+  const {current:c,prior,days,funnel:f,weeks}=data;
+  const duration=f.medianMinutes;
+  const median=duration===null?'—':duration<60?duration+' min':duration<1440?(duration/60).toFixed(1)+' hours':(duration/1440).toFixed(1)+' days';
+  const when=period=>period.from+' to '+period.to;
+  return <>
+    <h2 className="heading">Who came back to practise?</h2>
+    <p className="text-sm muted">{when(c)} compared with {when(prior)} · Lagos time</p>
+    <p>{c.previous?<><strong>{c.returned} of {c.previous} came back ({percent(c.returned,c.previous)}).</strong> {c.missed} did not submit again in the latest {days} days.</>:'No one submitted in the earlier period, so there is no return rate yet.'}</p>
+    {c.previous>0&&c.previous<10&&<p className="muted text-sm">Fewer than ten students were in the earlier group. One student can change this rate substantially.</p>}
+    <Table headers={['Students who submitted in the latest period','Count']} rows={[
+      ['Also submitted in the previous period',c.returned],['Returned after a gap',c.back],
+      ['First recorded submission by a recent signup',c.first],['Earlier history uncertain',c.unknown]
+    ]}/>
+    <p className="muted text-sm">Counts use saved daily and practice assessments. Students with an older account and no earlier saved attempts stay unclassified. A gap in submissions does not prove that someone stopped studying.</p>
+    <h2 className="heading">Where did new students stop?</h2>
+    <p>Registrations from {when(f)}. Each student had seven full days from signup. {f.waiting} more registrations are still within their first week as of the last midnight.</p>
+    <Table headers={['First seven days','Students']} rows={[
+      ['Joined',f.joined],['Saved a valid profile in sequence',f.profile],['Then submitted an assessment',f.submitted],
+      ['No profile recorded in time',f.noProfile],['Profile saved but no submission in time',f.noSubmission],['Could not verify the order',f.unknown]
+    ]}/>
+    <p>Median time from signup to submission among {f.submitted} finishers · <strong>{median}</strong></p>
+    {f.estimated>0&&<p className="muted text-sm">For {f.estimated} older profiles we estimated the first valid save from the profile creation time and current subject selection.</p>}
+    {(f.noProfile||f.noSubmission)?<p><strong>Next check</strong> · {f.noProfile>f.noSubmission?'Watch a new student choose a programme and save subjects.':f.noProfile===f.noSubmission?'Both steps have the same number of gaps. Watch one complete signup and assessment.':'Watch a student find and submit the first assessment after saving subjects.'}</p>:null}
+    <details><summary className="cursor-pointer font-semibold">Weekly returns over four weeks</summary>
+      <p className="text-sm muted">Each row compares seven days with the seven immediately before them.</p>
+      <Table headers={['Week ending','Earlier students','Returned','Rate']} rows={weeks.map(w=>[w.to,w.previous,w.returned,percent(w.returned,w.previous)])}/>
+    </details>
+  </>;
+}
+function EventGroups({data}){
+  const programmes={general_jupeb:'JUPEB',oau_jupeb:'OAU JUPEB',jamb_waec:'JAMB / WAEC'};
+  const outcome=a=>['failed','submissionFailed'].includes(a)?'Failed':['completed','submitted','delivered','saved','recovered','ready'].includes(a)?'Success':'Activity';
+  return <>
+    <h2 className="heading">Grouped activity · {data.from} to {data.to}</h2>
+    <p className="muted text-sm">Only groups with at least five different students who opted in appear. Programme comes from saved attempts when available. Other groups remain unknown.</p>
+    <Table headers={['Date','Tool','Action','Outcome','Programme','Students','Events']} rows={data.events.map(x=>[x.day,featureNames[x.feature],x.action==='submissionFailed'?'Submission failed':x.action,outcome(x.action),programmes[x.programme]||'Unknown',x.students,x.events])} empty="No daily groups qualify yet."/>
+    {data.more&&<p>Showing the latest 100 groups.</p>}
+    <h3 className="font-semibold">Signup sources</h3>
+    <p className="text-sm muted">Separate signup permission applies. These totals exclude anonymous visits.</p>
+    <Table headers={['Source','Campaign','Platform','Students']} rows={data.registrations.map(x=>[x.source,x.campaign,x.platform,x.students])} empty="No signup groups qualify yet."/>
+  </>;
 }

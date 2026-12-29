@@ -40,7 +40,7 @@ export const saveProfile = async (user, data, onSaved) => {
   strengths:coveredProfileTopics(records,data.strengths??(changedTrack?[]:previous?.strengths)??[]),
   weaknesses:coveredProfileTopics(records,data.weaknesses??(changedTrack?[]:previous?.weaknesses)??[])};
 
- const saved=await AcademicProfile.findOneAndUpdate({user},{$set:patch},{upsert:true,new:true,runValidators:true,setDefaultsOnInsert:true});
+ const saved=await AcademicProfile.findOneAndUpdate({user},{$set:patch,$setOnInsert:{firstValidAt:new Date()}},{upsert:true,new:true,runValidators:true,setDefaultsOnInsert:true});
  onSaved?.(previous?'edit':'profile');
  return saved;
 };

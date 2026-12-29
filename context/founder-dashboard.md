@@ -76,7 +76,7 @@ Show daily unique visitors, new accounts, students signing in, total sign-ins an
 
 For each feature show distinct students, students using it on two or more days, total actions, starts, completions and errors where applicable. Show unfinished after 24 hours only for mature started attempts. Recompute late completions. For study plans use sessions due by the cutoff and show rescheduled work separately. Never classify a generated set as started.
 
-### 4. Deeper reports — proposed
+### 4. Deeper reports — retention and events ready for review, learning outcomes pending
 
 Keep a single home screen. Tap a number for more detail.
 
@@ -129,3 +129,13 @@ Review the consent wording for the intended student age groups and confirm the r
 GET /api/v1/admin/learning-data/learning is admin-only and returns grouped statistics. User and resource references stay server-side. Client interaction routes accept a small allowlist and check ownership before recording assessment starts. Opting out removes optional events and keeps study data. Account deletion and consent changes exclude rows from reports immediately. Startup and daily cleanup remove stale records in batches. Raw events have a 90-day TTL. A fresh opt-in starts a new measurement period.
 
 Before rollout, check the new choice on a student account and submit a short practice assessment. Confirm the report shows one submission, then withdraw and confirm the optional rows disappear. Use the isolated integration/learning-usage.mjs suite for repeatable checks. Confirm indexes after deploying and keep the new release separate from historical reporting.
+
+## Phase 2D review guide
+
+Open Growth and expand **See who returned and where students stopped**. The extra reports load only when opened. GET /api/v1/admin/learning-data/retention and /event-groups under the same admin prefix accept only days=7 or days=28. A complete day ends at midnight in Lagos.
+
+- Count each student once per period across daily and practice submissions. Compare equal adjacent periods. Earlier students split into those who returned and those with no further submission in the latest period. A student who practised before both periods and skipped the earlier period has returned after a gap. With no older submission evidence, accounts predating both periods stay unclassified. A missed period alone cannot establish churn.
+- The funnel covers registrations in the selected number of days ending seven days before the current day. Give every account 168 hours to save a valid profile then submit a first assessment. Exclude today. Show more recent registrations separately as waiting. New profile inserts capture the validated save time. For older valid profiles use the creation date as a labelled estimate. Conflicting order or missing timestamps are uncertain. Median time includes only ordered completions.
+- The four weekly comparisons use seven full days each, ending yesterday and at seven-day intervals before it. Use counts alongside percentages. Empty denominators have no rate. Legacy accounts missing a student role and deleted records are outside these counts. Test students remain indistinguishable.
+- The grouped event view requires five distinct consenting students per day, tool, action and programme. Show the most recent 100 qualifying groups. Only new submission events can carry the saved attempt programme. Never infer a past programme from today's profile. Signup groups require five distinct students sharing the source, campaign and platform across the selected period. Anonymous visits are never linked here. These opt-in counts are separate from assessment retention.
+- If profile drop-off dominates, watch a student choose subjects. If students finish profiles but do not submit, test finding and submitting an assessment. Review the next mature group before judging any change.

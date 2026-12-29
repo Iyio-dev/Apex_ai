@@ -194,3 +194,7 @@ Learning data → Visits & logins shows explicit sign-ins, workspace visits, rep
 ## Study activity
 
 Administrators can see assessment starts and submissions, attempts still unfinished after 24 hours, study sessions due, use on multiple days, AI delivery and optional helpfulness votes. Students can start, pause and resume a session without changing its completion status. Academic profile includes a separate, optional Learning statistics setting.
+
+## Retention and drop-off
+
+Learning data → Growth → See who returned and where students stopped compares 7 or 28 complete Lagos days. It shows repeat and lapsed participation, the first-week signup sequence, median time to submission and four weeks of returns. Grouped events and signup sources use separate voluntary samples.
