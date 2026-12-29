@@ -758,4 +758,8 @@ Deployed via PR #42. Added an opt-in view of public visits, download intent, reg
 
 ### Phase 2C — learning activity
 
-Implemented on the review branch. Followed the founder-dashboard learning event plan with opt-in, first interaction, verified completions, mature unfinished counts, repeat usage and outcomes across assessments, sessions, plans and AI. Preserve existing student flows.
+Deployed in PR #43. Followed the founder-dashboard learning event plan with opt-in, first interaction, verified completions, mature unfinished counts, repeat usage and outcomes across assessments, sessions, plans and AI. Preserve existing student flows.
+
+### Phase 2D — retention and drop-off
+
+Completed on the review branch. Added the detailed Growth report for new students, activity after a gap, weekly returners, first value and grouped learning events. Keep assessment history separate from optional telemetry and academic improvement. Use full Lagos days and protect small segments.

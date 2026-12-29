@@ -209,3 +209,7 @@ Use founder-dashboard.md for coverage, measurement limitations and verification.
 ## Phase 2C
 
 A separate learningSince choice avoids expanding the meaning of existing sign-in consent. See founder-dashboard.md for definitions. Learning events contain only action metadata. Comparisons across reports must account for voluntary participation. Use a local MongoDB replica set for the integration checks and review Android reminder actions on device before distributing a new APK.
+
+## Phase 2D decisions
+
+The new ordered funnel uses 168 hours from registration. Growth's older activation estimate uses Lagos calendar days 0–6. They have different populations and should stay labelled separately. Profile creation is an estimate for older accounts. No backfill. See founder-dashboard.md for cohort and event rules.

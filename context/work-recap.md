@@ -216,3 +216,7 @@ PR #41 reached production on Render and both Vercel projects. Confirmed the serv
 ## Phase 2C review
 
 PR #42 reached production on both Vercel projects and Render. Verified the production Visits & logins bundle, database readiness and unauthenticated rejection. Phase 2C remains on a review branch. Passed 182 backend tests, 3 client tests, 36 checks in six local MongoDB integration suites and the production build. In local Chromium, a synthetic student enabled sharing, started, paused, resumed and completed a session, submitted a daily assessment and disabled sharing. The admin report counted each completion once and cleared after withdrawal. Checked 360 and 1280 pixel widths. No Android device test or live AI requests.
+
+## Phase 2D
+
+PR #43 is live on Render and both Vercel projects. Verified production Study activity assets, database readiness and rejection of signed-out access. Phase 2D passed 185 backend tests, 3 client tests, 37 local MongoDB integration checks and the production build. Local Chromium checked the report controls and layout at 360 and 1280 pixels. The new review branch has not been deployed.

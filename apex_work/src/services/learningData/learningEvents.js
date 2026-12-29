@@ -1,3 +1,7 @@
+import {programmeKey} from '../programmePolicy.js';
+import Assessment from '../../models/Assessment.js';
+import AIPractice from '../../models/AIPractice.js';
+import HybridSet from '../../models/HybridSet.js';
 import LearningEvent from '../../models/LearningEvent.js';
 import User from '../../models/User.js';
 import {enqueueUsage} from './usage.js';
@@ -11,10 +15,19 @@ export const sharing=user=>user?.role==='student' && !!user.learningSince;
 export async function saveEvents(user,events,requestId,at=new Date()){
   if(!sharing(user)||!events.length)return;
   const owner={_id:user._id,role:'student',learningSince:user.learningSince};
+  let programme;
+  const submission=events.find(e=>e[1]==='submitted');
+  if(submission){
+    const [feature,,target]=submission;
+    const model=feature==='daily'?Assessment:feature==='topic'?HybridSet:AIPractice;
+    const filter=feature==='daily'?{day:target}:{_id:target};
+    const attempt=await model.findOne({...filter,user:user._id}).select('programme').lean().maxTimeMS(1500).catch(()=>null);
+    programme=programmeKey(attempt?.programme)||'unknown';
+  }
   const docs=events.map(([feature,action,id])=>{
     const target=String(id||requestId);
     const key=[user._id,+user.learningSince,feature,action,unique.has(action)?target:requestId].join(':');
-    return {user:user._id,consent:user.learningSince,feature,action,target,key,at};
+    return {user:user._id,consent:user.learningSince,feature,action,target,key,at,programme};
   });
   await LearningEvent.bulkWrite(docs.map(doc=>({updateOne:{
     filter:{key:doc.key},update:{$setOnInsert:doc},upsert:true

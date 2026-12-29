@@ -16,7 +16,7 @@ const rate = (n,d) => d ? Math.round(n / d * 1000) / 10 : null;
 
 // One bucket per relevant day. Collapse older records outside cohort windows
 // into a single bucket so even long-lived accounts have bounded output.
-function submissions(model, as, now, recent) {
+export function submissions(model, as, now, recent) {
   return { $lookup: {
     from: model.collection.name, as, localField: '_id', foreignField: 'user',
     let: { joined: '$createdAt' },
