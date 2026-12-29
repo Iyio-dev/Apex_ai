@@ -73,6 +73,7 @@ export async function usageReport(now=new Date()){
       {$eq:[{$size:'$account'},1]},{$eq:['$consent',{$first:'$account.usageSince'}]}
     ]}}]}},
     {$facet:{
+      yesterday:[{$match:{kind:'login',at:{$gte:new Date(+start-DAY),$lte:new Date(+now-DAY)}}},{$count:'count'}],
       daily:group({day:date,kind:'$kind'}),
       hours:[{$match:{kind:'login'}},...group({hour}),{$match:{students:{$gte:5}}},{$sort:{'_id.hour':1}}],
       totals:group({kind:'$kind'}),
@@ -95,7 +96,7 @@ export async function usageReport(now=new Date()){
   });
   const totals=Object.fromEntries(result.totals.map(x=>[x._id.kind,
     ['visit','download'].includes(x._id.kind)?{events:x.events}:{students:x.students,events:x.events,repeat:x.repeat}]));
-  return {days,totals,asOf:now,timezone:zone,droppedSinceRestart:dropped,
+  return {days,totals,yesterdayLogins:result.yesterday[0]?.count||0,asOf:now,timezone:zone,droppedSinceRestart:dropped,
     hours:result.hours.map(x=>({hour:x._id.hour,students:x.students,logins:x.events})),
     breakdowns:['source','campaign','platform'].flatMap(field=>result[field].map(x=>({field,...x._id,events:x.events})))};
 }

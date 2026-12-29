@@ -150,3 +150,17 @@ Open Learning data → Learning outcomes. The admin-only GET /api/v1/admin/learn
 4. Review the exclusion counts before interpreting direction. If too few learners have follow-ups, offer another test with new questions after three days. If verified coverage is low, review approved bank inventory and objective labels first. Historical results can change when questions are revoked or a student's current subjects change.
 
 Run the diagnostics integration suite against a disposable MongoDB instance. Score summaries are computed in groups of four participants with a 500-participant limit and a time check between batches. An oversized or slow report fails instead of presenting a partial sample. Move to a background aggregation before scaling beyond these limits.
+
+## Visual analytics before Phase 2F
+
+Growth opens on today’s signups, shared logins, students submitting and completed assessments. Yesterday uses the same Lagos clock cutoff. A student who submits a daily assessment and two practice sets counts as one student and three completions. Login coverage depends on voluntary sharing. A failed login report displays a dash.
+
+Choose any weekly card to overlay its seven complete days (solid blue) on the previous seven (dashed grey). Select a point for both dates and counts. Green arrows indicate increases, red arrows decreases. The change is the difference divided by the earlier count. If the earlier count was zero, the card says “From zero”. Weekly student counts deduplicate across days.
+
+Weekly retention counts how many students who submitted in one seven-day period submitted in the next. Four points require five completed weeks of history. A zero denominator breaks the line. Moving from 40% to 50% is an increase of 10 percentage points. Exact days since signup and calendar-week signup cohorts are separate measures under More details.
+
+Most active students uses a separate administrator-only request when names are revealed. It lists up to ten current students by distinct submission days in the seven Lagos dates including today, then attempt count and most recent date. It reads only saved daily and practice records and account names. No optional event history, scores, account identifiers or emails appear. Duplicate names may be indistinguishable. Closing the panel removes names from view. The response is marked private and no-store.
+
+### Scenario checks
+
+With synthetic records across five weeks, compare the card totals to saved daily and practice attempts. Include repeat logins, a day with multiple submissions, an earlier cohort with no submissions, a missed week, a later return, a profile without an attempt, withdrawn consent and a deleted account. Check that the roster drops deleted accounts and that a student or editor cannot read it. Switch charts, inspect each period, refresh and reopen on mobile and desktop. No recommendation feed is part of this branch.

@@ -1,3 +1,4 @@
+import {studentActivity} from '../services/learningData/studentActivity.js';
 import {outcomesReport} from '../services/learningData/outcomes.js';
 import {retention,eventGroups,retentionQuery} from '../services/learningData/retention.js';
 import {learningReport} from '../services/learningData/learningReport.js';
@@ -27,7 +28,19 @@ router.get('/event-groups',handle(req=>eventGroups(checked(retentionQuery,req.qu
 router.get('/outcomes',handle(()=>outcomesReport()));
 router.get('/learning',handle(()=>learningReport()));
 router.get('/usage',handle(()=>usageReport()));
-router.get('/growth',handle(()=>growthSummary()));
+router.get('/student-activity',(req,res,next)=>{
+  res.set('Cache-Control','private, no-store');
+  next();
+},handle(()=>studentActivity()));
+router.get('/growth',handle(async()=>{
+  const now=new Date();
+  const [growth,usage]=await Promise.all([growthSummary(now),usageReport(now).catch(()=>null)]);
+  const logins=usage&&{
+    yesterday:usage.yesterdayLogins,partial:usage.droppedSinceRestart>0,
+    days:usage.days.slice(-15).map(d=>({events:d.login||0,students:d.signedIn||0}))
+  };
+  return {...growth,logins};
+}));
 router.get('/summary',handle(req=>service.summary(checked(summaryQuery,req.query))));
 router.get('/questions',handle(req=>service.listCorpus(checked(corpusQuery,req.query))));
 router.get('/dataset',handle(req=>service.listDataset(checked(datasetQuery,req.query))));

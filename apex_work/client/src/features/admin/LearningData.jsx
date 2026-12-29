@@ -1,3 +1,4 @@
+import {Trends,Activity,Bars,Delta} from './Trends';
 import React,{useEffect,useMemo,useState} from 'react';
 import {NavLink} from 'react-router-dom';
 import {Clock,Database,ChartNoAxesCombined,ClipboardList,BrainCircuit,CheckCircle2,RefreshCw,Download,Plus,Search,X,ArrowLeft,ChevronLeft,ChevronRight} from 'lucide-react';
@@ -98,7 +99,7 @@ export default function LearningData(){
  const promote=async row=>{if(promoting)return;if(!window.confirm('Add this approved copy to the existing question bank? Original assessment records will not change.'))return;setPromoting(true);try{await api(`${ROOT}/dataset/${encodeURIComponent(row.key)}/promote`,{method:'POST'});toast('Bank copy available. Check its status under Import & review.','success')}catch(e){toast(errorText(e),'error')}finally{setPromoting(false)}};
  if(!admin)return <section className="panel"><h2 className="heading">Administrator access required</h2><p className="muted">Sign in with an administrator account to view learning data.</p><NavLink className="data-secondary mt-4" to="/admin">Back to content admin</NavLink></section>;
  const rows=data?.results||[];
- return <div className="space-y-5 learning-data"><div className="data-section-header"><div><NavLink to="/admin" className="data-back"><ArrowLeft size={15}/>Content admin</NavLink><p className="data-eyebrow mt-3">APEX · ADMIN</p><h1 className="text-3xl font-bold mt-1">Learning data</h1><p className="muted mt-1">See who comes back to study, then review content and AI requests.</p></div><button className="data-secondary" onClick={refresh} disabled={loading}><RefreshCw size={17}/>Refresh</button></div>
+ return <div className="space-y-5 learning-data"><div className="data-section-header"><div><NavLink to="/admin" className="data-back"><ArrowLeft size={15}/>Content admin</NavLink><p className="data-eyebrow mt-3">APEX · ADMIN</p><h1 className="text-3xl font-bold mt-1">Learning data</h1><p className="muted mt-1">Student activity and learning outcomes</p></div><button className="data-secondary" onClick={refresh} disabled={loading}><RefreshCw size={17}/>Refresh</button></div>
  <div className="data-tabs" role="group" aria-label="Data engine views">{[['growth','Growth',ChartNoAxesCombined],['usage','Visits & logins',Clock],['learning','Study activity',ClipboardList],['outcomes','Learning outcomes',ChartNoAxesCombined],['summary','Overview',ChartNoAxesCombined],['questions','Question explorer',ClipboardList],['dataset','Reviewed dataset',Database],['ai-events','AI requests',BrainCircuit]].map(([id,title,Icon])=><button key={id} aria-pressed={tab===id} className={tab===id?'selected':''} onClick={()=>id!==tab&&changeTab(id)}><Icon size={17}/>{title}</button>)}</div>
  {tab!=='growth'&&tab!=='usage'&&tab!=='learning'&&tab!=='outcomes'&&<form className="panel data-filters" onSubmit={e=>{e.preventDefault();setOffset(0);setFilters({...form,search:form.search?.trim()||undefined});setEditor(null);setManual(false)}}><div className="data-filter-grid">
  {(tab==='questions'||tab==='dataset')&&<><Field label="Search"><input className="field" placeholder="Question, topic or tag" maxLength={120} value={form.search||''} onChange={e=>setForm(f=>({...f,search:e.target.value}))}/></Field><Filter label="Subject" name="subject" values={availableSubjects} form={form} setForm={setForm}/><Filter label="Source" name="source" values={tab==='dataset'?['daily','objective','revision','manual']:['daily','objective','revision']} form={form} setForm={setForm}/><Filter label="Difficulty" name="difficulty" values={tab==='dataset'?['easy','medium','hard']:['unrated','easy','medium','hard']} form={form} setForm={setForm}/></>}
@@ -120,57 +121,20 @@ export default function LearningData(){
 function Growth({data}) {
   const {registered,profiles,active,submissions,activationProxy:a,weeklyRetention}=data;
   const returned = point => [number(point.returned),number(point.eligible),percent(point.returned,point.eligible)];
-  const asOf = new Date(data.asOf).toLocaleString('en-GB',{timeZone:data.timezone,dateStyle:'medium',timeStyle:'short'});
   if (!data.trend) return <div className="panel">The growth report is being updated. Refresh in a moment.</div>;
   const {trend,comparison:c,sessions}=data;
-  const today=trend.at(-1);
   const week=trend.slice(7,14);
-  const total=key=>week.reduce((n,d)=>n+d[key],0);
-  const short=day=>new Date(day+'T12:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'Africa/Lagos'});
-  const max=Math.max(1,...week.flatMap(d=>[d.joined,d.students]));
   return <div className="space-y-5">
-    <section className="panel space-y-2">
-      <p className="data-eyebrow">Last 7 full days · {short(week[0].date)} – {short(week[6].date)}</p>
-      <h2 className="text-2xl font-bold">{c.previous ? c.returned+' of '+c.previous+' students came back to submit another assessment' : 'No students submitted assessments in the previous 7 days'}</h2>
-      <p className="muted">{c.previous ? 'We counted students who submitted in both weeks. ' : 'There is no return rate yet. '}The comparison week was {short(trend[0].date)} – {short(trend[6].date)}.</p>
-      {c.previous>0 && c.previous<10 && <p className="text-sm">Only {c.previous} in the earlier group. Wait for more students before judging the trend.</p>}
-    </section>
+    {data.weeks&&data.yesterday?<Trends data={data}/>:<p>Updating charts…</p>}
     <RetentionDetails/>
-    <div className="data-metrics-grid">
-      <Metric title="New students" value={c.newcomers} note="Accounts created"/>
-      <Metric title="Students who submitted" value={c.current} note={c.previous+' in the previous 7 days'}/>
-      <Metric title="Assessments submitted" value={total('daily')+total('practice')} note={total('daily')+' daily · '+total('practice')+' practice'}/>
-    </div>
+    <Activity/>
     <section className="panel space-y-3">
-      <h2 className="heading">What did new students do?</h2>
-      {c.newcomers ? <>
-        <p>Of {c.newcomers} who joined, <strong>{c.withProfile}</strong> have a valid profile now. <strong>{c.submitted}</strong> submitted an assessment by the end of the period.</p>
-        <p className="muted text-sm">Students who joined later had less time to try an assessment.</p>
-        {c.submitted<c.newcomers && <p><strong>What to check next</strong> · Watch a new student go from registration to their first assessment. Ask where they got stuck.</p>}
-      </> : <p>No new registrations during this period.</p>}
-    </section>
-    <section className="panel space-y-3">
-      <h2 className="heading">Day by day</h2>
-      <div className="flex gap-4 text-sm"><span><span className="text-blue-500">●</span> Joined</span><span><span className="text-teal-500">●</span> Students who submitted</span></div>
-      {week.map(d=><div key={d.date} className="flex items-center gap-3 text-sm">
-        <span className="w-16">{short(d.date)}</span>
-        <div className="flex-1 space-y-1">
-          {[d.joined,d.students].map((n,i)=><div key={i} className="flex items-center gap-2">
-            <div className="flex-1 rounded bg-slate-400/10"><div className={'h-2 rounded '+(i?'bg-teal-500':'bg-blue-500')} style={{width:(100*n/max)+'%'}}/></div>
-            <span className="w-8 text-right"><span className="sr-only">{i?'Submitted':'Joined'} </span>{n}</span>
-          </div>)}
-        </div>
-      </div>)}
-      <p className="text-sm muted">Each student counts once per day in each row. The weekly total counts each student once across all seven days.</p>
-      <p><strong>Today so far</strong> · {today.joined} joined · {today.students} submitted · {today.daily+today.practice} assessments</p>
-      <p className="text-sm muted">Updated {asOf} Lagos time. See Visits &amp; logins for optional sign-in statistics.</p>
-      <details><summary className="cursor-pointer">Daily assessment totals</summary>
-        <Table headers={['Day','Daily','Practice']} rows={week.map(d=>[short(d.date),d.daily,d.practice])}/>
-      </details>
+      <h2 className="heading">New students · {week[0].date} to {week[6].date}</h2>
+      <Bars items={[[ 'Joined',c.newcomers],['Have a valid profile now',c.withProfile],['Submitted by the end of the week',c.submitted]]}/>
     </section>
     <section className="panel space-y-2">
       <h2 className="heading">Study sessions in saved plans</h2>
-      <p>{sessions.completed} marked complete · {sessions.partial} partly done · {sessions.skipped} skipped · {sessions.scheduled} scheduled</p>
+      <Bars items={[[ 'Completed',sessions.completed],['Partly done',sessions.partial],['Skipped',sessions.skipped],['Scheduled',sessions.scheduled]]}/>
       <p className="muted text-sm">All saved plans, including future sessions. We don’t yet know when each session was completed.</p>
     </section>
     <details className="space-y-4">
@@ -235,6 +199,7 @@ function Usage({data}){
       </section>
       <section className="panel space-y-3">
         <h2 className="heading">When do students sign in?</h2>
+        <Bars items={hours.map(h=>[hour(h.hour)+' · logins',h.logins])}/>
         <p className="muted text-sm">Last 28 days, grouped by hour in Lagos. Each hour needs five different students to appear.</p>
         <Table headers={['Hour starting','Students','Sign-ins']} rows={hours.map(h=>[hour(h.hour),h.students,h.logins])} empty="No hour has enough students to show yet."/>
       </section>
@@ -265,7 +230,6 @@ function Learning({data}){
   const total=key=>attempts.reduce((n,row)=>n+row[key],0);
   const used=rows.filter(r=>Object.keys(r.actions).length);
   const ai=used.filter(r=>['chat','help','overview'].includes(r.feature));
-  const most=attempts.filter(a=>a.unfinished).sort((a,b)=>b.unfinished-a.unfinished)[0];
   return <div className="space-y-5">
     <section className="panel space-y-2">
       <p className="data-eyebrow">Last 28 days · Lagos time · From {data.from}</p>
@@ -285,7 +249,6 @@ function Learning({data}){
         <h2 className="heading">Where did students stop?</h2>
         <Table headers={['Assessment','Started','Submitted','Still unfinished after 24h']} rows={attempts.map(a=>[featureNames[a.feature],a.started,a.submitted,a.unfinished+' of '+a.mature])} empty="No starts or submissions recorded yet."/>
         <p className="text-sm muted">A first answer starts an attempt. Late submissions clear unfinished attempts. A submission can appear without a recorded start if the student began earlier or the first signal was missed.</p>
-        {most&&<p><strong>Check {featureNames[most.feature].toLowerCase()} first.</strong> It has {most.unfinished} unfinished attempts. Try resuming a saved attempt on a phone and check for submission errors.</p>}
       </section>
       <section className="panel space-y-2">
         <h2 className="heading">Study sessions due before today</h2>
@@ -293,7 +256,8 @@ function Learning({data}){
         <p className="muted text-sm">Based on current dates and statuses in saved plans since sharing began, within this period. Today and future dates are excluded. {sessions.rescheduled||0} rescheduling actions recorded.</p>
       </section>
       <section className="panel space-y-3">
-        <h2 className="heading">Which tools brought students back?</h2>
+        <h2 className="heading">Students using each tool</h2>
+        <Bars items={used.filter(r=>r.students).sort((a,b)=>b.students-a.students).map(r=>[featureNames[r.feature],r.students])}/>
         <Table headers={['Tool','Students','Used on 2+ days']} rows={used.map(r=>[featureNames[r.feature],r.students,r.repeat])}/>
         <p className="muted text-sm">Loading questions, automatic scheduling and failed requests alone don’t count as use.</p>
       </section>
@@ -329,7 +293,7 @@ function RetentionDetails(){
   const ready=report?.days===days&&report.events===events;
   return <section className="panel space-y-4">
     <button type="button" className="data-secondary" aria-expanded={open} onClick={()=>{setOpen(!open);setReport(null);}}>
-      {open?'Hide details':'See who returned and where students stopped'}
+      {open?'Hide details':'Retention and signup details'}
     </button>
     {open&&<>
       <div className="data-tabs" aria-label="Report period" role="group">
@@ -358,13 +322,13 @@ function ReturnBreakdown({data}){
     <p className="muted text-sm">Counts use saved daily and practice assessments. Students with an older account and no earlier saved attempts stay unclassified. A gap in submissions does not prove that someone stopped studying.</p>
     <h2 className="heading">Where did new students stop?</h2>
     <p>Registrations from {when(f)}. Each student had seven full days from signup. {f.waiting} more registrations are still within their first week as of the last midnight.</p>
+    <Bars items={[[ 'Joined',f.joined],['Completed setup',f.profile],['Then submitted',f.submitted]]}/>
     <Table headers={['First seven days','Students']} rows={[
       ['Joined',f.joined],['Saved a valid profile in sequence',f.profile],['Then submitted an assessment',f.submitted],
       ['No profile recorded in time',f.noProfile],['Profile saved but no submission in time',f.noSubmission],['Could not verify the order',f.unknown]
     ]}/>
     <p>Median time from signup to submission among {f.submitted} finishers · <strong>{median}</strong></p>
     {f.estimated>0&&<p className="muted text-sm">For {f.estimated} older profiles we estimated the first valid save from the profile creation time and current subject selection.</p>}
-    {(f.noProfile||f.noSubmission)?<p><strong>Next check</strong> · {f.noProfile>f.noSubmission?'Watch a new student choose a programme and save subjects.':f.noProfile===f.noSubmission?'Both steps have the same number of gaps. Watch one complete signup and assessment.':'Watch a student find and submit the first assessment after saving subjects.'}</p>:null}
     <details><summary className="cursor-pointer font-semibold">Weekly returns over four weeks</summary>
       <p className="text-sm muted">Each row compares seven days with the seven immediately before them.</p>
       <Table headers={['Week ending','Earlier students','Returned','Rate']} rows={weeks.map(w=>[w.to,w.previous,w.returned,percent(w.returned,w.previous)])}/>
@@ -397,13 +361,14 @@ function Outcomes({data}){
         <p>Scores appear once five students qualify. Students can opt in under Academic profile → Group score comparisons.</p>}
       <p className="muted text-sm">Students who volunteer and return for another test may differ from other students. Score changes alone cannot establish that APEX caused an improvement.</p>
     </section>
+    {s&&<section className="panel"><Bars max={100} unit="%" items={[['First score',s.before],['Later score',s.after]]}/></section>}
     {s&&<div className="data-metrics-grid">
       <Metric title="First score" value={s.before+'%'} note="Average for matched students"/>
       <Metric title="Later score" value={s.after+'%'} note="Same students, at least 72 hours later"/>
-      <Metric title="Change" value={points(s.change)} note="Percentage points"/>
+      <div className="panel space-y-2"><p className="muted">Change</p><Delta value={s.change} base={0} points/></div>
     </div>}
     <section className="panel space-y-3">
-      <h2 className="heading">What needs attention?</h2>
+      <h2 className="heading">Scores by topic</h2>
       <Table headers={['Topic','Students','First','Later','Change (points)','Reached 60% after starting below it']} rows={topics.map(t=>[
         t.subject+' · '+t.name,t.students,t.before+'%',t.after+'%',points(t.change),t.recovery?t.recovery.recovered+' of '+t.recovery.eligible:'—'
       ])} empty="No topic has five students with enough matched questions yet."/>
@@ -415,7 +380,6 @@ function Outcomes({data}){
         ['No academic profile',x.noProfile],['No eligible verified questions',x.noVerified],
         ['No matching follow-up after 72 hours',x.noFollowup],['Fewer than three matched pairs per topic',x.tooFew]
       ]}/>
-      {x.noFollowup>0&&<p>Offer a short follow-up on the same objective three days later, using different questions of similar difficulty.</p>}
       <details><summary className="cursor-pointer font-semibold">How scores are compared</summary>
         <p className="muted text-sm mt-2">We check saved daily assessments, practice and topic tests against the approved bank for each student’s current programme and subjects. The first eligible day for each skill sets the baseline within the past 90 complete days. Later questions must match the topic, subtopic, objective, difficulty and thinking skill. We exclude known repeats, flagged assistance and unverifiable items. Each topic needs three pairs. Each eligible topic counts equally for a student, and each student counts equally in the average.</p>
       </details>

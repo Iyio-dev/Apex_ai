@@ -224,3 +224,7 @@ PR #43 is live on Render and both Vercel projects. Verified production Study act
 ## Phase 2E
 
 Built on the Phase 2D branch. Passed 188 server tests, 3 client tests, 37 integration checks against isolated MongoDB and the production client build. Local Chromium verified opening and refreshing the empty report and widths of 360 and 1280 pixels. Integration fixtures tested the populated API, opt-in and withdrawal, score suppression and revoking a previously approved question. No production measurements or deployment.
+
+### 2026-12-29 — visual analytics before Phase 2F
+
+Reviewed the Growth, usage, study activity, retention and outcome flows. The old view buried today’s counts and separated logins. Tested the original and revised dashboards in Chromium against local MongoDB with 24 simulated students. Verified two signups, two shared logins, one submitter and two completions. A second scenario returned 10 of 15 students (66.7%, down 20.8 percentage points). Fixed narrow axis labels and desktop overflow. Verified 360 and 1280 px, switching graphs, revealing the ranking, refreshing and opening the other reports. Passed 190 server tests, 3 client tests, 37 isolated integration checks and the client build. No live student records used. Awaiting review on feature/visual-analytics. Leave PR #46 on hold.

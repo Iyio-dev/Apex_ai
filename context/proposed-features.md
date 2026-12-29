@@ -767,3 +767,7 @@ Completed on the review branch. Added the detailed Growth report for new student
 ### Phase 2E — academic improvement
 
 Completed on the review branch. Compare delayed, fresh and comparable topic tests separately from usage. Report score changes, low-score recovery, coverage and exclusions using aggregate admin access.
+
+### Visual analytics before Phase 2F (implemented on review branch)
+
+Review earlier reports with realistic student journeys. Put current counts, daily and weekly changes, retention charts and an admin-only ranking by assessment use first. Keep advice out of the reports. Phase 2F remains on hold.
