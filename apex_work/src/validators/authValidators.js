@@ -1,3 +1,4 @@
+import {attribution} from "../services/learningData/usage.js";
 import { z } from "zod";
 
 export const registerSchema = z.object({
@@ -19,6 +20,7 @@ export const registerSchema = z.object({
     .max(128, "Password cannot exceed 128 characters")
     .refine(value => Buffer.byteLength(value, "utf8") <= 72, "Password must fit within 72 UTF-8 bytes"),
 
+  usage: z.object({allowed:z.literal(true),tags:attribution}).strict().optional(),
   bio: z.string().trim().max(300, "Bio cannot exceed 300 characters").optional(),
 });
 

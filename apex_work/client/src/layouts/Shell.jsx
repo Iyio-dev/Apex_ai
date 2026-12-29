@@ -1,3 +1,4 @@
+import {useWorkspaceVisits} from '../features/Usage';
 import { BrandMark } from "../components/ui/BrandMark";
 import React, { useEffect, useState } from 'react';
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
@@ -20,6 +21,7 @@ const groups=[['WORKSPACE', [['/','Overview',LayoutDashboard],['/activity','Acti
 const mobileLinks=[groups[0][1][0],groups[0][1][2],groups[0][1][3],groups[0][1][1]];
 export function Shell(){
  const {theme,setTheme}=useTheme(),{user,logout}=useAuth();
+ useWorkspaceVisits(user);
  const [open,setOpen]=useState(false);const location=useLocation();
  useEffect(()=>setOpen(false),[location.pathname]);
  useEffect(()=>{if(!open)return;const close=e=>{if(e.key==='Escape')setOpen(false)};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close)},[open]);

@@ -26,7 +26,7 @@ export async function profileDetails(user) {
  const record=await profile(user);
  return record?{...record.toObject(),programmeId:profileProgramme(record)??null}:null;
 }
-export const saveProfile = async (user, data) => {
+export const saveProfile = async (user, data, onSaved) => {
  const previous=await profile(user);
  const selected=data.subjects??previous?.subjects;
  const programme=profileProgramme({programme:data.programme??previous?.programme});
@@ -40,7 +40,9 @@ export const saveProfile = async (user, data) => {
   strengths:coveredProfileTopics(records,data.strengths??(changedTrack?[]:previous?.strengths)??[]),
   weaknesses:coveredProfileTopics(records,data.weaknesses??(changedTrack?[]:previous?.weaknesses)??[])};
 
- return AcademicProfile.findOneAndUpdate({user},{$set:patch},{upsert:true,new:true,runValidators:true,setDefaultsOnInsert:true});
+ const saved=await AcademicProfile.findOneAndUpdate({user},{$set:patch},{upsert:true,new:true,runValidators:true,setDefaultsOnInsert:true});
+ onSaved?.(previous?'edit':'profile');
+ return saved;
 };
 export const previewSyllabuses = async (data) => {
  if(!profileProgramme(data))bad("Choose a supported programme");

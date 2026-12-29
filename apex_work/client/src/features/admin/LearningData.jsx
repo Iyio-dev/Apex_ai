@@ -1,6 +1,6 @@
 import React,{useEffect,useMemo,useState} from 'react';
 import {NavLink} from 'react-router-dom';
-import {Database,ChartNoAxesCombined,ClipboardList,BrainCircuit,CheckCircle2,RefreshCw,Download,Plus,Search,X,ArrowLeft,ChevronLeft,ChevronRight} from 'lucide-react';
+import {Clock,Database,ChartNoAxesCombined,ClipboardList,BrainCircuit,CheckCircle2,RefreshCw,Download,Plus,Search,X,ArrowLeft,ChevronLeft,ChevronRight} from 'lucide-react';
 import {api,errorText} from '../../api';
 import {useAuth} from '../../context/AuthContext';
 import {subjects} from '../../lib/format';
@@ -90,7 +90,7 @@ export default function LearningData(){
  const {user}=useAuth();
  const [tab,setTab]=useState('growth'),[form,setForm]=useState({}),[filters,setFilters]=useState({}),[offset,setOffset]=useState(0),[version,setVersion]=useState(0),[data,setData]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[editor,setEditor]=useState(null),[manual,setManual]=useState(false),[promoting,setPromoting]=useState(false);
  const admin=user?.role==='admin';
- const path=useMemo(()=>tab==="growth"?ROOT+"/growth":`${ROOT}/${tab==='summary'?'summary':tab==='questions'?'questions':tab==='dataset'?'dataset':'ai-events'}?${queryString({...filters,...(tab==='summary'?{}:{offset,limit:PAGE})})}`,[tab,filters,offset]);
+ const path=useMemo(()=>["growth","usage"].includes(tab)?ROOT+"/"+tab:`${ROOT}/${tab==='summary'?'summary':tab==='questions'?'questions':tab==='dataset'?'dataset':'ai-events'}?${queryString({...filters,...(tab==='summary'?{}:{offset,limit:PAGE})})}`,[tab,filters,offset]);
  useEffect(()=>{if(!admin)return;let active=true;setLoading(true);setError('');setData(null);api(path).then(result=>{if(active)setData(result)}).catch(e=>{if(active)setError(errorText(e))}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[path,version,admin]);
  const changeTab=next=>{setTab(next);setForm({});setFilters({});setOffset(0);setEditor(null);setManual(false);setData(null);};
  const refresh=()=>setVersion(v=>v+1);
@@ -99,8 +99,8 @@ export default function LearningData(){
  if(!admin)return <section className="panel"><h2 className="heading">Administrator access required</h2><p className="muted">Sign in with an administrator account to view learning data.</p><NavLink className="data-secondary mt-4" to="/admin">Back to content admin</NavLink></section>;
  const rows=data?.results||[];
  return <div className="space-y-5 learning-data"><div className="data-section-header"><div><NavLink to="/admin" className="data-back"><ArrowLeft size={15}/>Content admin</NavLink><p className="data-eyebrow mt-3">APEX · ADMIN</p><h1 className="text-3xl font-bold mt-1">Learning data</h1><p className="muted mt-1">See who comes back to study, then review content and AI requests.</p></div><button className="data-secondary" onClick={refresh} disabled={loading}><RefreshCw size={17}/>Refresh</button></div>
- <div className="data-tabs" role="group" aria-label="Data engine views">{[['growth','Growth',ChartNoAxesCombined],['summary','Overview',ChartNoAxesCombined],['questions','Question explorer',ClipboardList],['dataset','Reviewed dataset',Database],['ai-events','AI requests',BrainCircuit]].map(([id,title,Icon])=><button key={id} aria-pressed={tab===id} className={tab===id?'selected':''} onClick={()=>id!==tab&&changeTab(id)}><Icon size={17}/>{title}</button>)}</div>
- {tab!=='growth'&&<form className="panel data-filters" onSubmit={e=>{e.preventDefault();setOffset(0);setFilters({...form,search:form.search?.trim()||undefined});setEditor(null);setManual(false)}}><div className="data-filter-grid">
+ <div className="data-tabs" role="group" aria-label="Data engine views">{[['growth','Growth',ChartNoAxesCombined],['usage','Visits & logins',Clock],['summary','Overview',ChartNoAxesCombined],['questions','Question explorer',ClipboardList],['dataset','Reviewed dataset',Database],['ai-events','AI requests',BrainCircuit]].map(([id,title,Icon])=><button key={id} aria-pressed={tab===id} className={tab===id?'selected':''} onClick={()=>id!==tab&&changeTab(id)}><Icon size={17}/>{title}</button>)}</div>
+ {tab!=='growth'&&tab!=='usage'&&<form className="panel data-filters" onSubmit={e=>{e.preventDefault();setOffset(0);setFilters({...form,search:form.search?.trim()||undefined});setEditor(null);setManual(false)}}><div className="data-filter-grid">
  {(tab==='questions'||tab==='dataset')&&<><Field label="Search"><input className="field" placeholder="Question, topic or tag" maxLength={120} value={form.search||''} onChange={e=>setForm(f=>({...f,search:e.target.value}))}/></Field><Filter label="Subject" name="subject" values={availableSubjects} form={form} setForm={setForm}/><Filter label="Source" name="source" values={tab==='dataset'?['daily','objective','revision','manual']:['daily','objective','revision']} form={form} setForm={setForm}/><Filter label="Difficulty" name="difficulty" values={tab==='dataset'?['easy','medium','hard']:['unrated','easy','medium','hard']} form={form} setForm={setForm}/></>}
  {tab==='dataset'&&<Field label="Review status"><select className="field" value={form.status||'approved'} onChange={e=>setForm(f=>({...f,status:e.target.value}))}><option value="approved">Approved only</option><option value="pending">Pending copies</option><option value="rejected">Rejected copies</option><option value="all">All curated copies</option></select></Field>}
  {tab==='questions'&&<><Filter label="Review status" name="review" values={['pending','approved','rejected']} form={form} setForm={setForm}/><Filter label="Assessment status" name="state" values={['ready','submitted','generating','cancelled']} form={form} setForm={setForm}/><Filter label="Outcome" name="outcome" values={['correct','incorrect','unanswered']} form={form} setForm={setForm}/></>}
@@ -113,7 +113,7 @@ export default function LearningData(){
  {tab==='ai-events'&&<p className="muted text-sm">Operational metadata is retained for 90 days. Logs exclude prompts, responses, credentials and student IDs. Token counts may be missing.</p>}
  {editor&&<Editor key={editor.key} row={editor} onClose={()=>setEditor(null)} onSaved={saved}/>}{manual&&<Editor key="manual" manual onClose={()=>setManual(false)} onSaved={saved}/>}
  {error&&<div className="panel data-error" role="alert">{error} <button className="data-secondary ml-2" onClick={refresh}>Retry</button></div>}
- {loading?<ApexLoader message="Loading learning data"/>:data&&tab==='growth'?<Growth data={data}/>:data&&tab==='summary'?<Summary data={data}/>:data&&tab==='ai-events'?<section className="panel"><Table headers={['Time','Provider / model','Feature','Outcome','Requests','Duration','Reported tokens','Diagnostic']} rows={rows.map(r=>[date(r.createdAt),<span>{r.provider}<small className="block muted">{r.model}</small></span>,label(r.feature),<Tag value={r.outcome}/>,number(r.requests),`${r.durationMs} ms`,`${number(r.inputTokens)} / ${number(r.outputTokens)}`,r.errorCode||r.validationReason||'—'])}/><Pager {...{pagination:data.pagination,offset,setOffset,busy:loading}}/></section>:data&&<div className="space-y-3">{!rows.length&&<div className="panel muted">No results match these filters.</div>}{rows.map(r=><QuestionCard key={r.key} row={r} dataset={tab==='dataset'} onReview={row=>{setEditor(row);setManual(false);window.scrollTo({top:0,behavior:'smooth'})}} onPromote={promote}/>)}<Pager {...{pagination:data.pagination,offset,setOffset,busy:loading}}/></div>}
+ {loading?<ApexLoader message="Loading learning data"/>:data&&tab==='usage'?<Usage data={data}/>:data&&tab==='growth'?<Growth data={data}/>:data&&tab==='summary'?<Summary data={data}/>:data&&tab==='ai-events'?<section className="panel"><Table headers={['Time','Provider / model','Feature','Outcome','Requests','Duration','Reported tokens','Diagnostic']} rows={rows.map(r=>[date(r.createdAt),<span>{r.provider}<small className="block muted">{r.model}</small></span>,label(r.feature),<Tag value={r.outcome}/>,number(r.requests),`${r.durationMs} ms`,`${number(r.inputTokens)} / ${number(r.outputTokens)}`,r.errorCode||r.validationReason||'—'])}/><Pager {...{pagination:data.pagination,offset,setOffset,busy:loading}}/></section>:data&&<div className="space-y-3">{!rows.length&&<div className="panel muted">No results match these filters.</div>}{rows.map(r=><QuestionCard key={r.key} row={r} dataset={tab==='dataset'} onReview={row=>{setEditor(row);setManual(false);window.scrollTo({top:0,behavior:'smooth'})}} onPromote={promote}/>)}<Pager {...{pagination:data.pagination,offset,setOffset,busy:loading}}/></div>}
  </div>
 }
 
@@ -162,7 +162,7 @@ function Growth({data}) {
       </div>)}
       <p className="text-sm muted">Each student counts once per day in each row. The weekly total counts each student once across all seven days.</p>
       <p><strong>Today so far</strong> · {today.joined} joined · {today.students} submitted · {today.daily+today.practice} assessments</p>
-      <p className="text-sm muted">Updated {asOf} Lagos time. Login times are not tracked yet.</p>
+      <p className="text-sm muted">Updated {asOf} Lagos time. See Visits &amp; logins for optional sign-in statistics.</p>
       <details><summary className="cursor-pointer">Daily assessment totals</summary>
         <Table headers={['Day','Daily','Practice']} rows={week.map(d=>[short(d.date),d.daily,d.practice])}/>
       </details>
@@ -201,5 +201,53 @@ function Growth({data}) {
       {data.limitations.map(line=><p className="muted" key={line}>{line}</p>)}
     </section>
     </details>
+  </div>;
+}
+
+function Usage({data}){
+  const {days,totals:t,hours,breakdowns}=data;
+  const today=days.at(-1);
+  const first=days.find(d=>Object.keys(d).length>1);
+  const [expanded,setExpanded]=useState(false);
+  const rows=days.filter(d=>first && d.day>=first.day).slice(expanded?-28:-7).reverse();
+  const short=date=>new Date(date+'T12:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'Africa/Lagos'});
+  const hour=h=>String(h).padStart(2,'0')+':00';
+  const events=key=>t[key]?.events||0;
+  return <div className="space-y-5">
+    <section className="panel space-y-2">
+      <p className="data-eyebrow">Optional activity · Lagos time</p>
+      <h2 className="heading">Who opened APEX today?</h2>
+      <p>Only students who chose to share activity are included. A student can open APEX without signing in again.</p>
+      <p className="muted text-sm">{first?'First recorded activity in this 28-day window was on '+short(first.day)+'. Today is still in progress.':'No shared activity in the last 28 days. Earlier login times cannot be recovered.'}</p>
+      {!!data.droppedSinceRestart && <p role="alert">Some counts may be incomplete. This server dropped {data.droppedSinceRestart} events since restarting.</p>}
+    </section>
+    {first && <>
+      <div className="data-metrics-grid">
+        <Metric title="Opened today" value={today.opened||0} note="Distinct students"/>
+        <Metric title="Signed in today" value={today.signedIn||0} note={(today.login||0)+' successful sign-ins'}/>
+        <Metric title="Workspace visits" value={today.workspace||0} note="Another visit starts after 30 minutes away"/>
+      </div>
+      <section className="panel space-y-3">
+        <h2 className="heading">Daily activity</h2>
+        <Table headers={['Date','Students who opened','Students who signed in','Sign-ins','Visits']} rows={rows.map(d=>[short(d.day),d.opened||0,d.signedIn||0,d.login||0,d.workspace||0])}/>
+        {first.day<days[21].day&&<button className="data-secondary" onClick={()=>setExpanded(!expanded)}>{expanded?'Show last week':'Show up to 28 days'}</button>}
+      </section>
+      <section className="panel space-y-3">
+        <h2 className="heading">When do students sign in?</h2>
+        <p className="muted text-sm">Last 28 days, grouped by hour in Lagos. Each hour needs five different students to appear.</p>
+        <Table headers={['Hour starting','Students','Sign-ins']} rows={hours.map(h=>[hour(h.hour),h.students,h.logins])} empty="No hour has enough students to show yet."/>
+      </section>
+      <section className="panel space-y-3">
+        <h2 className="heading">Activity over 28 days</h2>
+        <p>{t.workspace?.repeat||0} of {t.workspace?.students||0} students opened the workspace more than once. Multiple visits can happen on one day.</p>
+        <Table headers={['Action','Students','Times']} rows={Object.entries({registered:'Joined',login:'Signed in',logout:'Signed out',workspace:'Opened workspace',profile:'Created profile',edit:'Edited profile'}).map(([key,name])=>[name,t[key]?.students||0,events(key)])}/>
+      </section>
+      <section className="panel space-y-3">
+        <h2 className="heading">Where visits came from</h2>
+        <p>{events('visit')} public visits · {events('download')} visits with an Android download click</p>
+        <p className="muted text-sm">Public visits use a separate browser choice. Clicks cannot confirm installs. Only groups with at least five events appear. Visits and signups are counted independently.</p>
+        <Table headers={['Group','Label','Action','Count']} rows={breakdowns.map(x=>[x.field,x.name,x.kind==='visit'?'Visits':'Signups',x.events])} empty="No groups have enough events yet."/>
+      </section>
+    </>}
   </div>;
 }
