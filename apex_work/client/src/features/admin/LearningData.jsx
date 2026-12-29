@@ -1,4 +1,4 @@
-import {Trends,Activity,Bars,Delta} from './Trends';
+import {Trends,Activity,Bars,Delta,TrafficTrend} from './Trends';
 import React,{useEffect,useMemo,useState} from 'react';
 import {NavLink} from 'react-router-dom';
 import {Clock,Database,ChartNoAxesCombined,ClipboardList,BrainCircuit,CheckCircle2,RefreshCw,Download,Plus,Search,X,ArrowLeft,ChevronLeft,ChevronRight} from 'lucide-react';
@@ -190,16 +190,13 @@ function Usage({data}){
       <p className="data-eyebrow">Today · {short(today.day)} · Lagos time</p>
       <h2 className="heading">Visits &amp; logins</h2>
       {current?<>
-        <div className="data-metrics-grid">
-          <Metric title="Page loads" value={current.loads} note="Includes refreshes"/>
-          <Metric title="Student logins" value={current.students} note="Includes repeat logins"/>
-          <Metric title="Staff logins" value={current.staff} note="Admins and editors"/>
-          <Metric title="All logins" value={current.students+current.staff} note="Successful sign-ins only"/>
-        </div>
+        <TrafficTrend days={traffic.days}/>
         <p className="muted text-sm">Page loads count visible opens and refreshes by signed-out visitors and students. Signed-in staff are excluded. They do not measure unique people. Blocked requests and older apps can be missed. Returning with a saved session does not count as a new login.</p>
         <p className="text-sm">Counts started {new Date(traffic.startedAt).toLocaleString('en-GB',{timeZone:'Africa/Lagos',dateStyle:'medium',timeStyle:'short'})} Lagos time. The first day is partial.</p>
         {traffic.dropped>0&&<p role="alert">Some counter updates failed since the last restart.</p>}
+        <details><summary className="cursor-pointer">Daily totals · up to 28 days</summary>
         <Table headers={['Day','Page loads','Student logins','Staff logins']} rows={recorded.map(d=>[short(d.day)+(d.partial?' *':''),d.loads,d.students,d.staff])}/>
+        </details>
       </>:<p role="alert">Daily counters unavailable. Refresh to retry.</p>}
     </section>
     <section className="panel space-y-2">

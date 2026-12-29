@@ -232,3 +232,7 @@ Reviewed the Growth, usage, study activity, retention and outcome flows. The old
 ### 2026-12-29 — visits and login accuracy
 
 Verified the production alias and checked aggregate Atlas records read-only. Opt-in coverage explains why the event feed could be empty despite account activity. Traced authentication, browser consent, workspace and both admin views. Added isolated anonymous counters and a direct tab link on fix/accurate-visit-counts. No production writes. Passed 190 server tests, 3 client tests, 39 MongoDB integration checks and the production build. Local Chromium verified two public loads, no additional signed-in admin or tab counts, direct navigation and refresh at 360 and 1280 px. Deployment and production observation remain pending.
+
+### 2026-12-29 — Phase 2F weekly charts
+
+PR #48 is live. Checked the anonymous production counter read-only. Traced Growth, retention, saved attempts and traffic coverage. Added frequency and traffic charts on feature/weekly-student-trends without the recommendation branch. Passed 191 server tests, 3 client tests, 39 local MongoDB integration checks and production build. Chromium at 360 and 1280 px checked six synthetic accounts, chart selection, return groups, 77 to 28 student logins, refresh and partial launch history. Awaiting review.

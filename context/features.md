@@ -210,3 +210,7 @@ Growth includes same-time daily comparisons, weekly metric cards, selectable two
 ### Visit and login accuracy — review branch
 
 /admin/data?tab=usage opens Visits & logins. Daily page loads, student logins, staff logins and combined successful logins are separate from optional shared visits and distinct signed-in students. Growth reads the same daily student login totals.
+
+### Phase 2F — weekly activity
+
+Growth compares students practising on one day versus multiple days and shows how many completed at least three daily or practice assessments across two or more days. Select a card to see four weekly totals. Expand Weekly retention to see first recorded submissions, consecutive weeks and returns after a gap. Visits & logins has a selectable daily chart for each counter.

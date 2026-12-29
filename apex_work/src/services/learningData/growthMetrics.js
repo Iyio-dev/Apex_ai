@@ -69,7 +69,8 @@ export async function calculateGrowth(rows, now = new Date()) {
   }));
   const yesterday={joined:0,students:0,assessments:0};
   const weeks=Array.from({length:4},(_,i)=>({
-    end:label(today-1-(3-i)*7),previous:0,returned:0
+    end:label(today-1-(3-i)*7),previous:0,returned:0,
+    once:0,repeat:0,first:0,back:0,missed:0,consistent:0
   }));
   const sessions = { completed:0, partial:0, skipped:0, scheduled:0 };
   const comparison = { previous:0, current:0, returned:0, newcomers:0, withProfile:0, submitted:0 };
@@ -96,10 +97,12 @@ export async function calculateGrowth(rows, now = new Date()) {
     const valid = validSubjectCount(profile?.subjects) && profileProgramme(profile);
     if (valid) profiles++;
     const days = new Map();
+    let earliest=Infinity;
     for (const kind of ['daily','practice']) {
       for (const bucket of row[kind]) {
         submissions[kind] += bucket.count;
         const first = dayNumber(bucket.first);
+        earliest=Math.min(earliest,first);
         if (firstSubmission === null || first < firstSubmission) firstSubmission = first;
         if (bucket._id === null) continue;
         const day = Date.parse(bucket._id) / DAY;
@@ -115,14 +118,32 @@ export async function calculateGrowth(rows, now = new Date()) {
       if (point) point.students++;
     }
     if(yesterdayCount){yesterday.students++;yesterday.assessments+=yesterdayCount;}
-    const periods=new Set(dates.filter(d=>d<today).map(d=>Math.floor((today-1-d)/7)));
+    // Index 0 is the latest complete week. The fifth week supplies the oldest baseline.
+    const periods=Array.from({length:5},()=>({days:0,attempts:0}));
+    for(const [day,count] of days){
+      const period=periods[Math.floor((today-1-day)/7)];
+      if(!period)continue;
+      period.days++;
+      period.attempts+=count;
+    }
     weeks.forEach((w,i)=>{
-      if(!periods.has(4-i))return;
-      w.previous++;
-      if(periods.has(3-i))w.returned++;
+      const index=3-i;
+      const period=periods[index];
+      const prior=periods[index+1].days>0;
+      if(prior)w.previous++;
+      if(!period.days){
+        if(prior)w.missed++;
+        return;
+      }
+      if(period.days===1)w.once++;
+      else w.repeat++;
+      if(period.days>=2 && period.attempts>=3)w.consistent++;
+      if(prior)w.returned++;
+      else if(earliest>=today-7*(index+1))w.first++;
+      else w.back++;
     });
-    const current = dates.some(d=>d>=today-7 && d<today);
-    const previous = dates.some(d=>d>=today-14 && d<today-7);
+    const current=periods[0].days>0;
+    const previous=periods[1].days>0;
     if (previous) comparison.previous++;
     if (current) comparison.current++;
     if (previous && current) comparison.returned++;
