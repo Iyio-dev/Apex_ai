@@ -57,3 +57,25 @@ export function ChatRating({response}){
     {[true,false].map(value=><button type="button" className="underline" key={String(value)} disabled={state==='saving'} onClick={()=>vote(value)}>{value?'Yes':'No'}</button>)}
   </div>;
 }
+
+export function OutcomeChoice(){
+  const {user,setUser}=useAuth();
+  const [busy,setBusy]=useState(false);
+  const [message,setMessage]=useState('');
+  if(user?.role!=='student')return null;
+  async function change(){
+    setBusy(true);
+    try{
+      const {enabled}=await api('/usage/outcomes',{method:'PUT',body:{enabled:!user.outcomesEnabled}});
+      setUser(old=>({...old,outcomesEnabled:enabled}));
+      setMessage(enabled?'Future results can now count toward group scores.':'Your results are excluded from future reports.');
+    }catch{setMessage('Could not confirm your choice. Please try again.');}
+    finally{setBusy(false);}
+  }
+  return <section className="panel max-w-3xl mt-4 space-y-2">
+    <h2 className="heading">Group score comparisons · {user.outcomesEnabled?'On':'Off'}</h2>
+    <p className="muted text-sm">Optional. Let APEX compare results you submit from now on with later attempts on similar questions. Admins see scores only for groups of five or more. Turning this off keeps your study records and removes your results from future comparisons.</p>
+    <button type="button" className="btn" disabled={busy} onClick={change}>{user.outcomesEnabled?'Stop sharing results':'Include my future results'}</button>
+    <p role="status">{message}</p>
+  </section>;
+}

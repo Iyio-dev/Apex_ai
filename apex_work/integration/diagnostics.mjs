@@ -208,6 +208,37 @@ test("topic tests with isolated approved questions", async (t) => {
   const compared = await call(second + "/submit", "POST", { revision: 1 });
   assert.deepEqual(compared.previous, { comparable: true, score: 2, total: 3 });
   assert.equal(compared.score, 3);
+  const apiRoot='http://127.0.0.1:'+server.address().port+'/api/v1';
+  const admin=await User.create({name:'QA Admin',email:'admin@example.invalid',password:randomUUID(),role:'admin'});
+  const key=jwt.sign({id:admin.id,version:0},process.env.JWT_SECRET);
+  const report=async(auth=key)=>fetch(apiRoot+'/admin/learning-data/outcomes',{headers:{Authorization:'Bearer '+auth}});
+  const opt=enabled=>fetch(apiRoot+'/usage/outcomes',{method:'PUT',body:JSON.stringify({enabled}),
+    headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'}});
+  assert.equal((await report(token)).status,403);
+  assert.equal((await (await report()).json()).data.participants,0);
+  assert.equal((await opt(true)).status,200);
+  const originals=await HybridSet.find({user:user._id,'attempt.state':'submitted'}).select('+attempt +items').sort({sequence:1}).lean();
+  const since=new Date(Date.now()-10*86400000);
+  const extras=[];
+  for(let n=0;n<5;n++){
+    const student=await User.create({name:'Student',password:randomUUID(),email:randomUUID()+'@example.invalid',outcomesSince:since});
+    extras.push(student._id);
+    await AcademicProfile.create({user:student._id,subjects:['Physics','Chemistry','Mathematics']});
+    for(const [index,original] of originals.entries()){
+      const copy={...original,user:student._id,requestId:randomUUID(),attempt:{...original.attempt,submittedAt:new Date(+since+(index?6:1)*86400000)}};
+      delete copy._id;
+      await HybridSet.collection.insertOne(copy);
+    }
+  }
+  const outcomes=(await (await report()).json()).data;
+  assert.equal(outcomes.matched,5);
+  assert.equal(outcomes.scores.before,66.7);
+  assert.equal(outcomes.scores.after,100);
+  assert.equal(outcomes.topics[0].name,'Sound');
+  assert.ok(!JSON.stringify(outcomes).includes('Private explanation'));
+  assert.ok(!JSON.stringify(outcomes).includes(String(extras[0])));
+  assert.equal((await opt(false)).status,200);
+  assert.equal((await (await report()).json()).data.participants,5);
   const fresh = await start({ ...data, requestId: randomUUID() });
   assert(
     !fresh.questions.some((q) =>
@@ -226,6 +257,10 @@ test("topic tests with isolated approved questions", async (t) => {
     );
   };
   await revoke(first.questions[0]);
+  const afterRevocation=(await (await report()).json()).data;
+  assert.equal(afterRevocation.matched,0);
+  assert.equal(afterRevocation.scores,null);
+  await HybridSet.deleteMany({user:{$in:extras}});
   const historical = await call(path);
   assert.equal(historical.score, 2);
   assert.equal((await call(second)).previous.comparable, false);

@@ -96,6 +96,21 @@ export function summarizeTopic(topic, events, now = Date.now()) {
 
 export async function sharedEvidence(user, topicId) {
   if (!evidenceEnabled()) throw new AppError("Learning evidence is unavailable.",404);
+  const {programme,profile,buckets}=await evidenceRows(user,topicId);
+  const plans=await StudyPlan.find({user,...programmeRecords(profile)}).select("activities.topic activities.subject activities.date activities.actualMinutes").lean();
+  const today=dateKey(), start=new Date(Date.parse(today)-6*day).toISOString().slice(0,10);
+  let minutes=0;
+  for(const plan of plans) for(const a of plan.activities||[]){
+    const bucket=buckets.get(String(a.topic));
+    if(!bucket || bucket.subject!==a.subject || !a.date || !(a.actualMinutes>0))continue;
+    const when=dateKey(a.date);
+    if(when>=start && when<=today)minutes+=a.actualMinutes;
+  }
+  return {programme,minutes,diagnostics:diagnosticsEnabled(),topics:[...buckets.values()].map(t=>summarizeTopic(t,t.rows))};
+}
+
+// Internal only. Consumers must reduce these rows before returning any results.
+export async function evidenceRows(user,topicId) {
   const {profile,records,topics}=await studentScope(user);
   if (!profile) throw new AppError("Complete your academic profile first.",400);
   if (topicId!==undefined) requireTopic({topics},id.parse(topicId));
@@ -170,14 +185,5 @@ export async function sharedEvidence(user, topicId) {
     });
   }
   for await(const p of AIPractice.find(filter).select("assisted mode subject submittedAt questions.bankId questions.bankDigest questions.topicId questions.subject questions.text questions.options questions.correctIndex answers").lean().cursor()) embedded(p.mode==="revision"?"revision":"objective",p,p.questions||[]);
-  const plans=await StudyPlan.find({user,...programmeRecords(profile)}).select("activities.topic activities.subject activities.date activities.actualMinutes").lean();
-  const today=dateKey(), start=new Date(Date.parse(today)-6*day).toISOString().slice(0,10);
-  let minutes=0;
-  for(const plan of plans) for(const a of plan.activities||[]){
-    const bucket=buckets.get(String(a.topic));
-    if(!bucket || bucket.subject!==a.subject || !a.date || !(a.actualMinutes>0))continue;
-    const when=dateKey(a.date);
-    if(when>=start && when<=today)minutes+=a.actualMinutes;
-  }
-  return {programme,minutes,diagnostics:diagnosticsEnabled(),topics:[...buckets.values()].map(t=>summarizeTopic(t,t.rows))};
+  return {programme,profile,buckets};
 }
