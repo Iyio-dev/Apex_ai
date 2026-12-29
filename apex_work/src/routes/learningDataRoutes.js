@@ -1,3 +1,4 @@
+import {weeklyInsights} from '../services/learningData/insights.js';
 import {outcomesReport} from '../services/learningData/outcomes.js';
 import {retention,eventGroups,retentionQuery} from '../services/learningData/retention.js';
 import {learningReport} from '../services/learningData/learningReport.js';
@@ -27,6 +28,7 @@ router.get('/event-groups',handle(req=>eventGroups(checked(retentionQuery,req.qu
 router.get('/outcomes',handle(()=>outcomesReport()));
 router.get('/learning',handle(()=>learningReport()));
 router.get('/usage',handle(()=>usageReport()));
+router.get('/insights',handle(()=>weeklyInsights()));
 router.get('/growth',handle(()=>growthSummary()));
 router.get('/summary',handle(req=>service.summary(checked(summaryQuery,req.query))));
 router.get('/questions',handle(req=>service.listCorpus(checked(corpusQuery,req.query))));

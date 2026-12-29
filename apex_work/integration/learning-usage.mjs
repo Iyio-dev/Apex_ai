@@ -134,13 +134,25 @@ test('optional learning events on isolated local MongoDB',async t=>{
   }
   const report=await payload(await engine('/retention?days=7'));
   assert.equal(report.current.returned,5);
+  for(const actor of [learner,editor])assert.equal((await engine('/insights',actor)).status,403);
+  for(let i=0;i<6;i++)await saveEvents(users[0],[['daily','submissionFailed']],randomUUID(),at);
+  const brief=await payload(await engine('/insights'));
+  assert.match(brief.facts.join(' '),/5 of 5 from the previous week returned/);
+  assert.match(brief.facts.join(' '),/Daily assessment/);
+  assert.ok(!brief.actions.some(a=>a.owner==='Engineering'));
+  for(const user of users.slice(1))await saveEvents(user,[['daily','submissionFailed']],randomUUID(),at);
+  const updated=await payload(await engine('/insights'));
+  assert.match(updated.actions[0].why,/5 students had trouble submitting/);
+  assert.ok(!JSON.stringify(brief).includes(users[0].id));
   assert.equal(report.funnel.submitted,5);
   assert.equal(report.funnel.medianMinutes,1);
   const groups=await payload(await engine('/event-groups?days=28'));
-  assert.equal(groups.events[0].programme,'jamb_waec');
-  assert.equal(groups.events[0].students,5);
+  const submissions=groups.events.find(e=>e.action==='submitted');
+  assert.equal(submissions.programme,'jamb_waec');
+  assert.equal(submissions.students,5);
   assert.ok(!JSON.stringify(groups).includes(users[0].id));
   await User.deleteOne({_id:users[0]._id});
+  assert.doesNotMatch((await payload(await engine('/insights'))).facts.join(' '),/Daily assessment/);
   assert.deepEqual((await payload(await engine('/event-groups'))).events,[]);
  });
 });

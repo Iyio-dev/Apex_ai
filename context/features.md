@@ -202,3 +202,7 @@ Learning data → Growth → See who returned and where students stopped compare
 ## Learning outcomes
 
 Learning data → Learning outcomes compares first and later scores using matched, verified questions. Academic profile → Group score comparisons controls participation separately from optional activity logs. The report shows exclusions, topic changes and how many students crossed 60% after starting below it.
+
+### Phase 2F — review branch
+
+Growth → Weekly growth insights gives admins up to three suggested actions, supporting counts, owners and a review date. It combines completed Lagos weeks, first-week setup, voluntary tool use, errors, ratings and the separate 30-day score comparison. See [the review guide](founder-dashboard.md).

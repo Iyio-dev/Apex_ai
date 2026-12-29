@@ -150,3 +150,12 @@ Open Learning data → Learning outcomes. The admin-only GET /api/v1/admin/learn
 4. Review the exclusion counts before interpreting direction. If too few learners have follow-ups, offer another test with new questions after three days. If verified coverage is low, review approved bank inventory and objective labels first. Historical results can change when questions are revoked or a student's current subjects change.
 
 Run the diagnostics integration suite against a disposable MongoDB instance. Score summaries are computed in groups of four participants with a 500-participant limit and a time check between batches. An oversized or slow report fails instead of presenting a partial sample. Move to a background aggregation before scaling beyond these limits.
+
+## Phase 2F review guide
+
+In Growth, open **Weekly growth insights → Show actions**. The admin-only GET /api/v1/admin/learning-data/insights calculates a fresh report on demand. Review it seven days later for a non-overlapping comparison. Nothing is sent to students. Suggested roles do not assign tasks.
+
+- Use the last seven complete Lagos days for registrations and submissions. Compare registrations with the seven days before that. The earlier group has had a full 168 hours per person to complete setup and submit. Uncertain records stay outside both drop-off counts.
+- Investigate submission errors first, then other request failures. Next, test the larger first-week drop-off (profile setup wins a tie), missed returns, no signups, then unhelpful feedback. Show at most three actions. These are investigation priorities, not proven causes. Check the suggested measure next week and allow another week for new signups to mature.
+- The brief shows the largest qualifying group per shared signal. Count distinct consenting students by tool and signal, with at least five per group. Repeated failures by one student count once. A student can give both kinds of rating. Days with actual use determine repeat use. If the process has dropped events since restart, pause these suggestions. Missing data does not imply zero failures.
+- The separate 30-day score comparison follows Phase 2E rules. It cannot establish learning caused by APEX. Billing totals are unavailable. A failed source leaves a visible gap and other sources remain usable. If all fail, retry the report.
