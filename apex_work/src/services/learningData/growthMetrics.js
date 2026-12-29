@@ -1,3 +1,4 @@
+import StudyPlan from '../../models/StudyPlan.js';
 import User from '../../models/User.js';
 import AcademicProfile from '../../models/AcademicProfile.js';
 import Assessment from '../../models/Assessment.js';
@@ -45,15 +46,28 @@ export async function growthSummary(now = new Date()) {
       from:AcademicProfile.collection.name, localField:'_id', foreignField:'user',
       pipeline:[{ $project:{ _id:0, subjects:1, programme:1 } },{ $limit:1 }], as:'profiles'
     } },
+    { $lookup: {
+      from:StudyPlan.collection.name, localField:'_id', foreignField:'user', as:'sessions',
+      pipeline:[
+        { $unwind:'$activities' },
+        { $group:{ _id:'$activities.status', count:{ $sum:1 } } }
+      ]
+    } },
     submissions(Assessment,'daily',now,recent),
     submissions(AIPractice,'practice',now,recent),
-    { $project:{ _id:0, createdAt:1, profiles:1, daily:1, practice:1 } }
+    { $project:{ _id:0, createdAt:1, profiles:1, sessions:1, daily:1, practice:1 } }
   ]).option({ maxTimeMS:10000 }).cursor({ batchSize:100 });
   return calculateGrowth(rows,now);
 }
 
 export async function calculateGrowth(rows, now = new Date()) {
   const today = dayNumber(now), start = monday(today);
+  // Compare complete Lagos days. Keep the partial day out of both periods.
+  const trend = Array.from({length:15},(_,i)=>({
+    date:label(today-14+i), joined:0, students:0, daily:0, practice:0
+  }));
+  const sessions = { completed:0, partial:0, skipped:0, scheduled:0 };
+  const comparison = { previous:0, current:0, returned:0, newcomers:0, withProfile:0, submitted:0 };
   const active = { daily:0, weekly:0, monthly:0 };
   const submissions = { daily:0, practice:0 };
   const retention = [1,7,30].map(day => ({ day, eligible:0, returned:0 }));
@@ -64,6 +78,11 @@ export async function calculateGrowth(rows, now = new Date()) {
   for await (const row of rows) {
     const joined = dayNumber(row.createdAt);
     registered++;
+    const signup = trend[joined-today+14];
+    if (signup) signup.joined++;
+    for (const session of row.sessions || []) {
+      if (Object.hasOwn(sessions,session._id)) sessions[session._id] += session.count;
+    }
     if (firstRegistration === null || joined < firstRegistration) firstRegistration = joined;
     if (joined >= today-6) newLast7Days++;
     const profile = row.profiles[0];
@@ -77,10 +96,26 @@ export async function calculateGrowth(rows, now = new Date()) {
         if (firstSubmission === null || first < firstSubmission) firstSubmission = first;
         if (bucket._id === null) continue;
         const day = Date.parse(bucket._id) / DAY;
+        const point = trend[day-today+14];
+        if (point) point[kind] += bucket.count;
         days.set(day,(days.get(day) || 0) + bucket.count);
       }
     }
     const dates = [...days.keys()];
+    for (const day of dates) {
+      const point = trend[day-today+14];
+      if (point) point.students++;
+    }
+    const current = dates.some(d=>d>=today-7 && d<today);
+    const previous = dates.some(d=>d>=today-14 && d<today-7);
+    if (previous) comparison.previous++;
+    if (current) comparison.current++;
+    if (previous && current) comparison.returned++;
+    if (joined>=today-7 && joined<today) {
+      comparison.newcomers++;
+      if (valid) comparison.withProfile++;
+      if (current) comparison.submitted++;
+    }
     const latest = Math.max(...dates);
     if (latest === today) active.daily++;
     if (latest >= today-6) active.weekly++;
@@ -109,6 +144,7 @@ export async function calculateGrowth(rows, now = new Date()) {
     asOf:now.toISOString(), timezone, weekStart:label(start),
     firstRegistration:firstRegistration === null ? null : label(firstRegistration),
     firstSubmission:firstSubmission === null ? null : label(firstSubmission),
+    trend, comparison, sessions,
     registered, profiles, newLast7Days, active, submissions, weeklyMeaningfulLearners,
     retention:retention.map(withRate),
     weeklyRetention:[...cohorts.values()].filter(c=>c.eligible>=5)

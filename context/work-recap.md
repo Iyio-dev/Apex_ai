@@ -204,3 +204,7 @@ Updated daily, activity, full-plan and past-topic assessment generation. Verifie
 ## Growth metrics — 29 December 2026
 
 Phase 1 completed for review on PR #40. Verified 179 server tests, 3 client tests, 8 Learning Data integration checks on an isolated MongoDB 7 replica set, and the production client build. Local Chromium checked the Growth view with 5,000 synthetic practice submissions, refresh, return to Overview and layout widths of 360 and 1280 pixels. Production data and deployment remain untouched.
+
+## Growth simplification
+
+Reviewed public startup examples and aggregate APEX records. Verified 180 server tests, 3 client tests, 8 integration checks, production build and local 360 and 1280 pixel Chromium checks. No tracking added. Next steps are comprehension testing and the login instrumentation design in founder-dashboard.md.

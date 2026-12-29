@@ -53,6 +53,12 @@ test('learning data engine on isolated local MongoDB',async t=>{
  await t.test('growth counts only submitted records and exposes aggregate data',async()=>{
   const report=await payload(await engine('/growth'));
   assert.equal(report.registered,1);
+  assert.equal(report.trend.at(-1).students,1);
+  assert.equal(report.trend.at(-1).daily,1);
+  assert.equal(report.trend.at(-1).practice,1);
+  await StudyPlan.collection.updateOne({_id:plan._id},{$set:{activities:[{status:'completed'},{status:'scheduled'}]}});
+  assert.deepEqual((await payload(await engine('/growth'))).sessions,{completed:1,scheduled:1,partial:0,skipped:0});
+  await StudyPlan.collection.updateOne({_id:plan._id},{$set:{activities:[]}});
   assert.equal(report.profiles,1);
   assert.equal(report.active.daily,1);
   assert.deepEqual(report.submissions,{daily:1,practice:1});

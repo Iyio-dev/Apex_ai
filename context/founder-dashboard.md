@@ -1,0 +1,94 @@
+# APEX founder dashboard
+
+Open **Learning data → Growth**. Start with one question each week. Did the students who practised last week come back?
+
+## Read the first screen in one minute
+
+1. **Who came back?** If 6 of 10 students submitted again, 4 did not submit again that week. They might still have read a plan. Ask a few what happened before assuming they left.
+2. **Who joined?** Check how many new accounts have a valid profile now and how many submitted by the end of the week. A recent signup had less time. Wait for a full seven days before comparing onboarding changes.
+3. **What did they finish?** One student can submit five assessments. Keep both numbers visible. Open the daily breakdown to see daily assessments and practice separately.
+4. **What should we try?** Pick one problem. Watch a student repeat the task. Change one thing and check the next group.
+
+These are illustrative examples. No live student data belongs in this document.
+
+| Pattern | First check | Small test | Evidence to review |
+| --- | --- | --- | --- |
+| Signups rise, first submissions stay flat | Watch the path from registration to the first question | Give the student one clear next step after saving subjects | Students who submit within seven days out of all new students with seven full days |
+| Assessment starts rise, submissions fall | Check question loading, errors and resuming a saved attempt | Resume the same attempt on reopening | Submitted attempts out of started attempts after 24 hours, plus error counts |
+| Students finish once and rarely return | Ask what they planned to study next | Offer a next-day revision task after submission | Students submitting again the following week out of last week's submitters |
+| Plans grow but sessions remain scheduled | Separate future sessions from overdue sessions | Offer a shorter first session | Sessions marked complete out of sessions due, with reschedules shown separately |
+
+### A practical first experiment
+
+Observe five willing new students on their own phones. Ask each to register, choose subjects and submit an assessment without coaching. Record the first point of confusion and whether they finish. If two encounter the same obstacle, fix that step first. Repeat with five different students. Treat this as usability evidence. Compare mature weekly groups over several weeks before making a growth claim.
+
+## What the review found
+
+The existing admin area mixes question review, dataset work and AI operations with growth. The previous default opened the content summary. The Growth screen mixed today, rolling windows, calendar weeks and lifetime totals. The first change opens Growth and moves detailed tables under a disclosure. Content staff retain their existing permissions. The other admin tabs remain available.
+
+The personal activity feed is written after successful requests. A later edit of a completed session can generate another completion message. Practice generation can also resume. Never count feed titles as unique attempts or session finishes. The login controller returns a session and the app restores it through /auth/me. Those actions answer different questions. Provider logs count technical attempts and contain no student IDs.
+
+## Evidence from real products
+
+| Source and check | Implication for APEX |
+| --- | --- |
+| [Buffer public dashboard](https://buffer.com/metrics) groups acquisition, customers and revenue. [Founder Joel Gascoigne's early report](https://buffer.com/resources/idea-to-paying-customers-in-7-weeks-how-we-did-it/) tracked conversion alongside signups. | Keep signup, use and repeat use separate. Buffer's public page cannot tell us which individual signups returned. |
+| [Duolingo former product lead Jorge Mazal](https://www.lennysnewsletter.com/p/how-duolingo-reignited-user-growth) describes comparing new, current and returning learners. | Compare the same people across periods. A stable total could hide a completely different set of students. |
+| [Duolingo 2025 annual report](https://www.sec.gov/Archives/edgar/data/1562088/000162828026012494/duol-20251231.htm) reports 52.7 million daily and 133.1 million monthly active users for Q4. Dividing them reproduces 39.6% after rounding. | That ratio describes frequency across the audience. It cannot tell us which students returned. Do not use it as an APEX retention target. |
+| [Y Combinator on startup metrics](https://www.ycombinator.com/library/KR-key-startup-metrics) explains following groups that joined together. | Compare people given the same time to return. Keep exact-day details available for investigation. |
+
+These checks used public reports and a public dashboard. No private startup dashboards were accessed. Company reports describe their own products. Usage alone cannot establish academic improvement.
+
+## Build in small releases
+
+### 1. Read existing records — implemented on the review branch
+
+Use the existing admin-only GET /api/v1/admin/learning-data/growth. All dates use Africa/Lagos. The report returns grouped counts without student identities.
+
+- Compare yesterday and the six days before it with the preceding seven days. Count distinct student accounts that submitted a daily or practice assessment in each window. Returned students are the intersection. Show the count out of the earlier group. An empty earlier group has no rate. Flag fewer than ten as too small for confident interpretation.
+- Count registrations from account creation. Restrict the new-student figures to the same registration window. Current subject and programme validity describes the saved profile today. Submission is independent of current profile status. These counts can overlap and are not ordered steps.
+- Show one row for every day, including zero days. Keep today separate. Aggregate saved plan activities by current status across all dates. A future session cannot be called abandoned. Deleted plans disappear. A self-reported completion is not proof of time studied.
+- Only explicit student roles are included. Review legacy accounts with missing roles separately. Add a test-account flag before treating figures as a clean baseline. Keep older metrics labelled with their own windows. Retain the original assessment-only definition when future sessions are added.
+
+### 2. Logins and visits — proposed
+
+First implement a short notice, age-appropriate choices, withdrawal, event expiry and deletion tests. Then instrument the following events. Report the first reliable tracking date. Before that date show “Not tracked yet”.
+
+| Event | Source and counting rule |
+| --- | --- |
+| visit_started, download_clicked | With permission, use a random short-lived visit key. Keep only approved source and campaign codes, platform and unknown. Clicks measure download intent. |
+| registered, login_succeeded, logout | Server confirms registration or explicit sign-in or sign-out. Count a login once per successful auth action. Registration is separate. Never save credentials, cookies or tokens. |
+| workspace_opened | Record an authenticated foreground visit after 30 minutes away. Ignore token checks, retries, polling and tab refreshes during that visit. |
+| profile_completed, profile_updated | Record the first valid saved profile once, then count later edits separately. |
+
+Show daily unique visitors, new accounts, students signing in, total sign-ins and returning signed-in visitors. Group explicit logins by Lagos hour across four complete weeks. Suppress hours with fewer than five students. Show a broad time band where possible. A signed-in student can study for days without another login. Avoid inferring the best reminder hour from sparse login data.
+
+### 3. Learning events — proposed
+
+| Area | Events | Check before counting |
+| --- | --- | --- |
+| Daily, practice, revision and topic tests | requested, ready, started, resumed, submitted, failed | Use the saved attempt ID and type. Start at first interaction. Submission must be server confirmed. Retry and resume keep the same attempt. |
+| Plans | created, generated, opened, edited, deleted | Separate manual and generated plans. Count a saved plan once. |
+| Study sessions | scheduled, started, paused, resumed, partial, skipped, rescheduled, completed, reopened | Store a timestamp for each actual status transition. Only first completion per session contributes to unique completions. Reopening changes the current status. |
+| AI overview, chat and help | requested, delivered, failed, feedback_given | Count one logical request across provider retries. Save only outcome, feature and an optional structured helpfulness choice. |
+| Other study tools | syllabus_viewed, progress_saved, past_question_opened, revision_opened, reminder_opened | Count a deliberate action once. Distinguish opening a resource from finishing it. |
+| Reliability | generation_failed, submission_failed, recovery_succeeded | Use safe error categories and duration ranges. Separate provider retries from final student outcomes. |
+
+For each feature show distinct students, students using it on two or more days, total actions, starts, completions and errors where applicable. Show unfinished after 24 hours only for mature started attempts. Recompute late completions. For study plans use sessions due by the cutoff and show rescheduled work separately. Never classify a generated set as started.
+
+### 4. Deeper reports — proposed
+
+Keep a single home screen. Tap a number for more detail.
+
+- **New students** shows registration → valid profile → first submission in that order within seven days. Count only accounts with a complete observation window. Show median elapsed time among completers and the number still waiting. Keep anonymous traffic separate unless a permitted link exists.
+- **Returning students** separates first-time, consecutive-week and returning-after-a-gap submitters. A student whose previous history is incomplete stays unclassified. Show who returned by count, without publishing names.
+- **Events** groups date, feature, action, outcome, number of students and total occurrences. Offer 7 and 28 full days. Use programme at event time and hide groups below five. Include approved campaign, platform and unknown only after coverage is adequate.
+- **Learning outcomes** compares fresh questions of similar difficulty and topic after a delay. Show how many students have both scores and who was excluded. Keep it separate from usage.
+
+## Implementation and release checks
+
+Use a strict event allowlist, server time, version, source and a unique action key. Use a restricted internal student reference only where repeat use needs it. No names, raw URLs, free text, answers, prompts, responses, IP addresses or device fingerprints in the analytics store. Propose a 90-day raw-event expiry with deletion on withdrawal or account removal. Rebuild affected summaries. Keep anonymous visit keys short lived. Separate operational logs from analytics. Restrict reports to admins and reject arbitrary filters.
+
+Write asynchronously after confirmed actions. Deduplicate retries with a unique index. Bound the queue and database time, count dropped writes and flag missing coverage. Analytics failure must leave learning usable. Check successful sign-in versus session restore, midnight, double submission, resumed practice, repeated status saves, old accounts, deletion, staff access, no data, slow connections and provider failover.
+
+Before release, ask a founder to answer in 30 seconds how many joined, how many returned, how many finished and what to investigate next. Record misunderstandings. This human comprehension test remains outstanding.

@@ -88,7 +88,7 @@ export default function LearningData(){
  const {data:programmes}=useLoad('/academic/programmes');
  const availableSubjects=[...new Set([...subjects,...(programmes||[]).flatMap(programme=>programme.subjects)])].sort();
  const {user}=useAuth();
- const [tab,setTab]=useState('summary'),[form,setForm]=useState({}),[filters,setFilters]=useState({}),[offset,setOffset]=useState(0),[version,setVersion]=useState(0),[data,setData]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[editor,setEditor]=useState(null),[manual,setManual]=useState(false),[promoting,setPromoting]=useState(false);
+ const [tab,setTab]=useState('growth'),[form,setForm]=useState({}),[filters,setFilters]=useState({}),[offset,setOffset]=useState(0),[version,setVersion]=useState(0),[data,setData]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[editor,setEditor]=useState(null),[manual,setManual]=useState(false),[promoting,setPromoting]=useState(false);
  const admin=user?.role==='admin';
  const path=useMemo(()=>tab==="growth"?ROOT+"/growth":`${ROOT}/${tab==='summary'?'summary':tab==='questions'?'questions':tab==='dataset'?'dataset':'ai-events'}?${queryString({...filters,...(tab==='summary'?{}:{offset,limit:PAGE})})}`,[tab,filters,offset]);
  useEffect(()=>{if(!admin)return;let active=true;setLoading(true);setError('');setData(null);api(path).then(result=>{if(active)setData(result)}).catch(e=>{if(active)setError(errorText(e))}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[path,version,admin]);
@@ -98,8 +98,8 @@ export default function LearningData(){
  const promote=async row=>{if(promoting)return;if(!window.confirm('Add this approved copy to the existing question bank? Original assessment records will not change.'))return;setPromoting(true);try{await api(`${ROOT}/dataset/${encodeURIComponent(row.key)}/promote`,{method:'POST'});toast('Bank copy available. Check its status under Import & review.','success')}catch(e){toast(errorText(e),'error')}finally{setPromoting(false)}};
  if(!admin)return <section className="panel"><h2 className="heading">Administrator access required</h2><p className="muted">Sign in with an administrator account to view learning data.</p><NavLink className="data-secondary mt-4" to="/admin">Back to content admin</NavLink></section>;
  const rows=data?.results||[];
- return <div className="space-y-5 learning-data"><div className="data-section-header"><div><NavLink to="/admin" className="data-back"><ArrowLeft size={15}/>Content admin</NavLink><p className="data-eyebrow mt-3">APEX · ADMIN</p><h1 className="text-3xl font-bold mt-1">Learning data</h1><p className="muted mt-1">Review practice results, check questions and monitor AI requests.</p></div><button className="data-secondary" onClick={refresh} disabled={loading}><RefreshCw size={17}/>Refresh</button></div>
- <div className="data-tabs" role="group" aria-label="Data engine views">{[['summary','Overview',ChartNoAxesCombined],['growth','Growth',ChartNoAxesCombined],['questions','Question explorer',ClipboardList],['dataset','Reviewed dataset',Database],['ai-events','AI requests',BrainCircuit]].map(([id,title,Icon])=><button key={id} aria-pressed={tab===id} className={tab===id?'selected':''} onClick={()=>id!==tab&&changeTab(id)}><Icon size={17}/>{title}</button>)}</div>
+ return <div className="space-y-5 learning-data"><div className="data-section-header"><div><NavLink to="/admin" className="data-back"><ArrowLeft size={15}/>Content admin</NavLink><p className="data-eyebrow mt-3">APEX · ADMIN</p><h1 className="text-3xl font-bold mt-1">Learning data</h1><p className="muted mt-1">See who comes back to study, then review content and AI requests.</p></div><button className="data-secondary" onClick={refresh} disabled={loading}><RefreshCw size={17}/>Refresh</button></div>
+ <div className="data-tabs" role="group" aria-label="Data engine views">{[['growth','Growth',ChartNoAxesCombined],['summary','Overview',ChartNoAxesCombined],['questions','Question explorer',ClipboardList],['dataset','Reviewed dataset',Database],['ai-events','AI requests',BrainCircuit]].map(([id,title,Icon])=><button key={id} aria-pressed={tab===id} className={tab===id?'selected':''} onClick={()=>id!==tab&&changeTab(id)}><Icon size={17}/>{title}</button>)}</div>
  {tab!=='growth'&&<form className="panel data-filters" onSubmit={e=>{e.preventDefault();setOffset(0);setFilters({...form,search:form.search?.trim()||undefined});setEditor(null);setManual(false)}}><div className="data-filter-grid">
  {(tab==='questions'||tab==='dataset')&&<><Field label="Search"><input className="field" placeholder="Question, topic or tag" maxLength={120} value={form.search||''} onChange={e=>setForm(f=>({...f,search:e.target.value}))}/></Field><Filter label="Subject" name="subject" values={availableSubjects} form={form} setForm={setForm}/><Filter label="Source" name="source" values={tab==='dataset'?['daily','objective','revision','manual']:['daily','objective','revision']} form={form} setForm={setForm}/><Filter label="Difficulty" name="difficulty" values={tab==='dataset'?['easy','medium','hard']:['unrated','easy','medium','hard']} form={form} setForm={setForm}/></>}
  {tab==='dataset'&&<Field label="Review status"><select className="field" value={form.status||'approved'} onChange={e=>setForm(f=>({...f,status:e.target.value}))}><option value="approved">Approved only</option><option value="pending">Pending copies</option><option value="rejected">Rejected copies</option><option value="all">All curated copies</option></select></Field>}
@@ -121,13 +121,60 @@ function Growth({data}) {
   const {registered,profiles,active,submissions,activationProxy:a,weeklyRetention}=data;
   const returned = point => [number(point.returned),number(point.eligible),percent(point.returned,point.eligible)];
   const asOf = new Date(data.asOf).toLocaleString('en-GB',{timeZone:data.timezone,dateStyle:'medium',timeStyle:'short'});
+  if (!data.trend) return <div className="panel">The growth report is being updated. Refresh in a moment.</div>;
+  const {trend,comparison:c,sessions}=data;
+  const today=trend.at(-1);
+  const week=trend.slice(7,14);
+  const total=key=>week.reduce((n,d)=>n+d[key],0);
+  const short=day=>new Date(day+'T12:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'Africa/Lagos'});
+  const max=Math.max(1,...week.flatMap(d=>[d.joined,d.students]));
   return <div className="space-y-5">
-    <section className="panel">
-      <p className="data-eyebrow">APEX Intelligence · Week of {data.weekStart}</p>
-      <h2 className="text-2xl font-bold my-2">{number(data.weeklyMeaningfulLearners)} meaningful learners this week</h2>
-      <p>Students who submitted at least three assessments across two or more days since Monday.</p>
-      <p className="muted text-sm mt-2">As of {asOf} Lagos time. {active.weekly} students submitted at least once in the last seven days.</p>
+    <section className="panel space-y-2">
+      <p className="data-eyebrow">Last 7 full days · {short(week[0].date)} – {short(week[6].date)}</p>
+      <h2 className="text-2xl font-bold">{c.previous ? c.returned+' of '+c.previous+' students came back to submit another assessment' : 'No students submitted assessments in the previous 7 days'}</h2>
+      <p className="muted">{c.previous ? 'We counted students who submitted in both weeks. ' : 'There is no return rate yet. '}The comparison week was {short(trend[0].date)} – {short(trend[6].date)}.</p>
+      {c.previous>0 && c.previous<10 && <p className="text-sm">Only {c.previous} in the earlier group. Wait for more students before judging the trend.</p>}
     </section>
+    <div className="data-metrics-grid">
+      <Metric title="New students" value={c.newcomers} note="Accounts created"/>
+      <Metric title="Students who submitted" value={c.current} note={c.previous+' in the previous 7 days'}/>
+      <Metric title="Assessments submitted" value={total('daily')+total('practice')} note={total('daily')+' daily · '+total('practice')+' practice'}/>
+    </div>
+    <section className="panel space-y-3">
+      <h2 className="heading">What did new students do?</h2>
+      {c.newcomers ? <>
+        <p>Of {c.newcomers} who joined, <strong>{c.withProfile}</strong> have a valid profile now. <strong>{c.submitted}</strong> submitted an assessment by the end of the period.</p>
+        <p className="muted text-sm">Students who joined later had less time to try an assessment.</p>
+        {c.submitted<c.newcomers && <p><strong>What to check next</strong> · Watch a new student go from registration to their first assessment. Ask where they got stuck.</p>}
+      </> : <p>No new registrations during this period.</p>}
+    </section>
+    <section className="panel space-y-3">
+      <h2 className="heading">Day by day</h2>
+      <div className="flex gap-4 text-sm"><span><span className="text-blue-500">●</span> Joined</span><span><span className="text-teal-500">●</span> Students who submitted</span></div>
+      {week.map(d=><div key={d.date} className="flex items-center gap-3 text-sm">
+        <span className="w-16">{short(d.date)}</span>
+        <div className="flex-1 space-y-1">
+          {[d.joined,d.students].map((n,i)=><div key={i} className="flex items-center gap-2">
+            <div className="flex-1 rounded bg-slate-400/10"><div className={'h-2 rounded '+(i?'bg-teal-500':'bg-blue-500')} style={{width:(100*n/max)+'%'}}/></div>
+            <span className="w-8 text-right"><span className="sr-only">{i?'Submitted':'Joined'} </span>{n}</span>
+          </div>)}
+        </div>
+      </div>)}
+      <p className="text-sm muted">Each student counts once per day in each row. The weekly total counts each student once across all seven days.</p>
+      <p><strong>Today so far</strong> · {today.joined} joined · {today.students} submitted · {today.daily+today.practice} assessments</p>
+      <p className="text-sm muted">Updated {asOf} Lagos time. Login times are not tracked yet.</p>
+      <details><summary className="cursor-pointer">Daily assessment totals</summary>
+        <Table headers={['Day','Daily','Practice']} rows={week.map(d=>[short(d.date),d.daily,d.practice])}/>
+      </details>
+    </section>
+    <section className="panel space-y-2">
+      <h2 className="heading">Study sessions in saved plans</h2>
+      <p>{sessions.completed} marked complete · {sessions.partial} partly done · {sessions.skipped} skipped · {sessions.scheduled} scheduled</p>
+      <p className="muted text-sm">All saved plans, including future sessions. We don’t yet know when each session was completed.</p>
+    </section>
+    <details className="space-y-4">
+      <summary className="cursor-pointer font-semibold">More details about retention and all-time totals</summary>
+      <p>{data.weeklyMeaningfulLearners} students submitted three or more assessments on at least two different days since Monday ({data.weekStart}).</p>
     <div className="data-metrics-grid">
       <Metric title="Registered students" value={number(registered)} note={number(data.newLast7Days)+' new in 7 days'}/>
       <Metric title="Valid profiles" value={number(profiles)} note={percent(profiles,registered)+' of registered students'}/>
@@ -153,5 +200,6 @@ function Growth({data}) {
       <p>Earliest saved registration {data.firstRegistration||'—'} · Earliest submission {data.firstSubmission||'—'}</p>
       {data.limitations.map(line=><p className="muted" key={line}>{line}</p>)}
     </section>
+    </details>
   </div>;
 }

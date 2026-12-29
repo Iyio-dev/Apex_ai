@@ -197,3 +197,7 @@ Assessment generation uses the existing question provider order and time budget.
 ## Growth metrics — 29 December 2026
 
 The read-only report uses submittedAt across both assessment sources. Current profile validity is a proxy because edits replace old values. Use the Lagos day boundaries and cohort suppression in analytics-growth.md. Local Learning Data integration tests require a replica set for the existing editorial transactions. Session tracking and acquisition remain Phase 2.
+
+## Founder dashboard review
+
+Read-only first increment. Never infer login hours from session restoration or completion dates from saved plan dates. See founder-dashboard.md for the event catalogue. Keep private production figures out of this repository.
