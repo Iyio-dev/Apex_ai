@@ -1,5 +1,5 @@
 # APEX Intelligence — product analytics and growth
-Status: Phase 1 development; not deployed. Owner goal: validate educational value before expanding features.
+Status: Phase 1 implemented for review. No production deployment. Owner goal: validate educational value before expanding features.
 ## Metric contract
 Use Africa/Lagos calendar days, Monday-start weeks, student accounts only, distinct users, server-confirmed actions. Exclude staff and designated test accounts once a test-account flag exists. Never infer missing historical events. Show denominators, coverage dates, and null for unavailable rates.
 North star: weekly unique students completing >=3 distinct learning activities on >=2 days. Initially count submitted daily and practice assessments only; add deduplicated session completion when reliable timestamps exist. Label this narrower measure explicitly. Active learner = at least one qualifying completion. Registration is not activity.
@@ -15,3 +15,8 @@ Activation: valid academic profile and first completion within 7 days of registr
 Weekly review, interview students, fix highest friction, test and measure. Suggested targets (not baselines): 300 registrations, 120 weekly active, 85 meaningful learners, 50% D7 retention, 99% end-to-end AI success. Recalibrate after baseline. Recruit 10–15 students now.
 ## Privacy and rollout
 Admin-only aggregate endpoints, bounded queries, no PII or raw prompts in analytics, no public identifiers, no production writes for baseline. Establish deletion propagation, retention and age-appropriate notice before new tracking; suppress small segmented cohorts. No Redis or separate warehouse. Analytics must not block learning. Verify auth, deduplication, dates, empty data, deleted users, performance and frontend build before merge. Do not fabricate metrics. No deployment until review.
+
+## Phase 1 implementation
+Admins open Learning data → Growth. GET /api/v1/admin/learning-data/growth uses fixed Lagos windows. The first seven calendar days include registration day through day 6. This estimate requires a currently supported profile with three or four distinct subjects. Exact return days exclude unfinished days. Next-week returns cover registration weeks in the previous eight weeks with complete follow-up and at least five registrations. The minimum of five is an initial suppression threshold.
+
+The query joins existing student accounts to profiles and submitted records using their user indexes. Each saved attempt counts once. The two assessment collections remain distinct. Activity feed messages do not identify reliable session completions and would duplicate some submissions. The database groups older history outside relevant windows into a single bucket per source per student. The server streams batches of 100 student summaries with a 10-second database time limit. Work still scales with stored history. Earliest retained dates do not establish continuous tracking. Test accounts cannot yet be identified. No event-time segmentation is inferred from current profiles.

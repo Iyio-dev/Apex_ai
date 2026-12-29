@@ -743,3 +743,7 @@ Rebuild the merged APEX client, verify a versioned APK and publish it through th
 Use the existing AI provider router first for new daily assessments, study activity practice, full-plan revision and past-topic revision. Fill gaps with scoped, approved bank questions and keep usable questions during outages. Preserve saved attempts and keep Test Your Understanding on its existing approved-bank flow.
 
 Implemented and verified with simulated provider success, partial responses and outages against approved inventory.
+
+## APEX Intelligence growth metrics — Phase 1
+
+Complete on the review branch. Implemented the read-only baseline in analytics-growth.md with bounded database queries, aggregate counts for submitted assessments, activation and retention, an admin view and regression tests. Leave new tracking for Phase 2.

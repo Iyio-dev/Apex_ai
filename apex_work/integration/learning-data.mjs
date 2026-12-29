@@ -34,6 +34,10 @@ test('learning data engine on isolated local MongoDB',async t=>{
  const subjects=['Mathematics','Physics','Chemistry','Biology'];
  const syllabus=await Promise.all(subjects.map(subject=>Syllabus.create({subject,programme:'OAU JUPEB',topics:[{name:subject+' QA topic',lectureCovered:true,objectives:['Solve a linear equation']}]})));
  const topic=syllabus[0].topics[0],removed=syllabus[3].topics[0];
+ await t.test('growth requires an authenticated administrator',async()=>{
+  assert.equal((await call(null,'/admin/learning-data/growth')).status,401);
+  for(const actor of [learner,editor]) assert.equal((await engine('/growth',actor)).status,403);
+ });
  await t.test('subject switching retains historical records and protects current syllabus scope',async()=>{
   await payload(await call(learner,'/academic/profile','PUT',{subjects,weeklyHours:10}));
   assert.equal((await payload(await call(learner,'/academic/syllabuses'))).length,4);
@@ -46,6 +50,15 @@ test('learning data engine on isolated local MongoDB',async t=>{
  const plan=await StudyPlan.create({user:learner._id,name:'Synthetic plan',source:'rule-based',activities:[]});
  const practice=await AIPractice.create({user:learner._id,plan:plan._id,mode:'revision',questions:[{...dailyQ,text:'Solve x + 3 = 5',topicId:topic._id}],answers:[0],score:0,submittedAt:new Date()});
  await AIPractice.create({user:learner._id,plan:plan._id,mode:'objective',generationStatus:'generating',questions:[{...dailyQ,text:'An unfinished question',topicId:topic._id}]});
+ await t.test('growth counts only submitted records and exposes aggregate data',async()=>{
+  const report=await payload(await engine('/growth'));
+  assert.equal(report.registered,1);
+  assert.equal(report.profiles,1);
+  assert.equal(report.active.daily,1);
+  assert.deepEqual(report.submissions,{daily:1,practice:1});
+  for(const value of [learner.id,learner.email,dailyQ.text,practice.id]) assert.ok(!JSON.stringify(report).includes(value));
+ });
+
  await LearningAIEvent.create({feature:'questions',provider:'groq',model:'synthetic',outcome:'success',durationMs:12,requests:1,inputTokens:12,outputTokens:4});
  await t.test('authorization, corpus history, selected answers, filters and pagination',async()=>{
   assert.equal((await call(null,'/admin/learning-data/questions')).status,401);
@@ -89,5 +102,19 @@ test('learning data engine on isolated local MongoDB',async t=>{
  await t.test('summary and telemetry use actual stored counts',async()=>{
   const summary=await payload(await engine('/summary'));assert.equal(summary.questions,4);assert.equal(summary.answered,3);assert.equal(summary.correct,1);assert.equal(summary.accuracy,33.3);
   const events=await payload(await engine('/ai-events?provider=groq&feature=questions'));assert.equal(events.pagination.total,1);assert.equal(events.results[0].inputTokens,12);
+ });
+ await t.test('growth ignores orphaned, staff, future and pre-registration submissions',async()=>{
+  const orphan = new mongoose.Types.ObjectId();
+  const records = [
+    [orphan,new Date()], [administrator._id,new Date()],
+    [learner._id,new Date(Date.now()+60000)], [learner._id,new Date(0)]
+  ];
+  await AIPractice.collection.insertMany(records.map(([user,submittedAt])=>({user,submittedAt})));
+  const report=await payload(await engine('/growth'));
+  assert.deepEqual(report.submissions,{daily:1,practice:1});
+  await User.deleteOne({_id:learner._id});
+  const empty=await payload(await engine('/growth'));
+  assert.equal(empty.registered,0);
+  assert.deepEqual(empty.submissions,{daily:0,practice:0});
  });
 });

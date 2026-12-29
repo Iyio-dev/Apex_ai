@@ -1,14 +1,50 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {calculateGrowth,lagosDay} from '../src/services/learningData/growthMetrics.js';
-test('Lagos midnight',()=>assert.equal(lagosDay('2026-12-28T23:00:00Z'),'2026-12-29'));
-test('empty population has unknown rates',()=>{
- const r=calculateGrowth([],[],[],new Date('2026-12-29T12:00:00Z'));
- assert.equal(r.registered,0);assert.equal(r.retention[0].rate,null);
+
+const report = rows => calculateGrowth(rows,new Date('2026-12-29T12:00:00Z'));
+const bucket = (_id,count=1) => ({_id,count,first:new Date(_id)});
+const student = (createdAt,daily=[],practice=[]) => ({
+  createdAt, daily, practice, profiles:[{subjects:['Maths','Physics','Chemistry']}]
 });
-test('distinct completed attempts, days and students',()=>{
- const users=[{_id:'a',createdAt:'2026-12-20'},{_id:'b',createdAt:'2026-12-20'}];
- const a=(id,date,user='a')=>({_id:id,user,kind:'daily',submittedAt:date});
- const r=calculateGrowth(users,[{user:'a'}],[a('1','2026-12-28'),a('1','2026-12-28'),a('2','2026-12-29'),a('3','2026-12-29'),a('4','2026-12-29','deleted')],new Date('2026-12-29T12:00:00Z'));
- assert.equal(r.weeklyMeaningfulLearners,1);assert.equal(r.active.weekly,1);assert.equal(r.registered,2);assert.equal(r.retention[1].eligible,2);
+
+test('Lagos midnight and empty denominators', async()=>{
+  assert.equal(lagosDay('2026-12-28T23:00:00Z'),'2026-12-29');
+  const r=await report([]);
+  assert.equal(r.registered,0);
+  assert.equal(r.retention[0].rate,null);
+  assert.equal(r.activationProxy.rate,null);
+  assert.equal(r.firstSubmission,null);
+});
+
+test('Monday resets meaningful learning while rolling windows cross weeks',async()=>{
+  const r=await report([
+    student('2026-12-20',[bucket('2026-12-28')],[bucket('2026-12-29',2)]),
+    student('2026-12-20',[],[bucket('2026-12-29',3)]),
+    student('2026-12-20',[bucket('2026-12-27',2),bucket('2026-12-28')]),
+    student('2026-11-28',[bucket('2026-11-30')])
+  ]);
+  assert.equal(r.weekStart,'2026-12-28');
+  assert.equal(r.weeklyMeaningfulLearners,1);
+  assert.deepEqual(r.active,{daily:2,weekly:3,monthly:4});
+  assert.deepEqual(r.submissions,{daily:5,practice:5});
+});
+
+test('exact retention excludes incomplete days and activation uses days 0–6',async()=>{
+  const r=await report([
+    student('2026-12-22',[bucket('2026-12-28')]),
+    student('2026-12-21',[bucket('2026-12-28')]),
+    student('2026-12-28',[bucket('2026-12-29')]),
+    {...student('2026-11-28',[bucket('2026-11-29'),bucket('2026-12-28')]),profiles:[{subjects:['a','A','b']}]}
+  ]);
+  assert.equal(r.profiles,3);
+  assert.deepEqual(r.activationProxy,{eligible:3,activated:1,rate:33.3});
+  assert.deepEqual(r.retention.map(x=>[x.eligible,x.returned]),[[3,1],[2,1],[1,1]]);
+});
+
+test('next calendar week counts distinct returners and hides small cohorts',async()=>{
+  const students=Array.from({length:4},()=>student('2026-12-14'));
+  assert.deepEqual((await report(students)).weeklyRetention,[]);
+  students.push(student('2026-12-20',[bucket('2026-12-21',3)]));
+  assert.deepEqual((await report(students)).weeklyRetention,[{weekStart:'2026-12-14',eligible:5,returned:1,rate:20}]);
 });

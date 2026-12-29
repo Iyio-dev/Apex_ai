@@ -2,42 +2,123 @@ import User from '../../models/User.js';
 import AcademicProfile from '../../models/AcademicProfile.js';
 import Assessment from '../../models/Assessment.js';
 import AIPractice from '../../models/AIPractice.js';
+import { validSubjectCount } from '../subjectPolicy.js';
+import { profileProgramme } from '../programmePolicy.js';
 
-const DAY=86400000;
-export const lagosDay = date => new Date(+new Date(date)+3600000).toISOString().slice(0,10);
-const dayNumber = date => Date.parse(lagosDay(date))/DAY;
-const rate=(n,d)=>d?Math.round(n/d*1000)/10:null;
-export function calculateGrowth(users,profiles,attempts,now=new Date()){
- const today=dayNumber(now), monday=today-((today+3)%7);
- const students=new Map(users.map(u=>[String(u._id),dayNumber(u.createdAt)]));
- const profileIds=new Set(profiles.map(p=>String(p.user)));
- const byUser=new Map(), seen=new Set();
- for(const a of attempts){
-  const id=String(a.user), key=a.kind+':'+String(a._id);
-  if(!students.has(id)||seen.has(key)||!a.submittedAt)continue;
-  const day=dayNumber(a.submittedAt);
-  if(day>today||day<students.get(id))continue;
-  seen.add(key);
-  if(!byUser.has(id))byUser.set(id,[]);
-  byUser.get(id).push(day);
- }
- const active=(days)=>[...byUser.values()].filter(ds=>ds.some(d=>d>=today-days+1)).length;
- const weekly=[...byUser.values()].map(ds=>ds.filter(d=>d>=monday));
- const retention=[1,7,30].map(offset=>{
-  const eligible=[...students].filter(([,d])=>d+offset<today);
-  const returned=eligible.filter(([id,d])=>byUser.get(id)?.includes(d+offset)).length;
-  return {day:offset,eligible:eligible.length,returned,rate:rate(returned,eligible.length)};
- });
- const eligible=[...students].filter(([,d])=>d+7<today);
- const activated=eligible.filter(([id,d])=>profileIds.has(id)&&byUser.get(id)?.some(x=>x>=d&&x<=d+7)).length;
- return {asOf:now.toISOString(),timezone:'Africa/Lagos',registered:students.size,profiles:[...students.keys()].filter(id=>profileIds.has(id)).length,newLast7Days:[...students.values()].filter(d=>d>=today-6).length,active:{daily:active(1),weekly:active(7),monthly:active(30)},weeklyMeaningfulLearners:weekly.filter(ds=>ds.length>=3&&new Set(ds).size>=2).length,weekStart:new Date(monday*DAY).toISOString().slice(0,10),retention,activationProxy:{eligible:eligible.length,activated,rate:rate(activated,eligible.length)},limitations:['Only submitted daily and practice assessments qualify; session completions are not yet counted.','Activation uses current profile existence, not historical profile completion time.','Deleted records and designated test accounts cannot be reconstructed; staff excluded.','Current week and rolling active counts include the partial current day.']};
+const DAY = 86400000;
+const timezone = 'Africa/Lagos';
+export const lagosDay = date => new Date(+new Date(date) + 3600000).toISOString().slice(0,10);
+const dayNumber = date => Date.parse(lagosDay(date)) / DAY;
+const label = day => new Date(day * DAY).toISOString().slice(0,10);
+const monday = day => day - ((day + 3) % 7);
+const rate = (n,d) => d ? Math.round(n / d * 1000) / 10 : null;
+
+// One bucket per relevant day. Collapse older records outside cohort windows
+// into a single bucket so even long-lived accounts have bounded output.
+function submissions(model, as, now, recent) {
+  return { $lookup: {
+    from: model.collection.name, as, localField: '_id', foreignField: 'user',
+    let: { joined: '$createdAt' },
+    pipeline: [
+      { $match: { submittedAt: { $type:'date', $lte:now }, $expr: { $gte:['$submittedAt','$$joined'] } } },
+      { $group: {
+        _id: { $cond: [
+          { $or: [
+            { $gte:['$submittedAt',recent] },
+            { $lt:['$submittedAt',{ $add:['$$joined',35 * DAY] }] }
+          ] },
+          { $dateToString: { date:'$submittedAt', format:'%Y-%m-%d', timezone } },
+          null
+        ] },
+        count: { $sum:1 }, first: { $min:'$submittedAt' }
+      } }
+    ]
+  } };
 }
-export async function growthSummary(){
- const [users,profiles,daily,practice]=await Promise.all([
-  User.find({role:'student'}).select('_id createdAt').lean().maxTimeMS(10000),
-  AcademicProfile.find({'subjects.0':{$exists:true}}).select('user').lean().maxTimeMS(10000),
-  Assessment.find({submittedAt:{$type:'date'}}).select('_id user submittedAt').lean().maxTimeMS(10000),
-  AIPractice.find({submittedAt:{$type:'date'}}).select('_id user submittedAt').lean().maxTimeMS(10000)
- ]);
- return calculateGrowth(users,profiles,[...daily.map(a=>({...a,kind:'daily'})),...practice.map(a=>({...a,kind:'practice'}))]);
+
+export async function growthSummary(now = new Date()) {
+  const recent = new Date((dayNumber(now)-29)*DAY - 3600000);
+  const rows = User.aggregate([
+    { $match: { role:'student', createdAt:{ $type:'date', $lte:now } } },
+    { $project: { createdAt:1 } },
+    { $lookup: {
+      from:AcademicProfile.collection.name, localField:'_id', foreignField:'user',
+      pipeline:[{ $project:{ _id:0, subjects:1, programme:1 } },{ $limit:1 }], as:'profiles'
+    } },
+    submissions(Assessment,'daily',now,recent),
+    submissions(AIPractice,'practice',now,recent),
+    { $project:{ _id:0, createdAt:1, profiles:1, daily:1, practice:1 } }
+  ]).option({ maxTimeMS:10000 }).cursor({ batchSize:100 });
+  return calculateGrowth(rows,now);
+}
+
+export async function calculateGrowth(rows, now = new Date()) {
+  const today = dayNumber(now), start = monday(today);
+  const active = { daily:0, weekly:0, monthly:0 };
+  const submissions = { daily:0, practice:0 };
+  const retention = [1,7,30].map(day => ({ day, eligible:0, returned:0 }));
+  const activationProxy = { eligible:0, activated:0 };
+  const cohorts = new Map();
+  let registered=0, profiles=0, newLast7Days=0, weeklyMeaningfulLearners=0;
+  let firstRegistration=null, firstSubmission=null;
+  for await (const row of rows) {
+    const joined = dayNumber(row.createdAt);
+    registered++;
+    if (firstRegistration === null || joined < firstRegistration) firstRegistration = joined;
+    if (joined >= today-6) newLast7Days++;
+    const profile = row.profiles[0];
+    const valid = validSubjectCount(profile?.subjects) && profileProgramme(profile);
+    if (valid) profiles++;
+    const days = new Map();
+    for (const kind of ['daily','practice']) {
+      for (const bucket of row[kind]) {
+        submissions[kind] += bucket.count;
+        const first = dayNumber(bucket.first);
+        if (firstSubmission === null || first < firstSubmission) firstSubmission = first;
+        if (bucket._id === null) continue;
+        const day = Date.parse(bucket._id) / DAY;
+        days.set(day,(days.get(day) || 0) + bucket.count);
+      }
+    }
+    const dates = [...days.keys()];
+    const latest = Math.max(...dates);
+    if (latest === today) active.daily++;
+    if (latest >= today-6) active.weekly++;
+    if (latest >= today-29) active.monthly++;
+    const week = dates.filter(d => d >= start);
+    if (week.length >= 2 && week.reduce((n,d)=>n+days.get(d),0) >= 3) weeklyMeaningfulLearners++;
+    for (const point of retention) {
+      if (joined + point.day >= today) continue;
+      point.eligible++;
+      if (days.has(joined + point.day)) point.returned++;
+    }
+    if (joined + 7 <= today) {
+      activationProxy.eligible++;
+      if (valid && dates.some(d=>d < joined+7)) activationProxy.activated++;
+    }
+    const cohort = monday(joined);
+    if (cohort >= start-8*7 && cohort+14 <= start) {
+      if (!cohorts.has(cohort)) cohorts.set(cohort,{ weekStart:label(cohort), eligible:0, returned:0 });
+      const point = cohorts.get(cohort);
+      point.eligible++;
+      if (dates.some(d=>d >= cohort+7 && d < cohort+14)) point.returned++;
+    }
+  }
+  const withRate = point => ({ ...point, rate:rate(point.returned,point.eligible) });
+  return {
+    asOf:now.toISOString(), timezone, weekStart:label(start),
+    firstRegistration:firstRegistration === null ? null : label(firstRegistration),
+    firstSubmission:firstSubmission === null ? null : label(firstSubmission),
+    registered, profiles, newLast7Days, active, submissions, weeklyMeaningfulLearners,
+    retention:retention.map(withRate),
+    weeklyRetention:[...cohorts.values()].filter(c=>c.eligible>=5)
+      .sort((a,b)=>b.weekStart.localeCompare(a.weekStart)).map(withRate),
+    activationProxy:{ ...activationProxy, rate:rate(activationProxy.activated,activationProxy.eligible) },
+    limitations:[
+      'Only submitted daily and practice assessments count. Study sessions and logins are excluded.',
+      'Activation uses the current profile. Historical profile changes and deleted records cannot be reconstructed.',
+      'Staff are excluded. Test students cannot yet be distinguished.',
+      'Today and the current week are still in progress.'
+    ]
+  };
 }
