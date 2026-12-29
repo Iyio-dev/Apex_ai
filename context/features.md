@@ -178,3 +178,7 @@ Android beta downloads on the landing page and dashboard use the latest GitHub r
 ## Assessment question sources
 
 New daily assessments, study activity practice, full-plan revision and past-topic revision use the configured AI provider order first. Valid partial results are kept and gaps can be filled from the approved question bank. Existing attempts resume from their saved questions. Test Your Understanding uses approved bank questions.
+
+## APEX Intelligence growth metrics
+
+Administrators can open Learning data → Growth to review registration, valid profiles, submitted daily and practice assessments, active and weekly meaningful learners, estimated activation and exact-day and following-week retention. Counts reflect saved records. See [metric definitions](analytics-growth.md).

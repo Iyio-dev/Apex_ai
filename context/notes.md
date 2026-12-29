@@ -193,3 +193,7 @@ Android beta v1.0.1 uses version code 2. CI checks the package, signing, version
 ### AI-first assessments
 
 Assessment generation uses the existing question provider order and time budget. Bank fallback excludes questions already accepted into the set and preserves programme scope, approval checks and coverage metadata. A coverage attempt can become ready with fewer questions when providers fail and bank coverage is limited. Diagnostic tests and explicit bank selection keep their existing routing.
+
+## Growth metrics — 29 December 2026
+
+The read-only report uses submittedAt across both assessment sources. Current profile validity is a proxy because edits replace old values. Use the Lagos day boundaries and cohort suppression in analytics-growth.md. Local Learning Data integration tests require a replica set for the existing editorial transactions. Session tracking and acquisition remain Phase 2.
