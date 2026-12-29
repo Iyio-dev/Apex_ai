@@ -164,3 +164,12 @@ Most active students uses a separate administrator-only request when names are r
 ### Scenario checks
 
 With synthetic records across five weeks, compare the card totals to saved daily and practice attempts. Include repeat logins, a day with multiple submissions, an earlier cohort with no submissions, a missed week, a later return, a profile without an attempt, withdrawn consent and a deleted account. Check that the roster drops deleted accounts and that a student or editor cannot read it. Switch charts, inspect each period, refresh and reopen on mobile and desktop. No recommendation feed is part of this branch.
+
+## Visits & logins counting update
+
+Use /admin/data?tab=usage after signing in as an administrator. The original optional usage report remains available below the daily counts. Optional sharing coverage is the current number of participating student accounts out of all student accounts.
+
+- Successful password logins count once per request. Repeated sign-ins count separately. Admins and content editors count as staff. Registrations, failed logins, session restoration and workspace openings are separate. A single atomic increment is attempted before returning success. Counter failures are reported since restart and do not prevent authentication.
+- Updated clients send one empty, credential-free load signal per visible document after checking the session. Refreshing counts again. Signed-in staff, background-only tabs and in-app route changes do not count. Loads can include automated traffic. Offline opens, failed requests and older installations may be missed. This measures loads, not unique visitors. Optional landing visits still use their separate 30-minute browser rule.
+- The database holds only daily counters keyed by Lagos date with a 90-day expiry and a permanent collection start marker. Optional account withdrawal deletes the linked events. Anonymous totals cannot be linked back or subtracted. They never include account IDs, IPs, paths, session codes or user-level timestamps.
+- The rollout day is partial. Unknown days are blank. Weekly login comparisons require complete periods. There is no same-time yesterday login comparison because daily totals contain no event times. Other Growth cards retain their same-time comparison. Do not infer missing login history from registrations, submissions or active sessions.

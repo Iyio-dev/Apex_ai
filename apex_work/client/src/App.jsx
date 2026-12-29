@@ -54,13 +54,36 @@ function PwaStatusNotice() {
   );
 }
 
+// Count a visible document once, including reloads. No cookies, visit ID or referrer.
+function countLoad(){
+  if(document.visibilityState!=='visible')return;
+  document.removeEventListener('visibilitychange',countLoad);
+  fetch((import.meta.env.VITE_API_URL||'')+'/api/v1/usage/load',{
+    method:'POST',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true,
+    headers:{'Content-Type':'application/json'},body:'{}'
+  }).catch(()=>{});
+}
+let checkedLoad=false;
+function reportInitialLoad(role){
+  if(checkedLoad)return;
+  checkedLoad=true;
+  if(role && role!=='student')return;
+  document.addEventListener('visibilitychange',countLoad);
+  countLoad();
+}
+
 export function App() {
   const [user, setUser] = useState(null),
     [loading, setLoading] = useState(true);
   useEffect(() => {
     api("/auth/me")
-      .then((r) => setUser(r.user))
-      .catch(() => {})
+      .then((r) => {
+        setUser(r.user);
+        reportInitialLoad(r.user.role);
+      })
+      .catch((error) => {
+        if(error.status===401)reportInitialLoad();
+      })
       .finally(() => setLoading(false));
   }, []);
   useRevisionReminders(loading?undefined:user?.id,loading,user?.learningEnabled);

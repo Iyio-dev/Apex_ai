@@ -228,3 +228,7 @@ Built on the Phase 2D branch. Passed 188 server tests, 3 client tests, 37 integr
 ### 2026-12-29 — visual analytics before Phase 2F
 
 Reviewed the Growth, usage, study activity, retention and outcome flows. The old view buried today’s counts and separated logins. Tested the original and revised dashboards in Chromium against local MongoDB with 24 simulated students. Verified two signups, two shared logins, one submitter and two completions. A second scenario returned 10 of 15 students (66.7%, down 20.8 percentage points). Fixed narrow axis labels and desktop overflow. Verified 360 and 1280 px, switching graphs, revealing the ranking, refreshing and opening the other reports. Passed 190 server tests, 3 client tests, 37 isolated integration checks and the client build. No live student records used. Awaiting review on feature/visual-analytics. Leave PR #46 on hold.
+
+### 2026-12-29 — visits and login accuracy
+
+Verified the production alias and checked aggregate Atlas records read-only. Opt-in coverage explains why the event feed could be empty despite account activity. Traced authentication, browser consent, workspace and both admin views. Added isolated anonymous counters and a direct tab link on fix/accurate-visit-counts. No production writes. Passed 190 server tests, 3 client tests, 39 MongoDB integration checks and the production build. Local Chromium verified two public loads, no additional signed-in admin or tab counts, direct navigation and refresh at 360 and 1280 px. Deployment and production observation remain pending.

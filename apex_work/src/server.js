@@ -1,3 +1,4 @@
+import {startTraffic} from './services/learningData/traffic.js';
 import {clearStaleLearning} from './services/learningData/learningEvents.js';
 import "dotenv/config";
 import {cleanUsage} from './services/learningData/usage.js';
@@ -15,6 +16,14 @@ const startServer = async () => {
 
     validateProductionConfig(process.env);
     await connectDB();
+    async function initializeTraffic(){
+      try{await startTraffic();}
+      catch{
+        console.warn('Traffic totals unavailable. Retrying in one minute.');
+        setTimeout(initializeTraffic,60000).unref();
+      }
+    }
+    await initializeTraffic();
     const cleanup=()=>Promise.all([cleanUsage(),clearStaleLearning()]).catch(()=>console.warn('Optional usage cleanup deferred'));
     cleanup();
     setInterval(cleanup,24*60*60*1000).unref();

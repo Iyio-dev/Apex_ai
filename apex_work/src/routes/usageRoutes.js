@@ -1,3 +1,4 @@
+import {incrementTraffic} from '../services/learningData/traffic.js';
 import LearningEvent from '../models/LearningEvent.js';
 import User from '../models/User.js';
 import Assessment from '../models/Assessment.js';
@@ -17,6 +18,11 @@ import UsageEvent from '../models/UsageEvent.js';
 const router=Router();
 const accepted=res=>res.status(202).json({success:true});
 router.use(rateLimit({windowMs:60000,limit:60}));
+// This endpoint can only increment the anonymous page-load counter.
+router.post('/load',validate(z.object({}).strict()),asyncHandler(async(req,res)=>{
+  const ok=await incrementTraffic('loads');
+  res.sendStatus(ok?204:503);
+}));
 router.post('/public',validate(publicEvent),asyncHandler(async(req,res)=>{
   await recordPublic(req.body);
   res.json({success:true});

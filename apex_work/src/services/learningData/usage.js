@@ -65,7 +65,13 @@ export async function usageReport(now=new Date()){
     {$group:{_id:Object.fromEntries(Object.keys(fields).map(k=>[k,'$_id.'+k])),
       students:{$sum:1},events:{$sum:'$count'},repeat:{$sum:{$cond:[{$gte:['$count',2]},1,0]}}}}
   ];
-  const [result]=await UsageEvent.aggregate([
+  const [[coverage],[result]]=await Promise.all([
+    User.aggregate([
+      {$match:{role:'student'}},
+      {$group:{_id:null,students:{$sum:1},sharing:{$sum:{$cond:[{$eq:[{$type:'$usageSince'},'date']},1,0]}}}},
+      {$unset:'_id'}
+    ]).option({maxTimeMS:3000}),
+    UsageEvent.aggregate([
     {$match:{at:{$gte:from,$lte:now}}},
     {$lookup:{from:User.collection.name,localField:'user',foreignField:'_id',as:'account',
       pipeline:[{$match:{role:'student',usageSince:{$type:'date'}}},{$project:{usageSince:1,_id:0}}]}},
@@ -73,7 +79,6 @@ export async function usageReport(now=new Date()){
       {$eq:[{$size:'$account'},1]},{$eq:['$consent',{$first:'$account.usageSince'}]}
     ]}}]}},
     {$facet:{
-      yesterday:[{$match:{kind:'login',at:{$gte:new Date(+start-DAY),$lte:new Date(+now-DAY)}}},{$count:'count'}],
       daily:group({day:date,kind:'$kind'}),
       hours:[{$match:{kind:'login'}},...group({hour}),{$match:{students:{$gte:5}}},{$sort:{'_id.hour':1}}],
       totals:group({kind:'$kind'}),
@@ -83,7 +88,7 @@ export async function usageReport(now=new Date()){
         {$match:{events:{$gte:5}}}
       ]]))
     }}
-  ]).option({maxTimeMS:8000});
+  ]).option({maxTimeMS:8000})]);
   const days=Array.from({length:28},(_,i)=>{
     const day=lagosDay(+from+i*DAY);
     const row={day};
@@ -96,7 +101,7 @@ export async function usageReport(now=new Date()){
   });
   const totals=Object.fromEntries(result.totals.map(x=>[x._id.kind,
     ['visit','download'].includes(x._id.kind)?{events:x.events}:{students:x.students,events:x.events,repeat:x.repeat}]));
-  return {days,totals,yesterdayLogins:result.yesterday[0]?.count||0,asOf:now,timezone:zone,droppedSinceRestart:dropped,
+  return {days,totals,coverage:coverage||{students:0,sharing:0},asOf:now,timezone:zone,droppedSinceRestart:dropped,
     hours:result.hours.map(x=>({hour:x._id.hour,students:x.students,logins:x.events})),
     breakdowns:['source','campaign','platform'].flatMap(field=>result[field].map(x=>({field,...x._id,events:x.events})))};
 }

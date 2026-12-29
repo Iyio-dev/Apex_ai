@@ -771,3 +771,7 @@ Completed on the review branch. Compare delayed, fresh and comparable topic test
 ### Visual analytics before Phase 2F (implemented on review branch)
 
 Review earlier reports with realistic student journeys. Put current counts, daily and weekly changes, retention charts and an admin-only ranking by assessment use first. Keep advice out of the reports. Phase 2F remains on hold.
+
+### Visit and login accuracy (implemented on review branch)
+
+Verify the production URL, check actual aggregate records against the reporting path, fix missing or ambiguous counts and test successful logins, public visits, returns and exclusions. Preserve privacy choices.

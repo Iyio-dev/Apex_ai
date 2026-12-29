@@ -1,3 +1,5 @@
+import bcrypt from 'bcryptjs';
+import {incrementTraffic,startTraffic,trafficReport} from '../src/services/learningData/traffic.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
@@ -11,6 +13,8 @@ import {recordAccount,usageReport,cleanUsage} from '../src/services/learningData
 test('optional usage in a disposable local database',async t=>{
   process.env.JWT_SECRET=randomUUID();
   await mongoose.connect('mongodb://127.0.0.1:'+Number(process.env.QA_MONGO_PORT||27017)+'/usage_'+randomUUID().replaceAll('-',''),{serverSelectionTimeoutMS:5000});
+  assert.equal(await trafficReport(),null);
+  await startTraffic();
   const server=app.listen(0,'127.0.0.1');
   t.after(async()=>{await new Promise(resolve=>server.close(resolve));await mongoose.connection.dropDatabase();await mongoose.disconnect();});
   await Promise.all([User.init(),UsageEvent.init()]);
@@ -63,6 +67,7 @@ test('optional usage in a disposable local database',async t=>{
     await Promise.all(Array.from({length:4},()=>call('/usage/workspace',{},user)));
     await waitFor('workspace',1);await waitFor('login',1);
     const stats=(await (await call(report,null,admin)).json()).data;
+    assert.deepEqual(stats.coverage,{students:1,sharing:1});
     assert.equal(stats.days.at(-1).opened,1);
     assert.equal(stats.days.at(-1).signedIn,1);
     assert.equal(stats.days.at(-1).login,1);
@@ -88,6 +93,37 @@ test('optional usage in a disposable local database',async t=>{
     assert.equal(saved.source,'school');
     assert.equal(saved.platform,'pwa');
     assert.equal(await UsageEvent.countDocuments({kind:'login',user:actor._id}),0);
+  });
+  await t.test('count successful logins once across opt-in changes, never registrations or restored sessions',async()=>{
+    const read=async path=>(await (await call(path,null,admin)).json()).data.traffic;
+    assert.deepEqual((await (await call(report,null,admin)).json()).data.coverage,{students:2,sharing:1});
+    const first=await read(report);
+    assert.equal(first.days.at(-1).students,2);
+    assert.equal(first.days.at(-1).partial,true);
+    assert.equal(first.days.at(-2).students,undefined);
+    await startTraffic();
+    const password=randomUUID();
+    await User.updateOne({_id:admin._id},{$set:{password:await bcrypt.hash(password,4)}});
+    assert.equal((await call('/auth/login',{email:admin.email,password})).status,200);
+    assert.equal((await call('/usage/load',{students:50})).status,400);
+    const loads=await Promise.all(Array.from({length:10},()=>call('/usage/load',{})));
+    assert.ok(loads.every(r=>r.status===204));
+    const traffic=await read(report);
+    assert.equal(traffic.startedAt,first.startedAt);
+    assert.equal(traffic.days.at(-1).loads,10);
+    assert.equal(traffic.days.at(-1).staff,1);
+    assert.equal(traffic.days.at(-1).students,2);
+    assert.deepEqual(await read('/admin/learning-data/growth'),traffic);
+    const records=await mongoose.connection.collection('traffictotals').find().toArray();
+    for(const record of records)assert.ok(Object.keys(record).every(k=>['_id','startedAt','expiresAt','students','staff','loads'].includes(k)));
+  });
+  await t.test('Lagos midnight starts a separate day and empty covered days show zero',async()=>{
+    const tomorrow=new Date(Date.now()+86400000).toLocaleDateString('sv-SE',{timeZone:'Africa/Lagos'});
+    const midnight=new Date(tomorrow+'T00:00:00+01:00');
+    await incrementTraffic('students',new Date(+midnight-1));
+    await incrementTraffic('students',midnight);
+    const {days}=await trafficReport(new Date(+midnight+86400000));
+    assert.deepEqual(days.slice(-3).map(d=>d.students),[3,1,0]);
   });
   await t.test('five distinct accounts expose a Lagos hour, deletion hides it again',async()=>{
     const at=new Date('2026-12-28T23:15:00Z');

@@ -49,38 +49,43 @@ function Lines({rows,prior,percent=false,title}){
   </div>;
 }
 
-const metrics={joined:'New students',login:'Logins',students:'Students who submitted',assessments:'Assessments completed'};
+const metrics={joined:'New students',login:'Student logins',students:'Students who submitted',assessments:'Assessments completed'};
 export function Trends({data}){
   const [key,select]=useState('students');
-  const {trend,logins,comparison,weeks,yesterday}=data;
-  const days=trend.map((d,i)=>({...d,login:logins?.days[i].events,assessments:d.daily+d.practice}));
+  const {trend,traffic,comparison,weeks,yesterday}=data;
+  const days=trend.map(d=>{
+    const counts=traffic?.days.find(r=>r.day===d.date);
+    const partial=counts?.partial&&d!==trend.at(-1);
+    return {...d,login:partial?null:counts?.students,assessments:d.daily+d.practice};
+  });
   const today=days.at(-1),before=days.slice(0,7),week=days.slice(7,14);
-  const previous={...yesterday,login:logins?.yesterday};
+  const previous=yesterday;
   const total=(rows,k)=>k==='students'?(rows===week?comparison.current:comparison.previous):
-    rows[0][k]==null?null:rows.reduce((n,d)=>n+d[k],0);
+    rows.some(d=>d[k]==null)?null:rows.reduce((n,d)=>n+d[k],0);
   const line=rows=>rows.map(d=>({date:d.date,value:d[key]}));
   const last=weeks.at(-1),pct=rate(last);
   return <>
     <section className="panel space-y-3">
       <div className="trend-header"><h2 className="heading">Today so far</h2>
         <span className="muted text-sm">{date(today.date)} · {new Date(data.asOf).toLocaleTimeString('en-GB',{timeZone:data.timezone,hour:'2-digit',minute:'2-digit'})} Lagos</span></div>
-      <p className="text-sm muted">Compared with yesterday at the same time</p>
+      <p className="text-sm muted">Arrows compare with yesterday at the same time.</p>
       <div className="trend-cards">{Object.entries(metrics).map(([k,name])=>
-        <div key={k}><span>{name}</span><b>{fmt(today[k])}</b><Delta value={today[k]} base={previous[k]}/>
-          <small>Yesterday · {fmt(previous[k])}</small></div>)}</div>
-      <p className="muted text-sm">{logins?today.login+' logins from '+logins.days.at(-1).students+' students who share activity. '+(logins.partial?'Some events may be missing.':''):'Login data unavailable.'} {today.daily} daily and {today.practice} practice assessments completed.</p>
+        <div key={k}><span>{name}</span><b>{fmt(today[k])}</b> {k==='login'?<small>{traffic?.days.at(-1).partial?'Since counting began':'Successful sign-ins today'}</small>:<>
+          <Delta value={today[k]} base={previous[k]}/><small>Yesterday · {fmt(previous[k])}</small></>}</div>)}</div>
+      <p className="muted text-sm">{traffic?'Repeat logins count. Staff and restored sessions are excluded.':'Login totals unavailable.'} {traffic?.dropped>0&&'Some counts may be incomplete.'} {today.daily} daily and {today.practice} practice assessments completed.</p>
     </section>
     <section className="panel space-y-3">
       <h2 className="heading">Last 7 full days</h2>
       <p className="muted text-sm">{span(week)} vs {span(before)} · Select a metric to change the graph.</p>
       <div className="trend-cards">{Object.entries(metrics).map(([k,name])=>
-        <button key={k} type="button" disabled={week[0][k]==null} aria-pressed={key===k} onClick={()=>select(k)}>
+        <button key={k} type="button" disabled={total(week,k)==null} aria-pressed={key===k} onClick={()=>select(k)}>
           <span>{name}</span><b>{fmt(total(week,k))}</b>
           <Delta value={total(week,k)} base={total(before,k)}/><small>Prior week · {fmt(total(before,k))}</small>
         </button>)}</div>
+      {total(before,'login')==null&&<p className="muted text-sm">A dash means a full week of login counts is unavailable.</p>}
       <h3 className="font-semibold">{metrics[key]} by day</h3>
       <Lines key={key} title={metrics[key]} rows={line(week)} prior={line(before)}/>
-      <p className="muted text-sm">{key==='students'?'Each student counts once per week in the totals and once per day on the graph.':key==='login'?'Only shared sign-ins count. A zero can mean nobody shared data. Coverage can change between weeks.':key==='assessments'?'Daily and practice assessments, including revision.':'New student accounts only.'}</p>
+      <p className="muted text-sm">{key==='students'?'Each student counts once per week in the totals and once per day on the graph.':key==='login'?'Successful student sign-ins, including repeat logins.':key==='assessments'?'Daily and practice assessments, including revision.':'New student accounts only.'}</p>
       <details><summary className="cursor-pointer text-sm">Daily totals for both weeks</summary>
         <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr>{['Day','Joined','Logins','Students who submitted','Completed'].map(t=><th key={t}>{t}</th>)}</tr></thead>
           <tbody>{days.slice(0,14).reverse().map(d=><tr key={d.date} className="text-center"><td>{date(d.date)}</td>{Object.keys(metrics).map(k=><td key={k}>{fmt(d[k])}</td>)}</tr>)}</tbody></table></div>
