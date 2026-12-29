@@ -6,8 +6,8 @@ import {assessments} from './learningEvents.js';
 import {lagosDay} from './growthMetrics.js';
 
 const DAY=86400000;
-const zone='Africa/Lagos';
-const account={$lookup:{from:User.collection.name,foreignField:'_id',localField:'user',as:'owner',
+export const zone='Africa/Lagos';
+export const account={$lookup:{from:User.collection.name,foreignField:'_id',localField:'user',as:'owner',
   pipeline:[{$match:{role:'student',learningSince:{$type:'date'}}},{$project:{learningSince:1,_id:0}}]}};
 const sum=condition=>({$sum:{$cond:[condition,1,0]}});
 export async function learningReport(now=new Date()){

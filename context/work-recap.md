@@ -224,3 +224,9 @@ PR #43 is live on Render and both Vercel projects. Verified production Study act
 ## Phase 2E
 
 Built on the Phase 2D branch. Passed 188 server tests, 3 client tests, 37 integration checks against isolated MongoDB and the production client build. Local Chromium verified opening and refreshing the empty report and widths of 360 and 1280 pixels. Integration fixtures tested the populated API, opt-in and withdrawal, score suppression and revoking a previously approved question. No production measurements or deployment.
+
+### 2026-12-29 — Phase 2F
+
+PRs #44 and #45 merged. Render and Vercel deployed ca2dd14. Production readiness returned 200, protected endpoints returned 401 signed out, and the frontend bundle contained both sections. No live admin records were read.
+
+Phase 2F is on feature/phase2f-insights for review. Traced Growth, consent checks, retention and outcome queries. Verified 191 server tests, 3 client tests, 37 isolated MongoDB checks, a production build and a local signed-in browser at 360 and 1280 px including refresh. The weekly brief has no billing feed. Merge and deployment remain separate.

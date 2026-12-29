@@ -217,3 +217,7 @@ The new ordered funnel uses 168 hours from registration. Growth's older activati
 ## Phase 2E decisions
 
 The outcomes report reuses the shared evidence loader and current bank checks. It stores a separate opt-in timestamp only. No baseline or raw answer copies are persisted. Five matched students are required for scores. See founder-dashboard.md for selection limits and scaling.
+
+### Phase 2F decisions
+
+Load insights when expanded so the score query does not delay Growth. Reuse retention and outcome definitions. Count unique consenting students per tool and signal. No new tracking, external AI calls, stored reports or cost estimates. Ranking and limitations are in founder-dashboard.md.

@@ -1,3 +1,4 @@
+import {WeeklyBrief} from './WeeklyBrief';
 import React,{useEffect,useMemo,useState} from 'react';
 import {NavLink} from 'react-router-dom';
 import {Clock,Database,ChartNoAxesCombined,ClipboardList,BrainCircuit,CheckCircle2,RefreshCw,Download,Plus,Search,X,ArrowLeft,ChevronLeft,ChevronRight} from 'lucide-react';
@@ -135,6 +136,7 @@ function Growth({data}) {
       <p className="muted">{c.previous ? 'We counted students who submitted in both weeks. ' : 'There is no return rate yet. '}The comparison week was {short(trend[0].date)} – {short(trend[6].date)}.</p>
       {c.previous>0 && c.previous<10 && <p className="text-sm">Only {c.previous} in the earlier group. Wait for more students before judging the trend.</p>}
     </section>
+    <WeeklyBrief/>
     <RetentionDetails/>
     <div className="data-metrics-grid">
       <Metric title="New students" value={c.newcomers} note="Accounts created"/>
@@ -146,7 +148,6 @@ function Growth({data}) {
       {c.newcomers ? <>
         <p>Of {c.newcomers} who joined, <strong>{c.withProfile}</strong> have a valid profile now. <strong>{c.submitted}</strong> submitted an assessment by the end of the period.</p>
         <p className="muted text-sm">Students who joined later had less time to try an assessment.</p>
-        {c.submitted<c.newcomers && <p><strong>What to check next</strong> · Watch a new student go from registration to their first assessment. Ask where they got stuck.</p>}
       </> : <p>No new registrations during this period.</p>}
     </section>
     <section className="panel space-y-3">

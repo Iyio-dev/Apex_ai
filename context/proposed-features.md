@@ -767,3 +767,7 @@ Completed on the review branch. Added the detailed Growth report for new student
 ### Phase 2E — academic improvement
 
 Completed on the review branch. Compare delayed, fresh and comparable topic tests separately from usage. Report score changes, low-score recovery, coverage and exclusions using aggregate admin access.
+
+### Phase 2F — automated growth insights (implemented on review branch)
+
+Add a plain-language weekly brief in Growth with evidence, up to three ranked actions, suggested owners, follow-up dates and checks. Use deterministic rules, protect optional samples, and make missing data explicit.
