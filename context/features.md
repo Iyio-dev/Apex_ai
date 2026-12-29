@@ -206,3 +206,7 @@ Learning data → Learning outcomes compares first and later scores using matche
 ### Visual analytics review branch
 
 Growth includes same-time daily comparisons, weekly metric cards, selectable two-line graphs, a four-week retention chart and a separate admin-only list of the ten most active assessment users. Signup steps, plan statuses, login hours, tool adoption and matched scores have bar charts. See founder-dashboard.md for definitions.
+
+### Visit and login accuracy — review branch
+
+/admin/data?tab=usage opens Visits & logins. Daily page loads, student logins, staff logins and combined successful logins are separate from optional shared visits and distinct signed-in students. Growth reads the same daily student login totals.

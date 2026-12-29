@@ -1,3 +1,4 @@
+import {incrementTraffic} from '../services/learningData/traffic.js';
 import {enqueueUsage,recordAccount} from "../services/learningData/usage.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
@@ -81,7 +82,9 @@ export const login = asyncHandler(async (req, res) => {
   const token = generateToken(user);
 
   setSession(res, token);
-  enqueueUsage(()=>recordAccount(user,"login",req.id));
+  const at=new Date();
+  await incrementTraffic(user.role==="student"?"students":"staff",at);
+  enqueueUsage(()=>recordAccount(user,"login",req.id,{},at));
   res.status(200).json({
     success: true,
     message: "Login successful.",

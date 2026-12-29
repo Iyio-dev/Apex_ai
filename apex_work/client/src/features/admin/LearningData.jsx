@@ -89,11 +89,16 @@ export default function LearningData(){
  const {data:programmes}=useLoad('/academic/programmes');
  const availableSubjects=[...new Set([...subjects,...(programmes||[]).flatMap(programme=>programme.subjects)])].sort();
  const {user}=useAuth();
- const [tab,setTab]=useState('growth'),[form,setForm]=useState({}),[filters,setFilters]=useState({}),[offset,setOffset]=useState(0),[version,setVersion]=useState(0),[data,setData]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[editor,setEditor]=useState(null),[manual,setManual]=useState(false),[promoting,setPromoting]=useState(false);
+ const [tab,setTab]=useState(()=>new URLSearchParams(location.search).get('tab')==='usage'?'usage':'growth'),[form,setForm]=useState({}),[filters,setFilters]=useState({}),[offset,setOffset]=useState(0),[version,setVersion]=useState(0),[data,setData]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[editor,setEditor]=useState(null),[manual,setManual]=useState(false),[promoting,setPromoting]=useState(false);
  const admin=user?.role==='admin';
  const path=useMemo(()=>["growth","usage","learning","outcomes"].includes(tab)?ROOT+"/"+tab:`${ROOT}/${tab==='summary'?'summary':tab==='questions'?'questions':tab==='dataset'?'dataset':'ai-events'}?${queryString({...filters,...(tab==='summary'?{}:{offset,limit:PAGE})})}`,[tab,filters,offset]);
  useEffect(()=>{if(!admin)return;let active=true;setLoading(true);setError('');setData(null);api(path).then(result=>{if(active)setData(result)}).catch(e=>{if(active)setError(errorText(e))}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[path,version,admin]);
- const changeTab=next=>{setTab(next);setForm({});setFilters({});setOffset(0);setEditor(null);setManual(false);setData(null);};
+ const changeTab=next=>{
+   const url=new URL(location.href);
+   if(next==='usage')url.searchParams.set('tab','usage');
+   else url.searchParams.delete('tab');
+   history.replaceState(history.state,'',url);
+   setTab(next);setForm({});setFilters({});setOffset(0);setEditor(null);setManual(false);setData(null);};
  const refresh=()=>setVersion(v=>v+1);
  const saved=()=>{setEditor(null);setManual(false);refresh()};
  const promote=async row=>{if(promoting)return;if(!window.confirm('Add this approved copy to the existing question bank? Original assessment records will not change.'))return;setPromoting(true);try{await api(`${ROOT}/dataset/${encodeURIComponent(row.key)}/promote`,{method:'POST'});toast('Bank copy available. Check its status under Import & review.','success')}catch(e){toast(errorText(e),'error')}finally{setPromoting(false)}};
@@ -170,7 +175,9 @@ function Growth({data}) {
 }
 
 function Usage({data}){
-  const {days,totals:t,hours,breakdowns}=data;
+  const {days,totals:t,hours,breakdowns,traffic}=data;
+  const current=traffic?.days.at(-1);
+  const recorded=traffic?.days.filter(d=>d.students!=null).reverse()||[];
   const today=days.at(-1);
   const first=days.find(d=>Object.keys(d).length>1);
   const [expanded,setExpanded]=useState(false);
@@ -180,36 +187,53 @@ function Usage({data}){
   const events=key=>t[key]?.events||0;
   return <div className="space-y-5">
     <section className="panel space-y-2">
-      <p className="data-eyebrow">Optional activity · Lagos time</p>
-      <h2 className="heading">Who opened APEX today?</h2>
-      <p>Only students who chose to share activity are included. A student can open APEX without signing in again.</p>
-      <p className="muted text-sm">{first?'First recorded activity in this 28-day window was on '+short(first.day)+'. Today is still in progress.':'No shared activity in the last 28 days. Earlier login times cannot be recovered.'}</p>
+      <p className="data-eyebrow">Today · {short(today.day)} · Lagos time</p>
+      <h2 className="heading">Visits &amp; logins</h2>
+      {current?<>
+        <div className="data-metrics-grid">
+          <Metric title="Page loads" value={current.loads} note="Includes refreshes"/>
+          <Metric title="Student logins" value={current.students} note="Includes repeat logins"/>
+          <Metric title="Staff logins" value={current.staff} note="Admins and editors"/>
+          <Metric title="All logins" value={current.students+current.staff} note="Successful sign-ins only"/>
+        </div>
+        <p className="muted text-sm">Page loads count visible opens and refreshes by signed-out visitors and students. Signed-in staff are excluded. They do not measure unique people. Blocked requests and older apps can be missed. Returning with a saved session does not count as a new login.</p>
+        <p className="text-sm">Counts started {new Date(traffic.startedAt).toLocaleString('en-GB',{timeZone:'Africa/Lagos',dateStyle:'medium',timeStyle:'short'})} Lagos time. The first day is partial.</p>
+        {traffic.dropped>0&&<p role="alert">Some counter updates failed since the last restart.</p>}
+        <Table headers={['Day','Page loads','Student logins','Staff logins']} rows={recorded.map(d=>[short(d.day)+(d.partial?' *':''),d.loads,d.students,d.staff])}/>
+      </>:<p role="alert">Daily counters unavailable. Refresh to retry.</p>}
+    </section>
+    <section className="panel space-y-2">
+      <h2 className="heading">Optional sharing · today</h2>
+      {data.coverage&&<p><strong>{data.coverage.sharing} of {data.coverage.students}</strong> student accounts currently share activity.</p>}
+      <p>{today.visit||0} shared landing-page visits · {today.download||0} shared download clicks</p>
+      <p className="muted text-sm">A new visit starts after 30 minutes away. Public visits use a separate browser choice. Only students who share activity appear in the workspace and hourly figures.</p>
+      {!first&&<p>No shared activity recorded in 28 days.</p>}
       {!!data.droppedSinceRestart && <p role="alert">Some counts may be incomplete. This server dropped {data.droppedSinceRestart} events since restarting.</p>}
     </section>
     {first && <>
-      <div className="data-metrics-grid">
-        <Metric title="Opened today" value={today.opened||0} note="Distinct students"/>
-        <Metric title="Signed in today" value={today.signedIn||0} note={(today.login||0)+' successful sign-ins'}/>
+      {data.coverage?.sharing!==0&&<div className="data-metrics-grid">
+        <Metric title="Shared workspace opens" value={today.opened||0} note="Distinct students"/>
+        <Metric title="Students sharing logins" value={today.signedIn||0} note={(today.login||0)+' successful sign-ins'}/>
         <Metric title="Workspace visits" value={today.workspace||0} note="Another visit starts after 30 minutes away"/>
-      </div>
+      </div>}
       <section className="panel space-y-3">
-        <h2 className="heading">Daily activity</h2>
-        <Table headers={['Date','Students who opened','Students who signed in','Sign-ins','Visits']} rows={rows.map(d=>[short(d.day),d.opened||0,d.signedIn||0,d.login||0,d.workspace||0])}/>
+        <h2 className="heading">Daily activity · shared only</h2>
+        <Table headers={['Date','Public visits','Students who opened','Students who signed in','Sign-ins','Workspace visits']} rows={rows.map(d=>[short(d.day),d.visit||0,d.opened||0,d.signedIn||0,d.login||0,d.workspace||0])}/>
         {first.day<days[21].day&&<button className="data-secondary" onClick={()=>setExpanded(!expanded)}>{expanded?'Show last week':'Show up to 28 days'}</button>}
       </section>
       <section className="panel space-y-3">
-        <h2 className="heading">When do students sign in?</h2>
+        <h2 className="heading">When do students who share activity sign in?</h2>
         <Bars items={hours.map(h=>[hour(h.hour)+' · logins',h.logins])}/>
         <p className="muted text-sm">Last 28 days, grouped by hour in Lagos. Each hour needs five different students to appear.</p>
         <Table headers={['Hour starting','Students','Sign-ins']} rows={hours.map(h=>[hour(h.hour),h.students,h.logins])} empty="No hour has enough students to show yet."/>
       </section>
       <section className="panel space-y-3">
-        <h2 className="heading">Activity over 28 days</h2>
+        <h2 className="heading">Shared activity over 28 days</h2>
         <p>{t.workspace?.repeat||0} of {t.workspace?.students||0} students opened the workspace more than once. Multiple visits can happen on one day.</p>
         <Table headers={['Action','Students','Times']} rows={Object.entries({registered:'Joined',login:'Signed in',logout:'Signed out',workspace:'Opened workspace',profile:'Created profile',edit:'Edited profile'}).map(([key,name])=>[name,t[key]?.students||0,events(key)])}/>
       </section>
       <section className="panel space-y-3">
-        <h2 className="heading">Where visits came from</h2>
+        <h2 className="heading">Shared visits over 28 days</h2>
         <p>{events('visit')} public visits · {events('download')} visits with an Android download click</p>
         <p className="muted text-sm">Public visits use a separate browser choice. Clicks cannot confirm installs. Only groups with at least five events appear. Visits and signups are counted independently.</p>
         <Table headers={['Group','Label','Action','Count']} rows={breakdowns.map(x=>[x.field,x.name,x.kind==='visit'?'Visits':'Signups',x.events])} empty="No groups have enough events yet."/>

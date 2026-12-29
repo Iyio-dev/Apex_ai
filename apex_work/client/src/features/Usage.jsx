@@ -78,14 +78,14 @@ export function VisitChoice(){
   }
   return <details className="max-w-6xl mx-auto mt-3">
     <summary className="cursor-pointer">Optional visit statistics · {enabled?'On':'Off'}</summary>
-    <p className="my-2">Help us count public visits and Android download clicks for up to 90 days. We use a random visit code, time, platform and approved campaign labels. Your account choice is separate. You can study with both off.</p>
+    <p className="my-2">APEX counts page loads separately without a visit code. Help us count public visits and Android download clicks for up to 90 days. We use a random visit code, time, platform and approved campaign labels. Your account choice is separate. You can study with both off.</p>
     <button disabled={busy} className="underline mr-4" onClick={()=>change(true)}>Allow visits</button>
     <button disabled={busy} className="underline" onClick={()=>change(false)}>Turn off and clear</button>
     <p role="status">{message}</p>
   </details>;
 }
 
-export const usageNotice='Optional. Share when you sign in, sign out, open your workspace or save your profile. We link these events to your account for up to 90 days and show admins grouped totals. You can turn this off and erase these events in Academic profile.';
+export const usageNotice='APEX counts successful logins by day without account details. Optional. Share when you sign in, sign out, open your workspace or save your profile. We link these events to your account for up to 90 days and show admins grouped totals. You can turn this off and erase these events in Academic profile.';
 
 export function AccountChoice(){
   const {user,setUser}=useAuth();

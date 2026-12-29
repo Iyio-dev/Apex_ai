@@ -221,3 +221,7 @@ The outcomes report reuses the shared evidence loader and current bank checks. I
 ### Visual analytics decisions
 
 Phase 2F recommendations are on hold. This branch starts from main after PR #45. Keep optional activity aggregated. The separate no-store roster uses only account names and saved assessment counts on request. Login and growth queries share the exact cutoff. The roster includes today, while the week-over-week charts exclude today.
+
+### Visit and login counting decisions
+
+Anonymous totals use a separate traffictotals collection in the existing database. Successful authentication increments one role counter before returning. Account-linked event sharing stays opt-in. Page loads are client signals with no credentials, referrer or visitor code. They include reloads and cannot measure unique visitors. No backfill. See founder-dashboard.md.
