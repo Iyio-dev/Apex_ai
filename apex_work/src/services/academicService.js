@@ -105,7 +105,32 @@ export const createPlan = async (user,data) => {
 export const updatePlan = async (user, id, data) => { const doc = await plan(user, id); if(data.activities) await checkActivities(user,data.activities); Object.assign(doc, data); await doc.save(); return visiblePlan(user,id) };
 export const removePlan = async (user, id) => { const doc = await plan(user, id); await doc.deleteOne() };
 export const addActivity = async (user, id, data) => { await checkActivities(user,[data]); const doc = await plan(user, id); doc.activities.push(data); await doc.save(); return doc.activities.at(-1) };
-export const changeActivity = async (user, id, activityId, data) => { validateObjectId(activityId); const doc = await plan(user, id); const a = doc.activities.id(activityId); if (!a) bad("Activity not found", 404); await checkActivities(user,[{ ...a.toObject(), ...data }]); Object.assign(a, data); await doc.save(); return a };
+export const changeActivity = async (user,id,activityId,data,onTransition) => {
+ validateObjectId(activityId);
+ const doc=await plan(user,id);
+ const a=doc.activities.id(activityId);
+ if(!a)bad("Activity not found",404);
+ await checkActivities(user,[{...a.toObject(),...data}]);
+ const transitions=[];
+ if(data.studyState){
+   if(data.status || a.continued || !["scheduled","partial"].includes(a.status))
+     bad("Reopen this session before studying.",409);
+   if(data.studyState!==a.studyState){
+     if(data.studyState==="paused" && a.studyState!=="running")bad("Start this session first.",409);
+     transitions.push(data.studyState==="paused"?"paused":a.studyState==="paused"?"resumed":"started");
+   }
+ }
+ if(data.status && data.status!==a.status){
+   if(a.status==="completed" || a.status==="skipped")transitions.push("reopened");
+   if(data.status!=="scheduled")transitions.push(data.status);
+   a.studyState=undefined;
+ }
+ if(data.date && inputDateKey(data.date)!==inputDateKey(a.date))transitions.push("rescheduled");
+ Object.assign(a,data);
+ await doc.save();
+ onTransition?.(transitions);
+ return a;
+};
 export const removeActivity = async (user, id, activityId) => { validateObjectId(activityId); const doc = await plan(user, id); const a = doc.activities.id(activityId); if (!a) bad("Activity not found", 404); a.deleteOne(); await doc.save() };
 export const generatePlan = async (user, { days = 7, startDate }) => { const p = await profile(user); if (!p) bad("Create an academic profile first"); const all = coveredScope(await findStudentSyllabuses(p)).records; const covered = await progress(user); const map = new Map(covered.map(x => [String(x.topic), x])); const topics = all.flatMap(s => s.topics.map(t => ({ subject: s.subject, topic: t, progress: map.get(String(t._id)) }))).filter(x => !x.progress?.lectureCovered || x.progress.understanding < 3); topics.sort((a, b) => Number(p.weaknesses.includes(b.subject) || p.weaknesses.includes(b.topic.name)) - Number(p.weaknesses.includes(a.subject) || p.weaknesses.includes(a.topic.name)) || (a.progress?.understanding ?? 0) - (b.progress?.understanding ?? 0)); const dailyMinutes = Math.floor(p.weeklyHours * 60 / 7); const activities = []; let index = 0; const firstDay = startDate ? inputDateKey(startDate) : dateKey(); for (let d = 0; d < days && index < topics.length; d++) { let remaining = dailyMinutes; while (remaining >= 15 && index < topics.length) { const t = topics[index++]; const duration = Math.min(remaining, Math.max(15, Math.round(t.topic.estimatedHours * 60))); const day = addCalendarDays(firstDay, d); activities.push({ subject: t.subject, topic: t.topic._id, title: `Study ${t.topic.name}`, date: calendarDate(day), estimatedMinutes: duration, priority: p.weaknesses.includes(t.subject) || p.weaknesses.includes(t.topic.name) ? "high" : "medium" }); remaining -= duration } } return createPlan(user, { name: `Personalized ${days}-day plan`, activities }) };
 export const questions = async (options,user,editor=false) => paginateQuery({ model: Question, options,filter:editor?{}:{...visibleBank,topic:{$in:[...(await studentScope(user)).topics.keys()]}} });
@@ -187,7 +212,7 @@ export const dashboard = async user => {
  } : record ? { blockedUntilTomorrow: true } : null;
  return { currentPlan: visible[0] || null, todaysActivities: visible.flatMap(p => p.activities.filter(a => dayKey(a.date) === today).map(a => ({ ...a, planId: p._id }))), assessment, progress: progressStats, overview:overview?.overview||null };
 };
-export async function recoverSession(user,id,activityId,remaining,save=false){
+export async function recoverSession(user,id,activityId,remaining,save=false,onSaved){
   validateObjectId(activityId);
   const scope=await studentScope(user);
   const doc=await plan(user,id,scope.profile);
@@ -204,14 +229,18 @@ export async function recoverSession(user,id,activityId,remaining,save=false){
   const day=inputDateKey(save);
   if(!dates.includes(day))bad("That day is full or outside your study dates. Choose another day.",409);
   const date=calendarDate(day);
+  let continuation;
   if(partial){
     const next=activity.toObject();
     delete next._id;
     activity.estimatedMinutes-=minutes;
     activity.actualMinutes ||= activity.estimatedMinutes;
     activity.continued=true;
-    doc.activities.push({...next,date,estimatedMinutes:minutes,status:"scheduled",actualMinutes:0,understanding:0,feedback:""});
+    activity.studyState=undefined;
+    doc.activities.push({...next,studyState:undefined,date,estimatedMinutes:minutes,status:"scheduled",actualMinutes:0,understanding:0,feedback:""});
+    continuation=doc.activities.at(-1)._id;
   }else{
+    activity.studyState=undefined;
     activity.date=date;
     activity.status="scheduled";
   }
@@ -224,7 +253,8 @@ export async function recoverSession(user,id,activityId,remaining,save=false){
     if(error.name==="VersionError")bad("Your plan changed. Refresh before trying again.",409);
     throw error;
   }
+  onSaved?.(continuation);
   return scopedPlan(scope,doc.toObject());
 }
-export const reschedule = async (user,id,activityId,date,remaining) =>
-  recoverSession(user,id,activityId,remaining,date);
+export const reschedule = async (user,id,activityId,date,remaining,onSaved) =>
+  recoverSession(user,id,activityId,remaining,date,onSaved);

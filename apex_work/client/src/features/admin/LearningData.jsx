@@ -90,7 +90,7 @@ export default function LearningData(){
  const {user}=useAuth();
  const [tab,setTab]=useState('growth'),[form,setForm]=useState({}),[filters,setFilters]=useState({}),[offset,setOffset]=useState(0),[version,setVersion]=useState(0),[data,setData]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[editor,setEditor]=useState(null),[manual,setManual]=useState(false),[promoting,setPromoting]=useState(false);
  const admin=user?.role==='admin';
- const path=useMemo(()=>["growth","usage"].includes(tab)?ROOT+"/"+tab:`${ROOT}/${tab==='summary'?'summary':tab==='questions'?'questions':tab==='dataset'?'dataset':'ai-events'}?${queryString({...filters,...(tab==='summary'?{}:{offset,limit:PAGE})})}`,[tab,filters,offset]);
+ const path=useMemo(()=>["growth","usage","learning"].includes(tab)?ROOT+"/"+tab:`${ROOT}/${tab==='summary'?'summary':tab==='questions'?'questions':tab==='dataset'?'dataset':'ai-events'}?${queryString({...filters,...(tab==='summary'?{}:{offset,limit:PAGE})})}`,[tab,filters,offset]);
  useEffect(()=>{if(!admin)return;let active=true;setLoading(true);setError('');setData(null);api(path).then(result=>{if(active)setData(result)}).catch(e=>{if(active)setError(errorText(e))}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[path,version,admin]);
  const changeTab=next=>{setTab(next);setForm({});setFilters({});setOffset(0);setEditor(null);setManual(false);setData(null);};
  const refresh=()=>setVersion(v=>v+1);
@@ -99,8 +99,8 @@ export default function LearningData(){
  if(!admin)return <section className="panel"><h2 className="heading">Administrator access required</h2><p className="muted">Sign in with an administrator account to view learning data.</p><NavLink className="data-secondary mt-4" to="/admin">Back to content admin</NavLink></section>;
  const rows=data?.results||[];
  return <div className="space-y-5 learning-data"><div className="data-section-header"><div><NavLink to="/admin" className="data-back"><ArrowLeft size={15}/>Content admin</NavLink><p className="data-eyebrow mt-3">APEX · ADMIN</p><h1 className="text-3xl font-bold mt-1">Learning data</h1><p className="muted mt-1">See who comes back to study, then review content and AI requests.</p></div><button className="data-secondary" onClick={refresh} disabled={loading}><RefreshCw size={17}/>Refresh</button></div>
- <div className="data-tabs" role="group" aria-label="Data engine views">{[['growth','Growth',ChartNoAxesCombined],['usage','Visits & logins',Clock],['summary','Overview',ChartNoAxesCombined],['questions','Question explorer',ClipboardList],['dataset','Reviewed dataset',Database],['ai-events','AI requests',BrainCircuit]].map(([id,title,Icon])=><button key={id} aria-pressed={tab===id} className={tab===id?'selected':''} onClick={()=>id!==tab&&changeTab(id)}><Icon size={17}/>{title}</button>)}</div>
- {tab!=='growth'&&tab!=='usage'&&<form className="panel data-filters" onSubmit={e=>{e.preventDefault();setOffset(0);setFilters({...form,search:form.search?.trim()||undefined});setEditor(null);setManual(false)}}><div className="data-filter-grid">
+ <div className="data-tabs" role="group" aria-label="Data engine views">{[['growth','Growth',ChartNoAxesCombined],['usage','Visits & logins',Clock],['learning','Study activity',ClipboardList],['summary','Overview',ChartNoAxesCombined],['questions','Question explorer',ClipboardList],['dataset','Reviewed dataset',Database],['ai-events','AI requests',BrainCircuit]].map(([id,title,Icon])=><button key={id} aria-pressed={tab===id} className={tab===id?'selected':''} onClick={()=>id!==tab&&changeTab(id)}><Icon size={17}/>{title}</button>)}</div>
+ {tab!=='growth'&&tab!=='usage'&&tab!=='learning'&&<form className="panel data-filters" onSubmit={e=>{e.preventDefault();setOffset(0);setFilters({...form,search:form.search?.trim()||undefined});setEditor(null);setManual(false)}}><div className="data-filter-grid">
  {(tab==='questions'||tab==='dataset')&&<><Field label="Search"><input className="field" placeholder="Question, topic or tag" maxLength={120} value={form.search||''} onChange={e=>setForm(f=>({...f,search:e.target.value}))}/></Field><Filter label="Subject" name="subject" values={availableSubjects} form={form} setForm={setForm}/><Filter label="Source" name="source" values={tab==='dataset'?['daily','objective','revision','manual']:['daily','objective','revision']} form={form} setForm={setForm}/><Filter label="Difficulty" name="difficulty" values={tab==='dataset'?['easy','medium','hard']:['unrated','easy','medium','hard']} form={form} setForm={setForm}/></>}
  {tab==='dataset'&&<Field label="Review status"><select className="field" value={form.status||'approved'} onChange={e=>setForm(f=>({...f,status:e.target.value}))}><option value="approved">Approved only</option><option value="pending">Pending copies</option><option value="rejected">Rejected copies</option><option value="all">All curated copies</option></select></Field>}
  {tab==='questions'&&<><Filter label="Review status" name="review" values={['pending','approved','rejected']} form={form} setForm={setForm}/><Filter label="Assessment status" name="state" values={['ready','submitted','generating','cancelled']} form={form} setForm={setForm}/><Filter label="Outcome" name="outcome" values={['correct','incorrect','unanswered']} form={form} setForm={setForm}/></>}
@@ -113,7 +113,7 @@ export default function LearningData(){
  {tab==='ai-events'&&<p className="muted text-sm">Operational metadata is retained for 90 days. Logs exclude prompts, responses, credentials and student IDs. Token counts may be missing.</p>}
  {editor&&<Editor key={editor.key} row={editor} onClose={()=>setEditor(null)} onSaved={saved}/>}{manual&&<Editor key="manual" manual onClose={()=>setManual(false)} onSaved={saved}/>}
  {error&&<div className="panel data-error" role="alert">{error} <button className="data-secondary ml-2" onClick={refresh}>Retry</button></div>}
- {loading?<ApexLoader message="Loading learning data"/>:data&&tab==='usage'?<Usage data={data}/>:data&&tab==='growth'?<Growth data={data}/>:data&&tab==='summary'?<Summary data={data}/>:data&&tab==='ai-events'?<section className="panel"><Table headers={['Time','Provider / model','Feature','Outcome','Requests','Duration','Reported tokens','Diagnostic']} rows={rows.map(r=>[date(r.createdAt),<span>{r.provider}<small className="block muted">{r.model}</small></span>,label(r.feature),<Tag value={r.outcome}/>,number(r.requests),`${r.durationMs} ms`,`${number(r.inputTokens)} / ${number(r.outputTokens)}`,r.errorCode||r.validationReason||'—'])}/><Pager {...{pagination:data.pagination,offset,setOffset,busy:loading}}/></section>:data&&<div className="space-y-3">{!rows.length&&<div className="panel muted">No results match these filters.</div>}{rows.map(r=><QuestionCard key={r.key} row={r} dataset={tab==='dataset'} onReview={row=>{setEditor(row);setManual(false);window.scrollTo({top:0,behavior:'smooth'})}} onPromote={promote}/>)}<Pager {...{pagination:data.pagination,offset,setOffset,busy:loading}}/></div>}
+ {loading?<ApexLoader message="Loading learning data"/>:data&&tab==='learning'?<Learning data={data}/>:data&&tab==='usage'?<Usage data={data}/>:data&&tab==='growth'?<Growth data={data}/>:data&&tab==='summary'?<Summary data={data}/>:data&&tab==='ai-events'?<section className="panel"><Table headers={['Time','Provider / model','Feature','Outcome','Requests','Duration','Reported tokens','Diagnostic']} rows={rows.map(r=>[date(r.createdAt),<span>{r.provider}<small className="block muted">{r.model}</small></span>,label(r.feature),<Tag value={r.outcome}/>,number(r.requests),`${r.durationMs} ms`,`${number(r.inputTokens)} / ${number(r.outputTokens)}`,r.errorCode||r.validationReason||'—'])}/><Pager {...{pagination:data.pagination,offset,setOffset,busy:loading}}/></section>:data&&<div className="space-y-3">{!rows.length&&<div className="panel muted">No results match these filters.</div>}{rows.map(r=><QuestionCard key={r.key} row={r} dataset={tab==='dataset'} onReview={row=>{setEditor(row);setManual(false);window.scrollTo({top:0,behavior:'smooth'})}} onPromote={promote}/>)}<Pager {...{pagination:data.pagination,offset,setOffset,busy:loading}}/></div>}
  </div>
 }
 
@@ -248,6 +248,63 @@ function Usage({data}){
         <p className="muted text-sm">Public visits use a separate browser choice. Clicks cannot confirm installs. Only groups with at least five events appear. Visits and signups are counted independently.</p>
         <Table headers={['Group','Label','Action','Count']} rows={breakdowns.map(x=>[x.field,x.name,x.kind==='visit'?'Visits':'Signups',x.events])} empty="No groups have enough events yet."/>
       </section>
+    </>}
+  </div>;
+}
+
+const featureNames={
+  daily:'Daily assessment',practice:'Study practice',revision:'Revision',topic:'Topic tests',
+  plan:'Study plans',session:'Study sessions',overview:'AI overview',chat:'Session chat',
+  help:'Topic help',syllabus:'Syllabus',progress:'Progress',history:'Past assessments',reminder:'Revision reminders'
+};
+function Learning({data}){
+  const {rows,due,attempts}=data;
+  const sessions=rows.find(r=>r.feature==='session').actions;
+  const dueTotal=Object.values(due).reduce((a,b)=>a+b,0);
+  const total=key=>attempts.reduce((n,row)=>n+row[key],0);
+  const used=rows.filter(r=>Object.keys(r.actions).length);
+  const ai=used.filter(r=>['chat','help','overview'].includes(r.feature));
+  const most=attempts.filter(a=>a.unfinished).sort((a,b)=>b.unfinished-a.unfinished)[0];
+  return <div className="space-y-5">
+    <section className="panel space-y-2">
+      <p className="data-eyebrow">Last 28 days · Lagos time · From {data.from}</p>
+      <h2 className="heading">What did students finish?</h2>
+      <p className="muted text-sm">Only students who enabled Learning statistics appear here. Growth includes saved submissions from all student accounts.</p>
+      {!!data.droppedSinceRestart&&<p role="alert">Optional activity tracking missed some events. Totals may be incomplete.</p>}
+      {!data.first?<p>No shared learning events yet. Students can choose to share in Academic profile.</p>:
+        <p>First shared activity in this period was on {data.first}. Today is still in progress.</p>}
+    </section>
+    {(data.first||dueTotal>0)&&<>
+      <div className="data-metrics-grid">
+        <Metric title="Assessments submitted" value={total('submitted')} note="Each attempt counts once"/>
+        <Metric title="Still unfinished" value={total('unfinished')} note={'Of '+total('mature')+' started at least 24 hours ago'}/>
+        <Metric title="Sessions marked complete" value={sessions.completed||0} note="First completion per session"/>
+      </div>
+      <section className="panel space-y-3">
+        <h2 className="heading">Where did students stop?</h2>
+        <Table headers={['Assessment','Started','Submitted','Still unfinished after 24h']} rows={attempts.map(a=>[featureNames[a.feature],a.started,a.submitted,a.unfinished+' of '+a.mature])} empty="No starts or submissions recorded yet."/>
+        <p className="text-sm muted">A first answer starts an attempt. Late submissions clear unfinished attempts. A submission can appear without a recorded start if the student began earlier or the first signal was missed.</p>
+        {most&&<p><strong>Check {featureNames[most.feature].toLowerCase()} first.</strong> It has {most.unfinished} unfinished attempts. Try resuming a saved attempt on a phone and check for submission errors.</p>}
+      </section>
+      <section className="panel space-y-2">
+        <h2 className="heading">Study sessions due before today</h2>
+        <p>{due.completed||0} of {dueTotal} marked complete · {due.partial||0} partly done · {due.skipped||0} skipped · {due.scheduled||0} still scheduled</p>
+        <p className="muted text-sm">Based on current dates and statuses in saved plans since sharing began, within this period. Today and future dates are excluded. {sessions.rescheduled||0} rescheduling actions recorded.</p>
+      </section>
+      <section className="panel space-y-3">
+        <h2 className="heading">Which tools brought students back?</h2>
+        <Table headers={['Tool','Students','Used on 2+ days']} rows={used.map(r=>[featureNames[r.feature],r.students,r.repeat])}/>
+        <p className="muted text-sm">Loading questions, automatic scheduling and failed requests alone don’t count as use.</p>
+      </section>
+      {!!ai.length&&<section className="panel space-y-3">
+        <h2 className="heading">Did AI requests work?</h2>
+        <Table headers={['Tool','Requests','Delivered','Failed','Helpful','Unhelpful']} rows={ai.map(({feature,actions:a})=>[featureNames[feature],a.requested||0,a.delivered||0,a.failed||0,a.helpful||0,a.unhelpful||0])}/>
+        <p className="muted text-sm">Votes are optional. Each AI response can receive one vote.</p>
+      </section>}
+      <details className="panel space-y-3">
+        <summary className="cursor-pointer font-semibold">All recorded actions and errors</summary>
+        <Table headers={['Tool','Action','Count']} rows={used.flatMap(r=>Object.entries(r.actions).map(([k,n])=>[featureNames[r.feature],k==='submissionFailed'?'Submission failed':k==='failed'?'Request failed':k,n]))}/>
+      </details>
     </>}
   </div>;
 }

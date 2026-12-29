@@ -1,3 +1,4 @@
+import {clearStaleLearning} from './services/learningData/learningEvents.js';
 import "dotenv/config";
 import {cleanUsage} from './services/learningData/usage.js';
 import app from "./app.js";
@@ -14,7 +15,7 @@ const startServer = async () => {
 
     validateProductionConfig(process.env);
     await connectDB();
-    const cleanup=()=>cleanUsage().catch(()=>console.warn('Optional usage cleanup deferred'));
+    const cleanup=()=>Promise.all([cleanUsage(),clearStaleLearning()]).catch(()=>console.warn('Optional usage cleanup deferred'));
     cleanup();
     setInterval(cleanup,24*60*60*1000).unref();
     app.listen(PORT, () => {

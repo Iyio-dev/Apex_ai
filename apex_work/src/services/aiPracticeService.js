@@ -232,7 +232,7 @@ export async function submitPractice(user,id,answers){
      if(q.correctIndex!==answers[i] && q.bankId)retests.set(String(q.topicId),q.topicName);
    }
  }
- return {retests:[...retests].map(([topicId,name])=>({topicId,name})),score,total:a.questions.length,percentage:Math.round(score/a.questions.length*100),review:a.questions.map((q,i)=>({text:q.text,selectedIndex:answers[i],correctIndex:q.correctIndex,correct:answers[i]===q.correctIndex,explanation:q.explanation,objective:q.objective}))};
+ return {mode:a.mode,retests:[...retests].map(([topicId,name])=>({topicId,name})),score,total:a.questions.length,percentage:Math.round(score/a.questions.length*100),review:a.questions.map((q,i)=>({text:q.text,selectedIndex:answers[i],correctIndex:q.correctIndex,correct:answers[i]===q.correctIndex,explanation:q.explanation,objective:q.objective}))};
 }
 export async function practiceHistory(user,planId){await planFor(user,planId);const attempts=await AIPractice.find({user,plan:planId}).sort({createdAt:-1}).limit(20);const scope=await studentScope(user);return attempts.filter(a=>a.submittedAt || (profileProgramme(a)===profileProgramme(scope.profile) && (!a.topicId || scope.topics.has(String(a.topicId))) && a.questions.every(q=>scope.topics.has(String(q.topicId))))).map(a=>({id:a._id,mode:a.mode,score:a.score,total:a.questions.length,submittedAt:a.submittedAt,createdAt:a.createdAt}));}
 

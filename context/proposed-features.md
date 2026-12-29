@@ -754,4 +754,8 @@ Phase 2A merged and deployed via PR #41. See founder-dashboard.md for the phased
 
 ### Phase 2B — visits and sign-ins
 
-Complete on the review branch. Added an opt-in view of public visits, download intent, registrations, successful logins, workspace returns and account activity. Include Lagos time breakdowns, deduplication, consent controls and isolated tests. Keep learning events for 2C.
+Deployed via PR #42. Added an opt-in view of public visits, download intent, registrations, successful logins, workspace returns and account activity. Include Lagos time breakdowns, deduplication, consent controls and isolated tests. Keep learning events for 2C.
+
+### Phase 2C — learning activity
+
+Implemented on the review branch. Followed the founder-dashboard learning event plan with opt-in, first interaction, verified completions, mature unfinished counts, repeat usage and outcomes across assessments, sessions, plans and AI. Preserve existing student flows.

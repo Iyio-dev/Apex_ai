@@ -63,7 +63,7 @@ export function App() {
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
-  useRevisionReminders(loading?undefined:user?.id,loading);
+  useRevisionReminders(loading?undefined:user?.id,loading,user?.learningEnabled);
   const logout = async () => {
     try {
       await api("/auth/logout", { method: "POST" });

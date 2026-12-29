@@ -130,5 +130,5 @@ export async function submit(user,{answers}){
   {new:true,runValidators:true}
  );
  if(!saved)throw new AppError("Already submitted",409);
- return {score,total,answers:dailyReview(saved),review:dailyReview(saved)};
+ return {day:saved.day,score,total,answers:dailyReview(saved),review:dailyReview(saved)};
 }

@@ -1,3 +1,4 @@
+import {ChatRating} from '../LearningSharing';
 import { QuestionText } from '../../components/ui/QuestionText';
 import React, { useState } from "react";
 import { api, errorText } from "../../api";
@@ -13,6 +14,7 @@ function readTurns(key) {
 
 export function SessionChat({ planId, activityId }) {
   const key = `apex:chat:${planId}:${activityId}`;
+  const [feedbackId,setFeedbackId]=useState(null);
   const [turns, setTurns] = useState(() => readTurns(key));
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
@@ -36,10 +38,11 @@ export function SessionChat({ planId, activityId }) {
     setBusy(true);
     setError("");
     try {
-      const { explanation, check } = await api("/academic/plans/chat", {
+      const { explanation, check, feedbackId:response } = await api("/academic/plans/chat", {
         method: "POST",
         body: { planId, activityId, question, history: turns.slice(-3) }
       });
+      setFeedbackId(response);
       save([...turns, { question, explanation, check }].slice(-12));
       setDraft("");
     } catch (err) {
@@ -59,6 +62,7 @@ export function SessionChat({ planId, activityId }) {
         <p className="text-sm"><strong>Try it</strong> · <QuestionText>{check}</QuestionText></p>
       </div>)}
     </div>
+    {!!turns.length && <ChatRating key={feedbackId} response={feedbackId}/>}
     <form onSubmit={ask} className="space-y-2">
       <textarea className="field w-full" aria-label="Session question" maxLength={400}
         placeholder={turns.length ? "Ask a follow-up…" : "What would you like explained?"}

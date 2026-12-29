@@ -1,3 +1,4 @@
+import {ChatRating} from '../LearningSharing';
 import { QuestionText } from '../../components/ui/QuestionText';
 import React,{useEffect,useState} from "react";
 import {Link} from "react-router-dom";
@@ -100,6 +101,6 @@ function TopicHelp({topic}){
   </div>
   {busy&&<p role="status">Preparing an explanation…</p>}
   {error&&<p role="alert">{error}</p>}
-  {reply&&<div className="whitespace-pre-wrap"><p><QuestionText>{reply.explanation}</QuestionText></p><strong>Try it yourself · ungraded</strong><p><QuestionText>{reply.check}</QuestionText></p></div>}
+  {reply&&<div className="whitespace-pre-wrap"><p><QuestionText>{reply.explanation}</QuestionText></p><strong>Try it yourself · ungraded</strong><p><QuestionText>{reply.check}</QuestionText></p><ChatRating key={reply.feedbackId} response={reply.feedbackId}/></div>}
  </details>
 }
