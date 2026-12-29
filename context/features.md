@@ -198,3 +198,7 @@ Administrators can see assessment starts and submissions, attempts still unfinis
 ## Retention and drop-off
 
 Learning data → Growth → See who returned and where students stopped compares 7 or 28 complete Lagos days. It shows repeat and lapsed participation, the first-week signup sequence, median time to submission and four weeks of returns. Grouped events and signup sources use separate voluntary samples.
+
+## Learning outcomes
+
+Learning data → Learning outcomes compares first and later scores using matched, verified questions. Academic profile → Group score comparisons controls participation separately from optional activity logs. The report shows exclusions, topic changes and how many students crossed 60% after starting below it.

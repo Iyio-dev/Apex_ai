@@ -90,7 +90,7 @@ export default function LearningData(){
  const {user}=useAuth();
  const [tab,setTab]=useState('growth'),[form,setForm]=useState({}),[filters,setFilters]=useState({}),[offset,setOffset]=useState(0),[version,setVersion]=useState(0),[data,setData]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[editor,setEditor]=useState(null),[manual,setManual]=useState(false),[promoting,setPromoting]=useState(false);
  const admin=user?.role==='admin';
- const path=useMemo(()=>["growth","usage","learning"].includes(tab)?ROOT+"/"+tab:`${ROOT}/${tab==='summary'?'summary':tab==='questions'?'questions':tab==='dataset'?'dataset':'ai-events'}?${queryString({...filters,...(tab==='summary'?{}:{offset,limit:PAGE})})}`,[tab,filters,offset]);
+ const path=useMemo(()=>["growth","usage","learning","outcomes"].includes(tab)?ROOT+"/"+tab:`${ROOT}/${tab==='summary'?'summary':tab==='questions'?'questions':tab==='dataset'?'dataset':'ai-events'}?${queryString({...filters,...(tab==='summary'?{}:{offset,limit:PAGE})})}`,[tab,filters,offset]);
  useEffect(()=>{if(!admin)return;let active=true;setLoading(true);setError('');setData(null);api(path).then(result=>{if(active)setData(result)}).catch(e=>{if(active)setError(errorText(e))}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[path,version,admin]);
  const changeTab=next=>{setTab(next);setForm({});setFilters({});setOffset(0);setEditor(null);setManual(false);setData(null);};
  const refresh=()=>setVersion(v=>v+1);
@@ -99,8 +99,8 @@ export default function LearningData(){
  if(!admin)return <section className="panel"><h2 className="heading">Administrator access required</h2><p className="muted">Sign in with an administrator account to view learning data.</p><NavLink className="data-secondary mt-4" to="/admin">Back to content admin</NavLink></section>;
  const rows=data?.results||[];
  return <div className="space-y-5 learning-data"><div className="data-section-header"><div><NavLink to="/admin" className="data-back"><ArrowLeft size={15}/>Content admin</NavLink><p className="data-eyebrow mt-3">APEX · ADMIN</p><h1 className="text-3xl font-bold mt-1">Learning data</h1><p className="muted mt-1">See who comes back to study, then review content and AI requests.</p></div><button className="data-secondary" onClick={refresh} disabled={loading}><RefreshCw size={17}/>Refresh</button></div>
- <div className="data-tabs" role="group" aria-label="Data engine views">{[['growth','Growth',ChartNoAxesCombined],['usage','Visits & logins',Clock],['learning','Study activity',ClipboardList],['summary','Overview',ChartNoAxesCombined],['questions','Question explorer',ClipboardList],['dataset','Reviewed dataset',Database],['ai-events','AI requests',BrainCircuit]].map(([id,title,Icon])=><button key={id} aria-pressed={tab===id} className={tab===id?'selected':''} onClick={()=>id!==tab&&changeTab(id)}><Icon size={17}/>{title}</button>)}</div>
- {tab!=='growth'&&tab!=='usage'&&tab!=='learning'&&<form className="panel data-filters" onSubmit={e=>{e.preventDefault();setOffset(0);setFilters({...form,search:form.search?.trim()||undefined});setEditor(null);setManual(false)}}><div className="data-filter-grid">
+ <div className="data-tabs" role="group" aria-label="Data engine views">{[['growth','Growth',ChartNoAxesCombined],['usage','Visits & logins',Clock],['learning','Study activity',ClipboardList],['outcomes','Learning outcomes',ChartNoAxesCombined],['summary','Overview',ChartNoAxesCombined],['questions','Question explorer',ClipboardList],['dataset','Reviewed dataset',Database],['ai-events','AI requests',BrainCircuit]].map(([id,title,Icon])=><button key={id} aria-pressed={tab===id} className={tab===id?'selected':''} onClick={()=>id!==tab&&changeTab(id)}><Icon size={17}/>{title}</button>)}</div>
+ {tab!=='growth'&&tab!=='usage'&&tab!=='learning'&&tab!=='outcomes'&&<form className="panel data-filters" onSubmit={e=>{e.preventDefault();setOffset(0);setFilters({...form,search:form.search?.trim()||undefined});setEditor(null);setManual(false)}}><div className="data-filter-grid">
  {(tab==='questions'||tab==='dataset')&&<><Field label="Search"><input className="field" placeholder="Question, topic or tag" maxLength={120} value={form.search||''} onChange={e=>setForm(f=>({...f,search:e.target.value}))}/></Field><Filter label="Subject" name="subject" values={availableSubjects} form={form} setForm={setForm}/><Filter label="Source" name="source" values={tab==='dataset'?['daily','objective','revision','manual']:['daily','objective','revision']} form={form} setForm={setForm}/><Filter label="Difficulty" name="difficulty" values={tab==='dataset'?['easy','medium','hard']:['unrated','easy','medium','hard']} form={form} setForm={setForm}/></>}
  {tab==='dataset'&&<Field label="Review status"><select className="field" value={form.status||'approved'} onChange={e=>setForm(f=>({...f,status:e.target.value}))}><option value="approved">Approved only</option><option value="pending">Pending copies</option><option value="rejected">Rejected copies</option><option value="all">All curated copies</option></select></Field>}
  {tab==='questions'&&<><Filter label="Review status" name="review" values={['pending','approved','rejected']} form={form} setForm={setForm}/><Filter label="Assessment status" name="state" values={['ready','submitted','generating','cancelled']} form={form} setForm={setForm}/><Filter label="Outcome" name="outcome" values={['correct','incorrect','unanswered']} form={form} setForm={setForm}/></>}
@@ -113,7 +113,7 @@ export default function LearningData(){
  {tab==='ai-events'&&<p className="muted text-sm">Operational metadata is retained for 90 days. Logs exclude prompts, responses, credentials and student IDs. Token counts may be missing.</p>}
  {editor&&<Editor key={editor.key} row={editor} onClose={()=>setEditor(null)} onSaved={saved}/>}{manual&&<Editor key="manual" manual onClose={()=>setManual(false)} onSaved={saved}/>}
  {error&&<div className="panel data-error" role="alert">{error} <button className="data-secondary ml-2" onClick={refresh}>Retry</button></div>}
- {loading?<ApexLoader message="Loading learning data"/>:data&&tab==='learning'?<Learning data={data}/>:data&&tab==='usage'?<Usage data={data}/>:data&&tab==='growth'?<Growth key={version} data={data}/>:data&&tab==='summary'?<Summary data={data}/>:data&&tab==='ai-events'?<section className="panel"><Table headers={['Time','Provider / model','Feature','Outcome','Requests','Duration','Reported tokens','Diagnostic']} rows={rows.map(r=>[date(r.createdAt),<span>{r.provider}<small className="block muted">{r.model}</small></span>,label(r.feature),<Tag value={r.outcome}/>,number(r.requests),`${r.durationMs} ms`,`${number(r.inputTokens)} / ${number(r.outputTokens)}`,r.errorCode||r.validationReason||'—'])}/><Pager {...{pagination:data.pagination,offset,setOffset,busy:loading}}/></section>:data&&<div className="space-y-3">{!rows.length&&<div className="panel muted">No results match these filters.</div>}{rows.map(r=><QuestionCard key={r.key} row={r} dataset={tab==='dataset'} onReview={row=>{setEditor(row);setManual(false);window.scrollTo({top:0,behavior:'smooth'})}} onPromote={promote}/>)}<Pager {...{pagination:data.pagination,offset,setOffset,busy:loading}}/></div>}
+ {loading?<ApexLoader message="Loading learning data"/>:data&&tab==='outcomes'?<Outcomes data={data}/>:data&&tab==='learning'?<Learning data={data}/>:data&&tab==='usage'?<Usage data={data}/>:data&&tab==='growth'?<Growth key={version} data={data}/>:data&&tab==='summary'?<Summary data={data}/>:data&&tab==='ai-events'?<section className="panel"><Table headers={['Time','Provider / model','Feature','Outcome','Requests','Duration','Reported tokens','Diagnostic']} rows={rows.map(r=>[date(r.createdAt),<span>{r.provider}<small className="block muted">{r.model}</small></span>,label(r.feature),<Tag value={r.outcome}/>,number(r.requests),`${r.durationMs} ms`,`${number(r.inputTokens)} / ${number(r.outputTokens)}`,r.errorCode||r.validationReason||'—'])}/><Pager {...{pagination:data.pagination,offset,setOffset,busy:loading}}/></section>:data&&<div className="space-y-3">{!rows.length&&<div className="panel muted">No results match these filters.</div>}{rows.map(r=><QuestionCard key={r.key} row={r} dataset={tab==='dataset'} onReview={row=>{setEditor(row);setManual(false);window.scrollTo({top:0,behavior:'smooth'})}} onPromote={promote}/>)}<Pager {...{pagination:data.pagination,offset,setOffset,busy:loading}}/></div>}
  </div>
 }
 
@@ -383,4 +383,42 @@ function EventGroups({data}){
     <p className="text-sm muted">Separate signup permission applies. These totals exclude anonymous visits.</p>
     <Table headers={['Source','Campaign','Platform','Students']} rows={data.registrations.map(x=>[x.source,x.campaign,x.platform,x.students])} empty="No signup groups qualify yet."/>
   </>;
+}
+
+function Outcomes({data}){
+  const {scores:s,exclusions:x,topics,matched,participants}=data;
+  const points=n=>(n>0?'+':'')+n;
+  return <div className="space-y-5">
+    <section className="panel space-y-2">
+      <p className="data-eyebrow">Follow-up tests · {data.from} to {data.through} · Lagos</p>
+      <h2 className="heading">Did students score higher on fresh questions?</h2>
+      <p><strong>{matched} of {participants}</strong> students who opted in had enough comparable results.</p>
+      {s?<p>{s.higher} scored higher · {s.same} stayed level · {s.lower} scored lower</p>:
+        <p>Scores appear once five students qualify. Students can opt in under Academic profile → Group score comparisons.</p>}
+      <p className="muted text-sm">Students who volunteer and return for another test may differ from other students. Score changes alone cannot establish that APEX caused an improvement.</p>
+    </section>
+    {s&&<div className="data-metrics-grid">
+      <Metric title="First score" value={s.before+'%'} note="Average for matched students"/>
+      <Metric title="Later score" value={s.after+'%'} note="Same students, at least 72 hours later"/>
+      <Metric title="Change" value={points(s.change)} note="Percentage points"/>
+    </div>}
+    <section className="panel space-y-3">
+      <h2 className="heading">What needs attention?</h2>
+      <Table headers={['Topic','Students','First','Later','Change (points)','Reached 60% after starting below it']} rows={topics.map(t=>[
+        t.subject+' · '+t.name,t.students,t.before+'%',t.after+'%',points(t.change),t.recovery?t.recovery.recovered+' of '+t.recovery.eligible:'—'
+      ])} empty="No topic has five students with enough matched questions yet."/>
+      <p className="muted text-sm">A dash means fewer than five students began below 60% on that topic. The threshold helps identify topics for review. It is not an exam pass mark.</p>
+    </section>
+    <section className="panel space-y-3">
+      <h2 className="heading">Why were {participants-matched} students left out?</h2>
+      <Table headers={['Reason','Students']} rows={[
+        ['No academic profile',x.noProfile],['No eligible verified questions',x.noVerified],
+        ['No matching follow-up after 72 hours',x.noFollowup],['Fewer than three matched pairs per topic',x.tooFew]
+      ]}/>
+      {x.noFollowup>0&&<p>Offer a short follow-up on the same objective three days later, using different questions of similar difficulty.</p>}
+      <details><summary className="cursor-pointer font-semibold">How scores are compared</summary>
+        <p className="muted text-sm mt-2">We check saved daily assessments, practice and topic tests against the approved bank for each student’s current programme and subjects. The first eligible day for each skill sets the baseline within the past 90 complete days. Later questions must match the topic, subtopic, objective, difficulty and thinking skill. We exclude known repeats, flagged assistance and unverifiable items. Each topic needs three pairs. Each eligible topic counts equally for a student, and each student counts equally in the average.</p>
+      </details>
+    </section>
+  </div>;
 }

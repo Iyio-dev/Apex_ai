@@ -1,4 +1,4 @@
-import {LearningChoice} from '../LearningSharing';
+import {LearningChoice,OutcomeChoice} from '../LearningSharing';
 import {AccountChoice} from '../Usage';
 import {MIN_SUBJECTS,MAX_SUBJECTS,validSubjectCount} from "../../lib/subjectPolicy";
 import { ReminderSettings } from "./ReminderSettings";
@@ -182,6 +182,7 @@ export function Profile() {
       <ReminderSettings />
       <AccountChoice/>
       <LearningChoice/>
+      <OutcomeChoice/>
     </>
   );
 }

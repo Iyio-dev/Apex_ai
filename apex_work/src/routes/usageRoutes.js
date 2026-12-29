@@ -91,4 +91,11 @@ router.post('/rating',validate(z.object({response:z.uuid(),helpful:z.boolean()})
   res.json({success:true});
 }));
 
+router.put('/outcomes',validate(z.object({enabled:z.boolean()}).strict()),asyncHandler(async(req,res)=>{
+  const filter={_id:req.user._id,role:'student'};
+  if(req.body.enabled)await User.updateOne({...filter,outcomesSince:null},{$set:{outcomesSince:new Date()}});
+  else await User.updateOne(filter,{$unset:{outcomesSince:1}});
+  res.json({success:true,enabled:req.body.enabled});
+}));
+
 export default router;

@@ -763,3 +763,7 @@ Deployed in PR #43. Followed the founder-dashboard learning event plan with opt-
 ### Phase 2D — retention and drop-off
 
 Completed on the review branch. Added the detailed Growth report for new students, activity after a gap, weekly returners, first value and grouped learning events. Keep assessment history separate from optional telemetry and academic improvement. Use full Lagos days and protect small segments.
+
+### Phase 2E — academic improvement
+
+Completed on the review branch. Compare delayed, fresh and comparable topic tests separately from usage. Report score changes, low-score recovery, coverage and exclusions using aggregate admin access.

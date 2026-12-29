@@ -76,7 +76,7 @@ Show daily unique visitors, new accounts, students signing in, total sign-ins an
 
 For each feature show distinct students, students using it on two or more days, total actions, starts, completions and errors where applicable. Show unfinished after 24 hours only for mature started attempts. Recompute late completions. For study plans use sessions due by the cutoff and show rescheduled work separately. Never classify a generated set as started.
 
-### 4. Deeper reports — retention and events ready for review, learning outcomes pending
+### 4. Deeper reports — retention, events and learning outcomes ready for review
 
 Keep a single home screen. Tap a number for more detail.
 
@@ -139,3 +139,14 @@ Open Growth and expand **See who returned and where students stopped**. The extr
 - The four weekly comparisons use seven full days each, ending yesterday and at seven-day intervals before it. Use counts alongside percentages. Empty denominators have no rate. Legacy accounts missing a student role and deleted records are outside these counts. Test students remain indistinguishable.
 - The grouped event view requires five distinct consenting students per day, tool, action and programme. Show the most recent 100 qualifying groups. Only new submission events can carry the saved attempt programme. Never infer a past programme from today's profile. Signup groups require five distinct students sharing the source, campaign and platform across the selected period. Anonymous visits are never linked here. These opt-in counts are separate from assessment retention.
 - If profile drop-off dominates, watch a student choose subjects. If students finish profiles but do not submit, test finding and submitting an assessment. Review the next mature group before judging any change.
+
+## Phase 2E review guide
+
+Open Learning data → Learning outcomes. The admin-only GET /api/v1/admin/learning-data/outcomes endpoint computes the comparison on demand. Students opt in separately through Academic profile → Group score comparisons. Turning it off excludes them from subsequent reports without deleting academic work. Rejoining starts a new period.
+
+1. Reuse saved diagnostic, daily and practice records from the current programme and syllabus. Use prior exposure history to identify known repeats. Compare only responses submitted after consent within 90 full Lagos days. Require current bank verification and exclude flagged assistance. Unrecorded help or duplicate wording can still affect results.
+2. Within each topic match subtopic, objective, thinking skill and difficulty. For each combination use the first eligible day's responses, then match in time order with distinct fresh questions at least 72 hours after the last baseline response for that combination. Follow-ups must fall within the last 30 complete days. Ignore surplus items. Never select pairs by correctness.
+3. Require three pairs per topic. Compute percentage correct on the paired questions, average topics equally within each student, then average students equally. Score differences are percentage points. Overall, topic and below-60% recovery scores require at least five qualifying students in the relevant group. The threshold is descriptive. These are observational comparisons among volunteers who returned. They cannot establish a causal effect or forecast an exam grade.
+4. Review the exclusion counts before interpreting direction. If too few learners have follow-ups, offer another test with new questions after three days. If verified coverage is low, review approved bank inventory and objective labels first. Historical results can change when questions are revoked or a student's current subjects change.
+
+Run the diagnostics integration suite against a disposable MongoDB instance. Score summaries are computed in groups of four participants with a 500-participant limit and a time check between batches. An oversized or slow report fails instead of presenting a partial sample. Move to a background aggregation before scaling beyond these limits.

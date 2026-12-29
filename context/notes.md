@@ -213,3 +213,7 @@ A separate learningSince choice avoids expanding the meaning of existing sign-in
 ## Phase 2D decisions
 
 The new ordered funnel uses 168 hours from registration. Growth's older activation estimate uses Lagos calendar days 0–6. They have different populations and should stay labelled separately. Profile creation is an estimate for older accounts. No backfill. See founder-dashboard.md for cohort and event rules.
+
+## Phase 2E decisions
+
+The outcomes report reuses the shared evidence loader and current bank checks. It stores a separate opt-in timestamp only. No baseline or raw answer copies are persisted. Five matched students are required for scores. See founder-dashboard.md for selection limits and scaling.
