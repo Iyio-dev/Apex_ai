@@ -126,3 +126,29 @@ for(const repair of [true,false])test('Cloudflare topic help revalidates one ret
  else await assert.rejects(pending,{code:'AI_INVALID_RESPONSE'});
  assert.equal(calls,2);
 });
+
+test('one completed call for either backup success or same-provider repair',async()=>{
+ for(const [status,code,attempts] of [[429,'rate_limit',2],[400,'json_validate_failed',1]]){
+  const calls=[],events=[];
+  let sent=0;
+  const r=createAIRouter({env,logger:quiet,recordCall:c=>calls.push(c),recordEvent:e=>events.push(e),
+   fetcher:async()=>++sent===1?bad(status,code):ok()});
+  await complete(r);
+  assert.equal(calls.length,1);
+  assert.equal(events.length,attempts);
+  assert.equal(events.reduce((n,e)=>n+e.requests,0),2);
+  assert.deepEqual(calls[0],{feature:'analysis',attempts,outcome:'success',durationMs:calls[0].durationMs});
+  assert.ok(calls[0].durationMs>=0);
+ }
+});
+test('final results distinguish partial batches, failures and no eligible provider',async()=>{
+ const calls=[];
+ const make=(options,fetcher)=>createAIRouter({env:options,logger:quiet,fetcher,recordCall:c=>calls.push(c)});
+ await make(env,async()=>ok()).complete('questions',50,messages,()=>1);
+ await assert.rejects(complete(make(env,async()=>bad(503))));
+ await assert.rejects(complete(make({},async()=>ok())));
+ assert.deepEqual(calls.map(c=>[c.outcome,c.attempts]),[['partial',2],['failure',2],['failure',0]]);
+});
+test('unavailable call reporting cannot break AI output',async()=>{
+ await complete(createAIRouter({env,logger:quiet,fetcher:async()=>ok(),recordCall:()=>{throw Error('offline');}}));
+});

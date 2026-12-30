@@ -779,3 +779,7 @@ Verify the production URL, check actual aggregate records against the reporting 
 ### Phase 2F — weekly student activity and traffic (implemented on review branch)
 
 Continue the analytics-only dashboard. Compare weekly submission frequency, new and returning submitters and missed returns. Chart anonymous traffic by day without treating missing history as zero. Keep PR #46 on hold.
+
+### Phase 3A — AI reliability (implemented on review branch)
+
+Show completed AI calls, retries, partial results, failures, timings and token coverage without student identifiers or advice. Retain optional account activity consent.

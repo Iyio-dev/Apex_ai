@@ -181,3 +181,11 @@ Growth uses four consecutive seven-day periods ending yesterday in Lagos. Each s
 The retention breakdown counts each current submitter in just one group. A first recorded submission means no earlier saved daily or practice attempt. A consecutive return requires an attempt in the prior seven days. A return after a gap requires an older attempt and none during the prior seven days. Missing students submitted the prior week only. Deleted history can change the first recorded date. Activity in other tools is not included.
 
 Visits & logins keeps today's counts above a graph of the previous seven complete dates. Select page loads, student logins, staff logins or combined logins. A dashed line compares the preceding seven days. Week totals require seven complete days each and the percentage change needs both periods and a nonzero baseline. Missing and partial dates are gaps. Refreshes can add page loads and one student can log in multiple times.
+
+## Phase 3A — AI reliability
+
+Open /admin/data?tab=ai-events as an administrator. The chart covers today and six prior Lagos dates. One router invocation counts once. A retry with the same provider increases HTTP requests. Switching to another provider increases attempts. A complete result after multiple providers counts as a recovery. Partial batches are separate. A failed AI call can still lead to a successful student experience through a local fallback.
+
+The completion rate uses all recorded final results. Missing days are gaps. Older attempts do not identify final outcomes. The median and approximate 95th percentile include retries and failures. Rate limits and invalid results refer to the final response of an attempt. Only attempts reporting both token counts contribute to the displayed sum. Missing costs remain unknown. History filters apply to attempt rows alone.
+
+The final-result writer has a separate limit of 16 pending operations and never delays the student response. A warning covers missed writes detected since process startup. Shutdown may lose pending records. No account reference, prompt, answer or credential enters the final call record.

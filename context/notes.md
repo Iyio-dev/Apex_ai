@@ -229,3 +229,7 @@ Anonymous totals use a separate traffictotals collection in the existing databas
 ### Weekly reporting decisions
 
 The analytics-only Phase 2F branch is based on merged PR #48. Leave the earlier recommendation PR #46 on hold. Reuse the existing growth query, including the earliest saved submission from older grouped records. Traffic comparisons exclude both today and the partial launch day. No new tracking or database changes.
+
+### AI call accounting
+
+One router call can produce multiple provider attempts. Keep the final outcome in a separate 90-day collection with feature, outcome, attempt count, duration and time. Never infer historical outcomes from old attempts. Account activity sharing remains optional. See founder-dashboard.md.

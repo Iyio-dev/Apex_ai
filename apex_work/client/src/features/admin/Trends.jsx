@@ -19,7 +19,7 @@ export function Delta({value,base,points=false}){
 }
 
 // A missing denominator interrupts a line. It must never be plotted as 0%.
-function Lines({rows,prior,percent=false,title}){
+export function Lines({rows,prior,percent=false,title}){
   const [focus,setFocus]=useState(null);
   const i=focus??rows.length-1;
   const series=prior?[prior,rows]:[rows];

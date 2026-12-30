@@ -236,3 +236,7 @@ Verified the production alias and checked aggregate Atlas records read-only. Opt
 ### 2026-12-29 — Phase 2F weekly charts
 
 PR #48 is live. Checked the anonymous production counter read-only. Traced Growth, retention, saved attempts and traffic coverage. Added frequency and traffic charts on feature/weekly-student-trends without the recommendation branch. Passed 191 server tests, 3 client tests, 39 local MongoDB integration checks and production build. Chromium at 360 and 1280 px checked six synthetic accounts, chart selection, return groups, 77 to 28 student logins, refresh and partial launch history. Awaiting review.
+
+### 2026-12-30 — Phase 3A
+
+Traced AI routing, provider attempts, admin filters and optional signup activity. Tested fallback, same-provider repair, partial batches, unavailable providers, admin access, missing token coverage and legacy logs. Passed 194 server tests, 3 client tests, 40 isolated integration checks and the client build. Chromium verified a synthetic 50% completion rate, provider filter, refresh and navigation at 360 and 1280 px. Account consent and production are unchanged. Awaiting review on feature/ai-reliability.

@@ -214,3 +214,7 @@ Growth includes same-time daily comparisons, weekly metric cards, selectable two
 ### Phase 2F — weekly activity
 
 Growth compares students practising on one day versus multiple days and shows how many completed at least three daily or practice assessments across two or more days. Select a card to see four weekly totals. Expand Weekly retention to see first recorded submissions, consecutive weeks and returns after a gap. Visits & logins has a selectable daily chart for each counter.
+
+### Phase 3A — AI reliability
+
+Learning data → AI requests shows seven days of completion rates, partial results, failed calls, recoveries, response time, provider performance and token coverage. History filters now include all five providers and topic help.
