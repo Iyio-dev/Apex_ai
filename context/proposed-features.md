@@ -790,3 +790,6 @@ Remove signup analytics selection, keep account sharing off until enabled in Aca
 
 ### Simplify growth (implemented on review branch)
 Show Today, 7 days and 30 days with aggregate counts, comparisons and one chart. Remove names and recommendations.
+
+### Separate page opens and assessment participation (implemented on review branch)
+Show signed-out and signed-in page opens alongside distinct assessment submitters for every date range. Preserve separate login and completion totals.

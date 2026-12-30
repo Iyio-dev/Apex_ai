@@ -14,7 +14,7 @@ export function activityTotals(accounts,traffic,now){
   const days=Array.from({length:60},(_,i)=>{
     const date=lagosDay(start+i*DAY);
     const row=traffic?.days.find(d=>d.day===date);
-    return {date,active:0,joined:0,completed:0,partial:Boolean(row?.partial),logins:row?.students??null};
+    return {date,active:0,joined:0,completed:0,partial:Boolean(row?.partial),loads:row?.loads??null,logins:row?.students??null};
   });
   const byDate=new Map(days.map((day,i)=>[day.date,i]));
   const periods=[1,7,30].map(size=>({size,current:0,previous:0}));
@@ -37,8 +37,9 @@ export function activityTotals(accounts,traffic,now){
   }
   function totals(rows,active,prior=false){
     const sum=key=>rows.reduce((n,row)=>n+row[key],0);
+    const trafficTotal=key=>rows.every(d=>d[key]!=null&&!(prior&&d.partial))?sum(key):null;
     return {active,joined:sum('joined'),completed:sum('completed'),
-      logins:rows.every(d=>d.logins!=null&&!(prior&&d.partial))?sum('logins'):null};
+      loads:trafficTotal('loads'),logins:trafficTotal('logins')};
   }
   const ranges=Object.fromEntries(periods.map(({size,current,previous})=>[size,{
     current:totals(days.slice(-size),current),

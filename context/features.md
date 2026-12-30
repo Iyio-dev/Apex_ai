@@ -225,3 +225,6 @@ New accounts start with activity sharing off. Registration displays an expandabl
 
 ### Simplified student growth
 Growth now opens with registered students and four selectable totals for Today, 7 days or 30 days. Active means a unique student submitting daily or practice work in the period. Student logins include repeats. The named ranking and separate growth detail tabs are retired. Admin tools remain available separately.
+
+### Growth traffic and participation
+Page opens and Students who submitted lead the five cards. Guests and signed-in students contribute visible page loads, including reloads. Staff loads are excluded when identified. Participants count once per selected range and once per submission day.

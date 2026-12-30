@@ -247,3 +247,6 @@ Phase 3A is live. On fix/profile-only-activity-sharing, removed the registration
 
 ### Simplified student growth
 Replaced the growth dashboard and removed names from the reporting API and signup explanation. Verified 196 server tests, four client tests and production build. MongoDB integration assertions updated but not run locally. Live figures unverified. Based on PR #51, independent of pending system health work.
+
+### Traffic and participation follow-up
+Added Page opens and renamed Active students to Students who submitted in the growth dashboard. Checked existing aggregate traffic and submission data. Passed 196 server tests, 4 client tests and production build.

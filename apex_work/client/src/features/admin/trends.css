@@ -21,3 +21,8 @@
 .trend-track{height:7px;border-radius:8px;background:#94a3b825;margin:.4rem 0}
 .trend-track div{height:100%;border-radius:8px}
 @media(max-width:760px){.trend-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.trend-cards>*{padding:.65rem}.trend-chart{font-size:.7rem;margin-left:2.8rem;margin-right:1.2rem}.trend-chart.seven button:nth-of-type(even) span{display:none}}
+.growth-cards{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:960px){
+  .growth-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .growth-cards button:last-child{grid-column:1/-1;flex-direction:row;align-items:center;gap:.6rem;flex-wrap:wrap}
+}

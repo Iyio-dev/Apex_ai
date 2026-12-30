@@ -54,9 +54,10 @@ export function Bars({items,max,unit=""}){
   </div>)}</div>;
 }
 
-const labels={active:'Active students',joined:'New students',completed:'Assessments completed',logins:'Student logins'};
+const labels={loads:'Page opens',active:'Students who submitted',logins:'Student logins',joined:'New students',completed:'Assessments completed'};
 const notes={
-  active:'Each student who submitted a daily or practice assessment counts once in the selected period.',
+  loads:'Includes guests and signed-in students. Reloads count again. Moving between screens inside APEX does not.',
+  active:'Each student counts once per selected period and once on each day they submit a daily or practice assessment.',
   joined:'New student accounts created during the period.',
   completed:'Every submitted daily or practice assessment counts.',
   logins:'Each successful student sign-in counts, including repeat sign-ins.'
@@ -65,8 +66,12 @@ const notes={
 export function Growth({data,size,setSize,metric,select}){
   if(!data.ranges)return <p role="status">Growth totals are unavailable. Refresh to retry.</p>;
   const {current,previous}=data.ranges[size];
-  const partial=data.days.slice(-size).some(day=>day.partial);
-  const rows=data.days.slice(-size).map(d=>({date:d.date,value:d[metric]}));
+  const days=data.days.slice(-size);
+  const traffic=key=>key==='loads'||key==='logins';
+  const partial=key=>traffic(key)&&days.some(day=>day.partial||day[key]==null);
+  const first=days.find(d=>d[metric]!=null);
+  const recorded=key=>days.reduce((total,day)=>total+(day[key]??0),0);
+  const rows=days.map(d=>({date:d.date,value:d[metric]}));
   return <section className="panel space-y-5">
     <div className="trend-header">
       <p><strong>{fmt(data.registered)}</strong> registered students</p>
@@ -76,17 +81,17 @@ export function Growth({data,size,setSize,metric,select}){
       </div>
     </div>
     <p className="text-sm muted">{size===1?'Today':date(rows[0].date)+' – '+date(rows.at(-1).date)} so far (Lagos) vs {size===1?'all of yesterday':'the previous '+size+' full days'}</p>
-    <div className="trend-cards">
+    <div className="trend-cards growth-cards">
       {Object.entries(labels).map(([key,title])=><button key={key} aria-pressed={metric===key} onClick={()=>select(key)}>
-        <span>{title}</span><b>{fmt(current[key])}</b>
-        {current[key]==null?<small>Incomplete history</small>:<Delta value={current[key]} base={key==='logins'&&partial?null:previous[key]}/>}
+        <span>{title}</span><b>{fmt(current[key]??(days.some(d=>d[key]!=null)?recorded(key):null))}</b>
+        {partial(key)?<small>{days.some(d=>d[key]!=null)?'Partial count':'Unavailable'}</small>:<Delta value={current[key]} base={previous[key]}/>}
       </button>)}
     </div>
     <div>
       <h2 className="heading">{labels[metric]}</h2>
-      <p className="text-sm muted">{notes[metric]}{metric==='logins'&&partial&&' Counting began partway through the first recorded day.'}</p>
+      <p className="text-sm muted">{notes[metric]}{partial(metric)&&first&&(' Available from '+date(first.date)+(first.partial?' (partial day).':'.'))}</p>
     </div>
-    {size===1?current[metric]!=null&&previous[metric]!=null&&!(metric==='logins'&&partial)?
+    {size===1?current[metric]!=null&&previous[metric]!=null&&!partial(metric)?
       <Bars items={[['Yesterday',previous[metric]],['Today so far',current[metric]]]}/>:
       <p>Yesterday and today cannot be compared yet.</p>:
       rows.some(row=>row.value!=null)?<Lines key={metric+size} title={labels[metric]+' per day'} rows={rows}/>:
