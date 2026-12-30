@@ -1,7 +1,7 @@
-import {Lines,Trends,Activity,Bars,Delta,TrafficTrend} from './Trends';
+import {Lines,Growth,Bars} from './Trends';
 import React,{useEffect,useMemo,useState} from 'react';
 import {NavLink} from 'react-router-dom';
-import {Clock,Database,ChartNoAxesCombined,ClipboardList,BrainCircuit,CheckCircle2,RefreshCw,Download,Plus,Search,X,ArrowLeft,ChevronLeft,ChevronRight} from 'lucide-react';
+import {Database,ChartNoAxesCombined,ClipboardList,BrainCircuit,CheckCircle2,RefreshCw,Download,Plus,Search,X,ArrowLeft,ChevronLeft,ChevronRight} from 'lucide-react';
 import {api,errorText} from '../../api';
 import {useAuth} from '../../context/AuthContext';
 import {subjects} from '../../lib/format';
@@ -91,14 +91,16 @@ export default function LearningData(){
  const {user}=useAuth();
  const [tab,setTab]=useState(()=>{
    const view=new URLSearchParams(location.search).get('tab');
-   return ['usage','ai-events'].includes(view)?view:'growth';
+   return ['ai-events'].includes(view)?view:'growth';
  }),[form,setForm]=useState({}),[filters,setFilters]=useState({}),[offset,setOffset]=useState(0),[version,setVersion]=useState(0),[data,setData]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[editor,setEditor]=useState(null),[manual,setManual]=useState(false),[promoting,setPromoting]=useState(false);
+ const [size,setSize]=useState(7);
+ const [metric,select]=useState('active');
  const admin=user?.role==='admin';
- const path=useMemo(()=>["growth","usage","learning","outcomes"].includes(tab)?ROOT+"/"+tab:`${ROOT}/${tab==='summary'?'summary':tab==='questions'?'questions':tab==='dataset'?'dataset':'ai-events'}?${queryString({...filters,...(tab==='summary'?{}:{offset,limit:PAGE})})}`,[tab,filters,offset]);
+ const path=useMemo(()=>tab==='growth'?ROOT+'/student-activity':`${ROOT}/${tab==='summary'?'summary':tab==='questions'?'questions':tab==='dataset'?'dataset':'ai-events'}?${queryString({...filters,...(tab==='summary'?{}:{offset,limit:PAGE})})}`,[tab,filters,offset]);
  useEffect(()=>{if(!admin)return;let active=true;setLoading(true);setError('');setData(null);api(path).then(result=>{if(active)setData(result)}).catch(e=>{if(active)setError(errorText(e))}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[path,version,admin]);
  const changeTab=next=>{
    const url=new URL(location.href);
-   if(['usage','ai-events'].includes(next))url.searchParams.set('tab',next);
+   if(['ai-events'].includes(next))url.searchParams.set('tab',next);
    else url.searchParams.delete('tab');
    history.replaceState(history.state,'',url);
    setTab(next);setForm({});setFilters({});setOffset(0);setEditor(null);setManual(false);setData(null);};
@@ -107,10 +109,11 @@ export default function LearningData(){
  const promote=async row=>{if(promoting)return;if(!window.confirm('Add this approved copy to the existing question bank? Original assessment records will not change.'))return;setPromoting(true);try{await api(`${ROOT}/dataset/${encodeURIComponent(row.key)}/promote`,{method:'POST'});toast('Bank copy available. Check its status under Import & review.','success')}catch(e){toast(errorText(e),'error')}finally{setPromoting(false)}};
  if(!admin)return <section className="panel"><h2 className="heading">Administrator access required</h2><p className="muted">Sign in with an administrator account to view learning data.</p><NavLink className="data-secondary mt-4" to="/admin">Back to content admin</NavLink></section>;
  const rows=data?.results||[];
- return <div className="space-y-5 learning-data"><div className="data-section-header"><div><NavLink to="/admin" className="data-back"><ArrowLeft size={15}/>Content admin</NavLink><p className="data-eyebrow mt-3">APEX · ADMIN</p><h1 className="text-3xl font-bold mt-1">Learning data</h1><p className="muted mt-1">Student activity and learning outcomes</p></div><button className="data-secondary" onClick={refresh} disabled={loading}><RefreshCw size={17}/>Refresh</button></div>
- <div className="data-tabs" role="group" aria-label="Data engine views">{[['growth','Growth',ChartNoAxesCombined],['usage','Visits & logins',Clock],['learning','Study activity',ClipboardList],['outcomes','Learning outcomes',ChartNoAxesCombined],['summary','Overview',ChartNoAxesCombined],['questions','Question explorer',ClipboardList],['dataset','Reviewed dataset',Database],['ai-events','AI requests',BrainCircuit]].map(([id,title,Icon])=><button key={id} aria-pressed={tab===id} className={tab===id?'selected':''} onClick={()=>id!==tab&&changeTab(id)}><Icon size={17}/>{title}</button>)}</div>
+ return <div className="space-y-5 learning-data"><div className="data-section-header"><div><NavLink to="/admin" className="data-back"><ArrowLeft size={15}/>Content admin</NavLink><p className="data-eyebrow mt-3">APEX · ADMIN</p><h1 className="text-3xl font-bold mt-1">{tab==='growth'?'Student growth':'Learning data'}</h1></div><button className="data-secondary" onClick={refresh} disabled={loading}><RefreshCw size={17}/>Refresh</button></div>
+ <details className="text-sm" open={tab!=='growth'}><summary className="muted cursor-pointer">Admin tools</summary>
+ <div className="data-tabs mt-2" role="group" aria-label="Admin tools">{[['growth','Growth',ChartNoAxesCombined],['summary','Overview',ChartNoAxesCombined],['questions','Question explorer',ClipboardList],['dataset','Reviewed dataset',Database],['ai-events','AI requests',BrainCircuit]].map(([id,title,Icon])=><button key={id} aria-pressed={tab===id} className={tab===id?'selected':''} onClick={()=>id!==tab&&changeTab(id)}><Icon size={17}/>{title}</button>)}</div></details>
  {tab==='ai-events'&&<Reliability key={version}/>}
- {tab!=='growth'&&tab!=='usage'&&tab!=='learning'&&tab!=='outcomes'&&<form className="panel data-filters" onSubmit={e=>{e.preventDefault();setOffset(0);setFilters({...form,search:form.search?.trim()||undefined});setEditor(null);setManual(false)}}><div className="data-filter-grid">
+ {tab!=='growth'&&<form className="panel data-filters" onSubmit={e=>{e.preventDefault();setOffset(0);setFilters({...form,search:form.search?.trim()||undefined});setEditor(null);setManual(false)}}><div className="data-filter-grid">
  {(tab==='questions'||tab==='dataset')&&<><Field label="Search"><input className="field" placeholder="Question, topic or tag" maxLength={120} value={form.search||''} onChange={e=>setForm(f=>({...f,search:e.target.value}))}/></Field><Filter label="Subject" name="subject" values={availableSubjects} form={form} setForm={setForm}/><Filter label="Source" name="source" values={tab==='dataset'?['daily','objective','revision','manual']:['daily','objective','revision']} form={form} setForm={setForm}/><Filter label="Difficulty" name="difficulty" values={tab==='dataset'?['easy','medium','hard']:['unrated','easy','medium','hard']} form={form} setForm={setForm}/></>}
  {tab==='dataset'&&<Field label="Review status"><select className="field" value={form.status||'approved'} onChange={e=>setForm(f=>({...f,status:e.target.value}))}><option value="approved">Approved only</option><option value="pending">Pending copies</option><option value="rejected">Rejected copies</option><option value="all">All curated copies</option></select></Field>}
  {tab==='questions'&&<><Filter label="Review status" name="review" values={['pending','approved','rejected']} form={form} setForm={setForm}/><Filter label="Assessment status" name="state" values={['ready','submitted','generating','cancelled']} form={form} setForm={setForm}/><Filter label="Outcome" name="outcome" values={['correct','incorrect','unanswered']} form={form} setForm={setForm}/></>}
@@ -123,293 +126,8 @@ export default function LearningData(){
  {tab==='ai-events'&&<p className="muted text-sm">Operational metadata is retained for 90 days. Logs exclude prompts, responses, credentials and student IDs. Token counts may be missing.</p>}
  {editor&&<Editor key={editor.key} row={editor} onClose={()=>setEditor(null)} onSaved={saved}/>}{manual&&<Editor key="manual" manual onClose={()=>setManual(false)} onSaved={saved}/>}
  {error&&<div className="panel data-error" role="alert">{error} <button className="data-secondary ml-2" onClick={refresh}>Retry</button></div>}
- {loading?<ApexLoader message="Loading learning data"/>:data&&tab==='outcomes'?<Outcomes data={data}/>:data&&tab==='learning'?<Learning data={data}/>:data&&tab==='usage'?<Usage data={data}/>:data&&tab==='growth'?<Growth key={version} data={data}/>:data&&tab==='summary'?<Summary data={data}/>:data&&tab==='ai-events'?<section className="panel"><Table headers={['Time','Provider / model','Feature','Outcome','HTTP requests','Duration','Reported tokens','Diagnostic']} rows={rows.map(r=>[date(r.createdAt),<span>{r.provider}<small className="block muted">{r.model}</small></span>,label(r.feature),<Tag value={r.outcome}/>,number(r.requests),`${r.durationMs} ms`,`${number(r.inputTokens)} / ${number(r.outputTokens)}`,r.errorCode||r.validationReason||'—'])}/><Pager {...{pagination:data.pagination,offset,setOffset,busy:loading}}/></section>:data&&<div className="space-y-3">{!rows.length&&<div className="panel muted">No results match these filters.</div>}{rows.map(r=><QuestionCard key={r.key} row={r} dataset={tab==='dataset'} onReview={row=>{setEditor(row);setManual(false);window.scrollTo({top:0,behavior:'smooth'})}} onPromote={promote}/>)}<Pager {...{pagination:data.pagination,offset,setOffset,busy:loading}}/></div>}
+ {loading?<ApexLoader message="Loading learning data"/>:data&&tab==='growth'?<Growth data={data} size={size} setSize={setSize} metric={metric} select={select}/>:data&&tab==='summary'?<Summary data={data}/>:data&&tab==='ai-events'?<section className="panel"><Table headers={['Time','Provider / model','Feature','Outcome','HTTP requests','Duration','Reported tokens','Diagnostic']} rows={rows.map(r=>[date(r.createdAt),<span>{r.provider}<small className="block muted">{r.model}</small></span>,label(r.feature),<Tag value={r.outcome}/>,number(r.requests),`${r.durationMs} ms`,`${number(r.inputTokens)} / ${number(r.outputTokens)}`,r.errorCode||r.validationReason||'—'])}/><Pager {...{pagination:data.pagination,offset,setOffset,busy:loading}}/></section>:data&&<div className="space-y-3">{!rows.length&&<div className="panel muted">No results match these filters.</div>}{rows.map(r=><QuestionCard key={r.key} row={r} dataset={tab==='dataset'} onReview={row=>{setEditor(row);setManual(false);window.scrollTo({top:0,behavior:'smooth'})}} onPromote={promote}/>)}<Pager {...{pagination:data.pagination,offset,setOffset,busy:loading}}/></div>}
  </div>
-}
-
-function Growth({data}) {
-  const {registered,profiles,active,submissions,activationProxy:a,weeklyRetention}=data;
-  const returned = point => [number(point.returned),number(point.eligible),percent(point.returned,point.eligible)];
-  if (!data.trend) return <div className="panel">The growth report is being updated. Refresh in a moment.</div>;
-  const {trend,comparison:c,sessions}=data;
-  const week=trend.slice(7,14);
-  return <div className="space-y-5">
-    {data.weeks&&data.yesterday?<Trends data={data}/>:<p>Updating charts…</p>}
-    <RetentionDetails/>
-    <Activity/>
-    <section className="panel space-y-3">
-      <h2 className="heading">New students · {week[0].date} to {week[6].date}</h2>
-      <Bars items={[[ 'Joined',c.newcomers],['Have a valid profile now',c.withProfile],['Submitted by the end of the week',c.submitted]]}/>
-    </section>
-    <section className="panel space-y-2">
-      <h2 className="heading">Study sessions in saved plans</h2>
-      <Bars items={[[ 'Completed',sessions.completed],['Partly done',sessions.partial],['Skipped',sessions.skipped],['Scheduled',sessions.scheduled]]}/>
-      <p className="muted text-sm">All saved plans, including future sessions. We don’t yet know when each session was completed.</p>
-    </section>
-    <details className="space-y-4">
-      <summary className="cursor-pointer font-semibold">More details about retention and all-time totals</summary>
-      <p>{data.weeklyMeaningfulLearners} students submitted three or more assessments on at least two different days since Monday ({data.weekStart}).</p>
-    <div className="data-metrics-grid">
-      <Metric title="Registered students" value={number(registered)} note={number(data.newLast7Days)+' new in 7 days'}/>
-      <Metric title="Valid profiles" value={number(profiles)} note={percent(profiles,registered)+' of registered students'}/>
-      <Metric title="Active today" value={number(active.daily)} note="Since Lagos midnight"/>
-      <Metric title="Active in 7 days" value={number(active.weekly)} note="Including today"/>
-      <Metric title="Active in 30 days" value={number(active.monthly)} note="Including today"/>
-      <Metric title="Daily submissions" value={number(submissions.daily)} note="All saved daily assessments submitted"/>
-      <Metric title="Practice submissions" value={number(submissions.practice)} note="All submitted practice and revision attempts"/>
-    </div>
-    <section className="panel space-y-3">
-      <h2 className="heading">Activation and return visits</h2>
-      <p className="muted text-sm">Estimated activation requires a valid profile today and a submission on days 0–6 after registration. Retention requires a submission on the exact day shown. Only students whose full measurement window has passed are eligible. A dash means nobody qualifies yet.</p>
-      <Table headers={['Measure','Students','Eligible','Rate']} rows={[
-        ['Estimated activation',number(a.activated),number(a.eligible),percent(a.activated,a.eligible)],
-        ...data.retention.map(p=>['Day '+p.day+' retention',...returned(p)])
-      ]}/>
-      <h3 className="font-semibold">Return during the following week</h3>
-      <p className="muted text-sm">Registration weeks from the last eight weeks with at least five students and a complete follow-up week.</p>
-      <Table headers={['Week starting','Returned','Eligible','Rate']} rows={weeklyRetention.map(p=>[p.weekStart,...returned(p)])} empty="No registration weeks qualify yet."/>
-    </section>
-    <section className="panel text-sm space-y-2">
-      <h2 className="heading">Data coverage</h2>
-      <p>Earliest saved registration {data.firstRegistration||'—'} · Earliest submission {data.firstSubmission||'—'}</p>
-      {data.limitations.map(line=><p className="muted" key={line}>{line}</p>)}
-    </section>
-    </details>
-  </div>;
-}
-
-function Usage({data}){
-  const {days,totals:t,hours,breakdowns,traffic}=data;
-  const current=traffic?.days.at(-1);
-  const recorded=traffic?.days.filter(d=>d.students!=null).reverse()||[];
-  const today=days.at(-1);
-  const first=days.find(d=>Object.keys(d).length>1);
-  const [expanded,setExpanded]=useState(false);
-  const rows=days.filter(d=>first && d.day>=first.day).slice(expanded?-28:-7).reverse();
-  const short=date=>new Date(date+'T12:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'Africa/Lagos'});
-  const hour=h=>String(h).padStart(2,'0')+':00';
-  const events=key=>t[key]?.events||0;
-  return <div className="space-y-5">
-    <section className="panel space-y-2">
-      <p className="data-eyebrow">Today · {short(today.day)} · Lagos time</p>
-      <h2 className="heading">Visits &amp; logins</h2>
-      {current?<>
-        <TrafficTrend days={traffic.days}/>
-        <p className="muted text-sm">Page loads count visible opens and refreshes by signed-out visitors and students. Signed-in staff are excluded. They do not measure unique people. Blocked requests and older apps can be missed. Returning with a saved session does not count as a new login.</p>
-        <p className="text-sm">Counts started {new Date(traffic.startedAt).toLocaleString('en-GB',{timeZone:'Africa/Lagos',dateStyle:'medium',timeStyle:'short'})} Lagos time. The first day is partial.</p>
-        {traffic.dropped>0&&<p role="alert">Some counter updates failed since the last restart.</p>}
-        <details><summary className="cursor-pointer">Daily totals · up to 28 days</summary>
-        <Table headers={['Day','Page loads','Student logins','Staff logins']} rows={recorded.map(d=>[short(d.day)+(d.partial?' *':''),d.loads,d.students,d.staff])}/>
-        </details>
-      </>:<p role="alert">Daily counters unavailable. Refresh to retry.</p>}
-    </section>
-    <section className="panel space-y-2">
-      <h2 className="heading">Optional sharing · today</h2>
-      {data.coverage&&<p><strong>{data.coverage.sharing} of {data.coverage.students}</strong> student accounts currently share activity.</p>}
-      <p>{today.visit||0} shared landing-page visits · {today.download||0} shared download clicks</p>
-      <p className="muted text-sm">A new visit starts after 30 minutes away. Public visits use a separate browser choice. Only students who share activity appear in the workspace and hourly figures.</p>
-      {!first&&<p>No shared activity recorded in 28 days.</p>}
-      {!!data.droppedSinceRestart && <p role="alert">Some counts may be incomplete. This server dropped {data.droppedSinceRestart} events since restarting.</p>}
-    </section>
-    {first && <>
-      {data.coverage?.sharing!==0&&<div className="data-metrics-grid">
-        <Metric title="Shared workspace opens" value={today.opened||0} note="Distinct students"/>
-        <Metric title="Students sharing logins" value={today.signedIn||0} note={(today.login||0)+' successful sign-ins'}/>
-        <Metric title="Workspace visits" value={today.workspace||0} note="Another visit starts after 30 minutes away"/>
-      </div>}
-      <section className="panel space-y-3">
-        <h2 className="heading">Daily activity · shared only</h2>
-        <Table headers={['Date','Public visits','Students who opened','Students who signed in','Sign-ins','Workspace visits']} rows={rows.map(d=>[short(d.day),d.visit||0,d.opened||0,d.signedIn||0,d.login||0,d.workspace||0])}/>
-        {first.day<days[21].day&&<button className="data-secondary" onClick={()=>setExpanded(!expanded)}>{expanded?'Show last week':'Show up to 28 days'}</button>}
-      </section>
-      <section className="panel space-y-3">
-        <h2 className="heading">When do students who share activity sign in?</h2>
-        <Bars items={hours.map(h=>[hour(h.hour)+' · logins',h.logins])}/>
-        <p className="muted text-sm">Last 28 days, grouped by hour in Lagos. Each hour needs five different students to appear.</p>
-        <Table headers={['Hour starting','Students','Sign-ins']} rows={hours.map(h=>[hour(h.hour),h.students,h.logins])} empty="No hour has enough students to show yet."/>
-      </section>
-      <section className="panel space-y-3">
-        <h2 className="heading">Shared activity over 28 days</h2>
-        <p>{t.workspace?.repeat||0} of {t.workspace?.students||0} students opened the workspace more than once. Multiple visits can happen on one day.</p>
-        <Table headers={['Action','Students','Times']} rows={Object.entries({registered:'Legacy shared signups',login:'Signed in',logout:'Signed out',workspace:'Opened workspace',profile:'Created profile',edit:'Edited profile'}).map(([key,name])=>[name,t[key]?.students||0,events(key)])}/>
-      </section>
-      <section className="panel space-y-3">
-        <h2 className="heading">Shared visits over 28 days</h2>
-        <p>{events('visit')} public visits · {events('download')} visits with an Android download click</p>
-        <p className="muted text-sm">Public visits use a separate browser choice. Clicks cannot confirm installs. Only groups with at least five events appear. Signup sources cover older opt-in records only. Growth shows all registrations.</p>
-        <Table headers={['Group','Label','Action','Count']} rows={breakdowns.map(x=>[x.field,x.name,x.kind==='visit'?'Visits':'Legacy signups',x.events])} empty="No groups have enough events yet."/>
-      </section>
-    </>}
-  </div>;
-}
-
-const featureNames={
-  daily:'Daily assessment',practice:'Study practice',revision:'Revision',topic:'Topic tests',
-  plan:'Study plans',session:'Study sessions',overview:'AI overview',chat:'Session chat',
-  help:'Topic help',syllabus:'Syllabus',progress:'Progress',history:'Past assessments',reminder:'Revision reminders'
-};
-function Learning({data}){
-  const {rows,due,attempts}=data;
-  const sessions=rows.find(r=>r.feature==='session').actions;
-  const dueTotal=Object.values(due).reduce((a,b)=>a+b,0);
-  const total=key=>attempts.reduce((n,row)=>n+row[key],0);
-  const used=rows.filter(r=>Object.keys(r.actions).length);
-  const ai=used.filter(r=>['chat','help','overview'].includes(r.feature));
-  return <div className="space-y-5">
-    <section className="panel space-y-2">
-      <p className="data-eyebrow">Last 28 days · Lagos time · From {data.from}</p>
-      <h2 className="heading">What did students finish?</h2>
-      <p className="muted text-sm">Only students who enabled Learning statistics appear here. Growth includes saved submissions from all student accounts.</p>
-      {!!data.droppedSinceRestart&&<p role="alert">Optional activity tracking missed some events. Totals may be incomplete.</p>}
-      {!data.first?<p>No shared learning events yet. Students can choose to share in Academic profile.</p>:
-        <p>First shared activity in this period was on {data.first}. Today is still in progress.</p>}
-    </section>
-    {(data.first||dueTotal>0)&&<>
-      <div className="data-metrics-grid">
-        <Metric title="Assessments submitted" value={total('submitted')} note="Each attempt counts once"/>
-        <Metric title="Still unfinished" value={total('unfinished')} note={'Of '+total('mature')+' started at least 24 hours ago'}/>
-        <Metric title="Sessions marked complete" value={sessions.completed||0} note="First completion per session"/>
-      </div>
-      <section className="panel space-y-3">
-        <h2 className="heading">Where did students stop?</h2>
-        <Table headers={['Assessment','Started','Submitted','Still unfinished after 24h']} rows={attempts.map(a=>[featureNames[a.feature],a.started,a.submitted,a.unfinished+' of '+a.mature])} empty="No starts or submissions recorded yet."/>
-        <p className="text-sm muted">A first answer starts an attempt. Late submissions clear unfinished attempts. A submission can appear without a recorded start if the student began earlier or the first signal was missed.</p>
-      </section>
-      <section className="panel space-y-2">
-        <h2 className="heading">Study sessions due before today</h2>
-        <p>{due.completed||0} of {dueTotal} marked complete · {due.partial||0} partly done · {due.skipped||0} skipped · {due.scheduled||0} still scheduled</p>
-        <p className="muted text-sm">Based on current dates and statuses in saved plans since sharing began, within this period. Today and future dates are excluded. {sessions.rescheduled||0} rescheduling actions recorded.</p>
-      </section>
-      <section className="panel space-y-3">
-        <h2 className="heading">Students using each tool</h2>
-        <Bars items={used.filter(r=>r.students).sort((a,b)=>b.students-a.students).map(r=>[featureNames[r.feature],r.students])}/>
-        <Table headers={['Tool','Students','Used on 2+ days']} rows={used.map(r=>[featureNames[r.feature],r.students,r.repeat])}/>
-        <p className="muted text-sm">Loading questions, automatic scheduling and failed requests alone don’t count as use.</p>
-      </section>
-      {!!ai.length&&<section className="panel space-y-3">
-        <h2 className="heading">Did AI requests work?</h2>
-        <Table headers={['Tool','Requests','Delivered','Failed','Helpful','Unhelpful']} rows={ai.map(({feature,actions:a})=>[featureNames[feature],a.requested||0,a.delivered||0,a.failed||0,a.helpful||0,a.unhelpful||0])}/>
-        <p className="muted text-sm">Votes are optional. Each AI response can receive one vote.</p>
-      </section>}
-      <details className="panel space-y-3">
-        <summary className="cursor-pointer font-semibold">All recorded actions and errors</summary>
-        <Table headers={['Tool','Action','Count']} rows={used.flatMap(r=>Object.entries(r.actions).map(([k,n])=>[featureNames[r.feature],k==='submissionFailed'?'Submission failed':k==='failed'?'Request failed':k,n]))}/>
-      </details>
-    </>}
-  </div>;
-}
-
-function RetentionDetails(){
-  const [open,setOpen]=useState(false);
-  const [days,setDays]=useState(7);
-  const [events,setEvents]=useState(false);
-  const [report,setReport]=useState(null);
-  const [error,setError]=useState('');
-  const [retry,setRetry]=useState(0);
-  useEffect(()=>{
-    if(!open)return;
-    let active=true;
-    setError('');
-    api(ROOT+'/'+(events?'event-groups':'retention')+'?days='+days)
-      .then(value=>{if(active)setReport({value,days,events});})
-      .catch(e=>{if(active)setError(errorText(e));});
-    return ()=>{active=false;};
-  },[days,events,open,retry]);
-  const ready=report?.days===days&&report.events===events;
-  return <section className="panel space-y-4">
-    <button type="button" className="data-secondary" aria-expanded={open} onClick={()=>{setOpen(!open);setReport(null);}}>
-      {open?'Hide details':'Retention and signup details'}
-    </button>
-    {open&&<>
-      <div className="data-tabs" aria-label="Report period" role="group">
-        {[7,28].map(n=><button key={n} aria-pressed={days===n} className={days===n?'selected':''} onClick={()=>setDays(n)}>{n} full days</button>)}
-        <button className="underline" onClick={()=>setEvents(!events)}>{events?'Back to retention':'See grouped events'}</button>
-      </div>
-      {error?<p role="alert">{error} <button className="underline" onClick={()=>setRetry(retry+1)}>Retry</button></p>:
-        !ready?<p role="status">Loading details…</p>:events?<EventGroups data={report.value}/>:<ReturnBreakdown data={report.value}/>}
-    </>}
-  </section>;
-}
-function ReturnBreakdown({data}){
-  const {current:c,prior,days,funnel:f,weeks}=data;
-  const duration=f.medianMinutes;
-  const median=duration===null?'—':duration<60?duration+' min':duration<1440?(duration/60).toFixed(1)+' hours':(duration/1440).toFixed(1)+' days';
-  const when=period=>period.from+' to '+period.to;
-  return <>
-    <h2 className="heading">Who came back to practise?</h2>
-    <p className="text-sm muted">{when(c)} compared with {when(prior)} · Lagos time</p>
-    <p>{c.previous?<><strong>{c.returned} of {c.previous} came back ({percent(c.returned,c.previous)}).</strong> {c.missed} did not submit again in the latest {days} days.</>:'No one submitted in the earlier period, so there is no return rate yet.'}</p>
-    {c.previous>0&&c.previous<10&&<p className="muted text-sm">Fewer than ten students were in the earlier group. One student can change this rate substantially.</p>}
-    <Table headers={['Students who submitted in the latest period','Count']} rows={[
-      ['Also submitted in the previous period',c.returned],['Returned after a gap',c.back],
-      ['First recorded submission by a recent signup',c.first],['Earlier history uncertain',c.unknown]
-    ]}/>
-    <p className="muted text-sm">Counts use saved daily and practice assessments. Students with an older account and no earlier saved attempts stay unclassified. A gap in submissions does not prove that someone stopped studying.</p>
-    <h2 className="heading">Where did new students stop?</h2>
-    <p>Registrations from {when(f)}. Each student had seven full days from signup. {f.waiting} more registrations are still within their first week as of the last midnight.</p>
-    <Bars items={[[ 'Joined',f.joined],['Completed setup',f.profile],['Then submitted',f.submitted]]}/>
-    <Table headers={['First seven days','Students']} rows={[
-      ['Joined',f.joined],['Saved a valid profile in sequence',f.profile],['Then submitted an assessment',f.submitted],
-      ['No profile recorded in time',f.noProfile],['Profile saved but no submission in time',f.noSubmission],['Could not verify the order',f.unknown]
-    ]}/>
-    <p>Median time from signup to submission among {f.submitted} finishers · <strong>{median}</strong></p>
-    {f.estimated>0&&<p className="muted text-sm">For {f.estimated} older profiles we estimated the first valid save from the profile creation time and current subject selection.</p>}
-    <details><summary className="cursor-pointer font-semibold">Weekly returns over four weeks</summary>
-      <p className="text-sm muted">Each row compares seven days with the seven immediately before them.</p>
-      <Table headers={['Week ending','Earlier students','Returned','Rate']} rows={weeks.map(w=>[w.to,w.previous,w.returned,percent(w.returned,w.previous)])}/>
-    </details>
-  </>;
-}
-function EventGroups({data}){
-  const programmes={general_jupeb:'JUPEB',oau_jupeb:'OAU JUPEB',jamb_waec:'JAMB / WAEC'};
-  const outcome=a=>['failed','submissionFailed'].includes(a)?'Failed':['completed','submitted','delivered','saved','recovered','ready'].includes(a)?'Success':'Activity';
-  return <>
-    <h2 className="heading">Grouped activity · {data.from} to {data.to}</h2>
-    <p className="muted text-sm">Only groups with at least five different students who opted in appear. Programme comes from saved attempts when available. Other groups remain unknown.</p>
-    <Table headers={['Date','Tool','Action','Outcome','Programme','Students','Events']} rows={data.events.map(x=>[x.day,featureNames[x.feature],x.action==='submissionFailed'?'Submission failed':x.action,outcome(x.action),programmes[x.programme]||'Unknown',x.students,x.events])} empty="No daily groups qualify yet."/>
-    {data.more&&<p>Showing the latest 100 groups.</p>}
-    <h3 className="font-semibold">Signup sources</h3>
-    <p className="text-sm muted">Only earlier signups with explicit sharing appear here. New registrations no longer collect source labels.</p>
-    <Table headers={['Source','Campaign','Platform','Students']} rows={data.registrations.map(x=>[x.source,x.campaign,x.platform,x.students])} empty="No signup groups qualify yet."/>
-  </>;
-}
-
-function Outcomes({data}){
-  const {scores:s,exclusions:x,topics,matched,participants}=data;
-  const points=n=>(n>0?'+':'')+n;
-  return <div className="space-y-5">
-    <section className="panel space-y-2">
-      <p className="data-eyebrow">Follow-up tests · {data.from} to {data.through} · Lagos</p>
-      <h2 className="heading">Did students score higher on fresh questions?</h2>
-      <p><strong>{matched} of {participants}</strong> students who opted in had enough comparable results.</p>
-      {s?<p>{s.higher} scored higher · {s.same} stayed level · {s.lower} scored lower</p>:
-        <p>Scores appear once five students qualify. Students can opt in under Academic profile → Group score comparisons.</p>}
-      <p className="muted text-sm">Students who volunteer and return for another test may differ from other students. Score changes alone cannot establish that APEX caused an improvement.</p>
-    </section>
-    {s&&<section className="panel"><Bars max={100} unit="%" items={[['First score',s.before],['Later score',s.after]]}/></section>}
-    {s&&<div className="data-metrics-grid">
-      <Metric title="First score" value={s.before+'%'} note="Average for matched students"/>
-      <Metric title="Later score" value={s.after+'%'} note="Same students, at least 72 hours later"/>
-      <div className="panel space-y-2"><p className="muted">Change</p><Delta value={s.change} base={0} points/></div>
-    </div>}
-    <section className="panel space-y-3">
-      <h2 className="heading">Scores by topic</h2>
-      <Table headers={['Topic','Students','First','Later','Change (points)','Reached 60% after starting below it']} rows={topics.map(t=>[
-        t.subject+' · '+t.name,t.students,t.before+'%',t.after+'%',points(t.change),t.recovery?t.recovery.recovered+' of '+t.recovery.eligible:'—'
-      ])} empty="No topic has five students with enough matched questions yet."/>
-      <p className="muted text-sm">A dash means fewer than five students began below 60% on that topic. The threshold helps identify topics for review. It is not an exam pass mark.</p>
-    </section>
-    <section className="panel space-y-3">
-      <h2 className="heading">Why were {participants-matched} students left out?</h2>
-      <Table headers={['Reason','Students']} rows={[
-        ['No academic profile',x.noProfile],['No eligible verified questions',x.noVerified],
-        ['No matching follow-up after 72 hours',x.noFollowup],['Fewer than three matched pairs per topic',x.tooFew]
-      ]}/>
-      <details><summary className="cursor-pointer font-semibold">How scores are compared</summary>
-        <p className="muted text-sm mt-2">We check saved daily assessments, practice and topic tests against the approved bank for each student’s current programme and subjects. The first eligible day for each skill sets the baseline within the past 90 complete days. Later questions must match the topic, subtopic, objective, difficulty and thinking skill. We exclude known repeats, flagged assistance and unverifiable items. Each topic needs three pairs. Each eligible topic counts equally for a student, and each student counts equally in the average.</p>
-      </details>
-    </section>
-  </div>;
 }
 
 function Reliability(){
