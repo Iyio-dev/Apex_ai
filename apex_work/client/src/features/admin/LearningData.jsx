@@ -1,7 +1,7 @@
 import {Lines,Trends,Activity,Bars,Delta,TrafficTrend} from './Trends';
 import React,{useEffect,useMemo,useState} from 'react';
 import {NavLink} from 'react-router-dom';
-import {Clock,Database,ChartNoAxesCombined,ClipboardList,BrainCircuit,CheckCircle2,RefreshCw,Download,Plus,Search,X,ArrowLeft,ChevronLeft,ChevronRight} from 'lucide-react';
+import {Activity as Pulse,Clock,Database,ChartNoAxesCombined,ClipboardList,BrainCircuit,CheckCircle2,RefreshCw,Download,Plus,Search,X,ArrowLeft,ChevronLeft,ChevronRight} from 'lucide-react';
 import {api,errorText} from '../../api';
 import {useAuth} from '../../context/AuthContext';
 import {subjects} from '../../lib/format';
@@ -91,14 +91,14 @@ export default function LearningData(){
  const {user}=useAuth();
  const [tab,setTab]=useState(()=>{
    const view=new URLSearchParams(location.search).get('tab');
-   return ['usage','ai-events'].includes(view)?view:'growth';
+   return ['usage','ai-events','system-health'].includes(view)?view:'growth';
  }),[form,setForm]=useState({}),[filters,setFilters]=useState({}),[offset,setOffset]=useState(0),[version,setVersion]=useState(0),[data,setData]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[editor,setEditor]=useState(null),[manual,setManual]=useState(false),[promoting,setPromoting]=useState(false);
  const admin=user?.role==='admin';
- const path=useMemo(()=>["growth","usage","learning","outcomes"].includes(tab)?ROOT+"/"+tab:`${ROOT}/${tab==='summary'?'summary':tab==='questions'?'questions':tab==='dataset'?'dataset':'ai-events'}?${queryString({...filters,...(tab==='summary'?{}:{offset,limit:PAGE})})}`,[tab,filters,offset]);
+ const path=useMemo(()=>["growth","usage","learning","outcomes","system-health"].includes(tab)?ROOT+"/"+tab:`${ROOT}/${tab==='summary'?'summary':tab==='questions'?'questions':tab==='dataset'?'dataset':'ai-events'}?${queryString({...filters,...(tab==='summary'?{}:{offset,limit:PAGE})})}`,[tab,filters,offset]);
  useEffect(()=>{if(!admin)return;let active=true;setLoading(true);setError('');setData(null);api(path).then(result=>{if(active)setData(result)}).catch(e=>{if(active)setError(errorText(e))}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[path,version,admin]);
  const changeTab=next=>{
    const url=new URL(location.href);
-   if(['usage','ai-events'].includes(next))url.searchParams.set('tab',next);
+   if(['usage','ai-events','system-health'].includes(next))url.searchParams.set('tab',next);
    else url.searchParams.delete('tab');
    history.replaceState(history.state,'',url);
    setTab(next);setForm({});setFilters({});setOffset(0);setEditor(null);setManual(false);setData(null);};
@@ -108,9 +108,9 @@ export default function LearningData(){
  if(!admin)return <section className="panel"><h2 className="heading">Administrator access required</h2><p className="muted">Sign in with an administrator account to view learning data.</p><NavLink className="data-secondary mt-4" to="/admin">Back to content admin</NavLink></section>;
  const rows=data?.results||[];
  return <div className="space-y-5 learning-data"><div className="data-section-header"><div><NavLink to="/admin" className="data-back"><ArrowLeft size={15}/>Content admin</NavLink><p className="data-eyebrow mt-3">APEX · ADMIN</p><h1 className="text-3xl font-bold mt-1">Learning data</h1><p className="muted mt-1">Student activity and learning outcomes</p></div><button className="data-secondary" onClick={refresh} disabled={loading}><RefreshCw size={17}/>Refresh</button></div>
- <div className="data-tabs" role="group" aria-label="Data engine views">{[['growth','Growth',ChartNoAxesCombined],['usage','Visits & logins',Clock],['learning','Study activity',ClipboardList],['outcomes','Learning outcomes',ChartNoAxesCombined],['summary','Overview',ChartNoAxesCombined],['questions','Question explorer',ClipboardList],['dataset','Reviewed dataset',Database],['ai-events','AI requests',BrainCircuit]].map(([id,title,Icon])=><button key={id} aria-pressed={tab===id} className={tab===id?'selected':''} onClick={()=>id!==tab&&changeTab(id)}><Icon size={17}/>{title}</button>)}</div>
+ <div className="data-tabs" role="group" aria-label="Data engine views">{[['growth','Growth',ChartNoAxesCombined],['usage','Visits & logins',Clock],['learning','Study activity',ClipboardList],['outcomes','Learning outcomes',ChartNoAxesCombined],['summary','Overview',ChartNoAxesCombined],['questions','Question explorer',ClipboardList],['dataset','Reviewed dataset',Database],['ai-events','AI requests',BrainCircuit],['system-health','System health',Pulse]].map(([id,title,Icon])=><button key={id} aria-pressed={tab===id} className={tab===id?'selected':''} onClick={()=>id!==tab&&changeTab(id)}><Icon size={17}/>{title}</button>)}</div>
  {tab==='ai-events'&&<Reliability key={version}/>}
- {tab!=='growth'&&tab!=='usage'&&tab!=='learning'&&tab!=='outcomes'&&<form className="panel data-filters" onSubmit={e=>{e.preventDefault();setOffset(0);setFilters({...form,search:form.search?.trim()||undefined});setEditor(null);setManual(false)}}><div className="data-filter-grid">
+ {tab!=='growth'&&tab!=='usage'&&tab!=='learning'&&tab!=='outcomes'&&tab!=='system-health'&&<form className="panel data-filters" onSubmit={e=>{e.preventDefault();setOffset(0);setFilters({...form,search:form.search?.trim()||undefined});setEditor(null);setManual(false)}}><div className="data-filter-grid">
  {(tab==='questions'||tab==='dataset')&&<><Field label="Search"><input className="field" placeholder="Question, topic or tag" maxLength={120} value={form.search||''} onChange={e=>setForm(f=>({...f,search:e.target.value}))}/></Field><Filter label="Subject" name="subject" values={availableSubjects} form={form} setForm={setForm}/><Filter label="Source" name="source" values={tab==='dataset'?['daily','objective','revision','manual']:['daily','objective','revision']} form={form} setForm={setForm}/><Filter label="Difficulty" name="difficulty" values={tab==='dataset'?['easy','medium','hard']:['unrated','easy','medium','hard']} form={form} setForm={setForm}/></>}
  {tab==='dataset'&&<Field label="Review status"><select className="field" value={form.status||'approved'} onChange={e=>setForm(f=>({...f,status:e.target.value}))}><option value="approved">Approved only</option><option value="pending">Pending copies</option><option value="rejected">Rejected copies</option><option value="all">All curated copies</option></select></Field>}
  {tab==='questions'&&<><Filter label="Review status" name="review" values={['pending','approved','rejected']} form={form} setForm={setForm}/><Filter label="Assessment status" name="state" values={['ready','submitted','generating','cancelled']} form={form} setForm={setForm}/><Filter label="Outcome" name="outcome" values={['correct','incorrect','unanswered']} form={form} setForm={setForm}/></>}
@@ -123,7 +123,7 @@ export default function LearningData(){
  {tab==='ai-events'&&<p className="muted text-sm">Operational metadata is retained for 90 days. Logs exclude prompts, responses, credentials and student IDs. Token counts may be missing.</p>}
  {editor&&<Editor key={editor.key} row={editor} onClose={()=>setEditor(null)} onSaved={saved}/>}{manual&&<Editor key="manual" manual onClose={()=>setManual(false)} onSaved={saved}/>}
  {error&&<div className="panel data-error" role="alert">{error} <button className="data-secondary ml-2" onClick={refresh}>Retry</button></div>}
- {loading?<ApexLoader message="Loading learning data"/>:data&&tab==='outcomes'?<Outcomes data={data}/>:data&&tab==='learning'?<Learning data={data}/>:data&&tab==='usage'?<Usage data={data}/>:data&&tab==='growth'?<Growth key={version} data={data}/>:data&&tab==='summary'?<Summary data={data}/>:data&&tab==='ai-events'?<section className="panel"><Table headers={['Time','Provider / model','Feature','Outcome','HTTP requests','Duration','Reported tokens','Diagnostic']} rows={rows.map(r=>[date(r.createdAt),<span>{r.provider}<small className="block muted">{r.model}</small></span>,label(r.feature),<Tag value={r.outcome}/>,number(r.requests),`${r.durationMs} ms`,`${number(r.inputTokens)} / ${number(r.outputTokens)}`,r.errorCode||r.validationReason||'—'])}/><Pager {...{pagination:data.pagination,offset,setOffset,busy:loading}}/></section>:data&&<div className="space-y-3">{!rows.length&&<div className="panel muted">No results match these filters.</div>}{rows.map(r=><QuestionCard key={r.key} row={r} dataset={tab==='dataset'} onReview={row=>{setEditor(row);setManual(false);window.scrollTo({top:0,behavior:'smooth'})}} onPromote={promote}/>)}<Pager {...{pagination:data.pagination,offset,setOffset,busy:loading}}/></div>}
+ {loading?<ApexLoader message="Loading learning data"/>:data&&tab==='system-health'?<SystemHealth data={data}/>:data&&tab==='outcomes'?<Outcomes data={data}/>:data&&tab==='learning'?<Learning data={data}/>:data&&tab==='usage'?<Usage data={data}/>:data&&tab==='growth'?<Growth key={version} data={data}/>:data&&tab==='summary'?<Summary data={data}/>:data&&tab==='ai-events'?<section className="panel"><Table headers={['Time','Provider / model','Feature','Outcome','HTTP requests','Duration','Reported tokens','Diagnostic']} rows={rows.map(r=>[date(r.createdAt),<span>{r.provider}<small className="block muted">{r.model}</small></span>,label(r.feature),<Tag value={r.outcome}/>,number(r.requests),`${r.durationMs} ms`,`${number(r.inputTokens)} / ${number(r.outputTokens)}`,r.errorCode||r.validationReason||'—'])}/><Pager {...{pagination:data.pagination,offset,setOffset,busy:loading}}/></section>:data&&<div className="space-y-3">{!rows.length&&<div className="panel muted">No results match these filters.</div>}{rows.map(r=><QuestionCard key={r.key} row={r} dataset={tab==='dataset'} onReview={row=>{setEditor(row);setManual(false);window.scrollTo({top:0,behavior:'smooth'})}} onPromote={promote}/>)}<Pager {...{pagination:data.pagination,offset,setOffset,busy:loading}}/></div>}
  </div>
 }
 
@@ -451,4 +451,49 @@ function Reliability(){
     <h2 className="heading">Attempt history</h2>
     <p className="text-sm muted">Filters below apply only to the history. The charts above always cover the latest seven calendar days.</p>
   </>;
+}
+
+function SystemHealth({data}){
+  const [field,setField]=useState('failed');
+  const {total,days,areas,ping,failedBatches}=data;
+  const metrics={total:'Responses',failed:'Server errors',limited:'Rate limits',slow:'3 seconds or longer'};
+  const average=r=>r.total?number(Math.round(r.elapsed/r.total))+' ms':'—';
+  const time=new Date(data.asOf).toLocaleTimeString('en-GB',{timeZone:'Africa/Lagos',hour:'2-digit',minute:'2-digit'});
+  return <div className="space-y-5">
+    <section className="panel space-y-3">
+      <div className="trend-header">
+        <h2 className="heading">System health</h2>
+        <span className="text-sm muted">{days[0].date} to {days.at(-1).date} · {time} Lagos</span>
+      </div>
+      <p>Database response now · <strong>{ping==null?'Unavailable':ping+' ms'}</strong></p>
+      {failedBatches>0&&<p role="alert">Some counts may be incomplete. {failedBatches} batches failed to save since restart.</p>}
+      {!total.total?<p>No API responses recorded yet.</p>:<>
+        <div className="trend-cards">
+          {Object.entries(metrics).map(([key,title])=><button key={key} type="button" aria-pressed={field===key} onClick={()=>setField(key)}>
+            <span>{title}</span><b>{number(total[key])}</b>
+            <small>{key==='total'?'Average · '+average(total):percent(total[key],total.total)+' of responses'}</small>
+          </button>)}
+        </div>
+        <h3 className="font-semibold">{metrics[field]} by day</h3>
+        <Lines key={field} title={metrics[field]} rows={days.map(d=>({
+          date:d.date,value:d.total?d[field]:null,
+          detail:d.total?(field==='total'?'Average · '+average(d):percent(d[field],d.total)+' of '+number(d.total)):'No recorded responses'
+        }))}/>
+        <p className="text-sm muted">Today is still in progress. Gaps mean no responses were recorded. Slow responses can also be errors.</p>
+      </>}
+    </section>
+    {!!total.total&&<section className="panel space-y-3">
+      <h2 className="heading">Where did requests fail?</h2>
+      <Bars items={areas.map(r=>[r.area+' · server errors',r.failed])}/>
+      <Table headers={['Area','Responses','Server errors','Rate limits','Other rejections','3s or longer','Average time']}
+        rows={areas.map(r=>[r.area,r.total,r.failed,r.limited,r.rejected,r.slow,average(r)])}/>
+      <p className="text-sm muted">Server errors are 5xx responses. Rate limits are 429 responses. Other 4xx responses include wrong passwords and invalid forms.</p>
+    </section>}
+    <details className="panel text-sm space-y-2">
+      <summary className="cursor-pointer font-semibold">What is measured?</summary>
+      <p>Completed sign-in, signup, sign-out and academic API requests. Admin reports, analytics events and session checks are excluded. One student action can make several requests.</p>
+      <p>Times measure server processing. The database figure is a single ping on refresh. A disconnected device or an offline server may leave no record. These figures cannot establish uptime or count app crashes.</p>
+      <p>Counts save every 15 seconds. A restart can lose recent responses.</p>
+    </details>
+  </div>;
 }

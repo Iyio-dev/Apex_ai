@@ -189,3 +189,11 @@ Open /admin/data?tab=ai-events as an administrator. The chart covers today and s
 The completion rate uses all recorded final results. Missing days are gaps. Older attempts do not identify final outcomes. The median and approximate 95th percentile include retries and failures. Rate limits and invalid results refer to the final response of an attempt. Only attempts reporting both token counts contribute to the displayed sum. Missing costs remain unknown. History filters apply to attempt rows alone.
 
 The final-result writer has a separate limit of 16 pending operations and never delays the student response. A warning covers missed writes detected since process startup. Shutdown may lose pending records. No account reference, prompt, answer or credential enters the final call record.
+
+## Phase 3B — system health
+
+Open /admin/data?tab=system-health as an administrator. Today is partial. Seven dates are displayed, and days without recorded responses have gaps. The report covers completed academic API responses and sign-in, signup and logout. Area labels describe routes, not distinct students. Session restoration, analytics, admin routes and preflight requests are excluded.
+
+HTTP 5xx responses count as server errors. 429 counts as a rate limit. Other 4xx responses include validation errors or wrong credentials. Any status can take three seconds or more. Average time runs from API middleware entry to the server finishing the response. The database ping on refresh is a snapshot. The dashboard cannot measure external availability, abandoned connections, app crashes or network time on a student's phone.
+
+Each server buffers anonymous totals, flushes every 15 seconds and flushes on report reads. A process restart can lose pending observations. Failed batches are flagged since restart and are not replayed because partial writes could be counted twice. Daily records expire after 30 days via a TTL index. No student records are changed.

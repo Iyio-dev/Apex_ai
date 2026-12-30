@@ -244,3 +244,7 @@ Traced AI routing, provider attempts, admin filters and optional signup activity
 ### 2026-12-30 — registration privacy
 
 Phase 3A is live. On fix/profile-only-activity-sharing, removed the registration checkbox, kept profile controls, updated the privacy notice and marked historical attribution. Verified real local registration, request fields, mobile and desktop widths, profile opt-in and erasure across reloads. Valid legacy payloads cannot enable sharing. Passed 194 server, 3 client and 40 MongoDB checks plus the production build. Awaiting review. Older installed Android builds may still show the old checkbox until updated.
+
+### 2026-12-30 — Phase 3B
+
+PR #51 merged and deployed on Render and Vercel. Verified database readiness and the updated signup notice in production assets. Built System health on feature/system-health. Reviewed middleware, routes and admin tabs. Passed 196 server, 3 client and 41 integration checks, production build and local Chromium at 360 and 1280 pixels. Verified synthetic totals, chart changes, refresh, navigation, authorization and no double counting across reads. Pending review and rollout. No historical backfill.

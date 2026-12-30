@@ -787,3 +787,7 @@ Show completed AI calls, retries, partial results, failures, timings and token c
 ### Profile-only activity sharing (implemented on review branch)
 
 Remove signup analytics selection, keep account sharing off until enabled in Academic profile, preserve daily totals and explain tracking plainly at signup. Retain existing account choices.
+
+### Phase 3B — system health (implemented on review branch)
+
+Add a visual seven-day admin report for API response times, errors, rate limits and current database latency, using grouped counters without student identifiers. Keep missing history blank. Do not infer uptime or app crashes from HTTP responses.
