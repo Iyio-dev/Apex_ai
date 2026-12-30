@@ -1,3 +1,4 @@
+import AICall from '../src/models/AICall.js';
 // Isolated localhost integration suite. Does not read deployment credentials.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -110,6 +111,30 @@ test('learning data engine on isolated local MongoDB',async t=>{
  await t.test('summary and telemetry use actual stored counts',async()=>{
   const summary=await payload(await engine('/summary'));assert.equal(summary.questions,4);assert.equal(summary.answered,3);assert.equal(summary.correct,1);assert.equal(summary.accuracy,33.3);
   const events=await payload(await engine('/ai-events?provider=groq&feature=questions'));assert.equal(events.pagination.total,1);assert.equal(events.results[0].inputTokens,12);
+ });
+ await t.test('AI reliability separates legacy attempts, partial results, recoveries and missing tokens',async()=>{
+  const path='/reliability';
+  assert.equal((await call(null,'/admin/learning-data'+path)).status,401);
+  for(const actor of [learner,editor])assert.equal((await engine(path,actor)).status,403);
+  const before=await payload(await engine(path));
+  assert.equal(before.totals,null);
+  assert.equal(before.providers.find(r=>r._id==='groq').tokens,16);
+  await AICall.insertMany(['success','failure','partial'].map((outcome,i)=>({
+    feature:'questions',outcome,attempts:i===1?0:2,durationMs:(i+1)*100
+  })));
+  await AICall.collection.insertOne({feature:'overview',outcome:'failure',attempts:1,durationMs:1,createdAt:new Date(Date.now()-9*86400000)});
+  await LearningAIEvent.create({feature:'topicHelp',provider:'openai',model:'synthetic',outcome:'failure',durationMs:50,httpStatus:429});
+  const report=await payload(await engine(path));
+  assert.equal(report.days.length,7);
+  assert.equal(report.days.at(-1).total,3);
+  const t=report.totals;
+  assert.deepEqual([t.success,t.partial,t.failure,t.backup,t.recovered,t.noAttempt],[1,1,1,2,1,1]);
+  assert.ok(t.times[0]<=t.times[1]);
+  const provider=report.providers.find(p=>p._id==='openai');
+  assert.equal(provider.limited,1);
+  assert.equal(provider.measured,0);
+  assert.equal((await payload(await engine('/ai-events?provider=openai&feature=topicHelp'))).pagination.total,1);
+  assert.ok(!JSON.stringify(report).includes('synthetic'));
  });
  await t.test('growth ignores orphaned, staff, future and pre-registration submissions',async()=>{
   const orphan = new mongoose.Types.ObjectId();

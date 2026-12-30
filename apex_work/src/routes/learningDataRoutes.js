@@ -1,3 +1,4 @@
+import {reliability} from '../services/learningData/reliability.js';
 import {trafficReport} from '../services/learningData/traffic.js';
 import {studentActivity} from '../services/learningData/studentActivity.js';
 import {outcomesReport} from '../services/learningData/outcomes.js';
@@ -45,6 +46,7 @@ router.get('/growth',handle(async()=>{
 router.get('/summary',handle(req=>service.summary(checked(summaryQuery,req.query))));
 router.get('/questions',handle(req=>service.listCorpus(checked(corpusQuery,req.query))));
 router.get('/dataset',handle(req=>service.listDataset(checked(datasetQuery,req.query))));
+router.get('/reliability',handle(()=>reliability()));
 router.get('/ai-events',handle(req=>service.listAIEvents(checked(telemetryQuery,req.query))));
 router.put('/reviews/:key',writeLimiter,handle(req=>service.reviewQuestion(req.params.key,checked(reviewSchema,req.body),req.user._id)));
 router.post('/dataset',writeLimiter,handle(req=>service.addManual(checked(manualSchema,req.body),req.user._id),201));

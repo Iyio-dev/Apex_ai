@@ -1,3 +1,4 @@
+import AICall from '../../models/AICall.js';
 import mongoose from 'mongoose';
 import LearningAIEvent from '../../models/LearningAIEvent.js';
 
@@ -12,4 +13,13 @@ export async function recordAIEvent(event){
    console.warn('Learning data telemetry write failed',{feature:event.feature,provider:event.provider,outcome:event.outcome});
  }).finally(()=>{pending--;clearTimeout(timer);});
  try{await Promise.race([write,new Promise(resolve=>{timer=setTimeout(resolve,1000);})]);}finally{clearTimeout(timer);}
+}
+
+// Separate bounded budget so reporting never blocks the response.
+let pendingCalls=0,missedCalls=0;
+export const missedCallCount=()=>missedCalls;
+export function recordCall(row){
+ if(mongoose.connection.readyState!==1||pendingCalls>=16){missedCalls++;return;}
+ pendingCalls++;
+ AICall.create(row).catch(()=>{missedCalls++;}).finally(()=>{pendingCalls--;});
 }

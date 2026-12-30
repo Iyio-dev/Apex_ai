@@ -1,4 +1,4 @@
-import {Trends,Activity,Bars,Delta,TrafficTrend} from './Trends';
+import {Lines,Trends,Activity,Bars,Delta,TrafficTrend} from './Trends';
 import React,{useEffect,useMemo,useState} from 'react';
 import {NavLink} from 'react-router-dom';
 import {Clock,Database,ChartNoAxesCombined,ClipboardList,BrainCircuit,CheckCircle2,RefreshCw,Download,Plus,Search,X,ArrowLeft,ChevronLeft,ChevronRight} from 'lucide-react';
@@ -11,7 +11,7 @@ import {ApexLoader} from '../../components/ui/ApexLoader';
 import {toast} from '../../components/ui/ToastHost';
 const ROOT='/admin/learning-data';
 const PAGE=20;
-const labels={daily:'Daily assessment',objective:'Topic assessment',revision:'Revision',manual:'Manual',pending:'Pending review',approved:'Approved',rejected:'Rejected',ready:'Ready',submitted:'Submitted',generating:'Generating',cancelled:'Cancelled',correct:'Correct',incorrect:'Incorrect',unanswered:'Unanswered',success:'Validated',partial:'Partial batch',failure:'Failed',unrated:'Unrated',easy:'Easy',medium:'Medium',hard:'Hard',questions:'Questions',plan:'Study plan',overview:'AI overview',analysis:'AI analysis'};
+const labels={topicHelp:'Topic help',groq:'Groq',openai:'OpenAI',cloudflare:'Cloudflare',cohere:'Cohere',xai:'xAI',daily:'Daily assessment',objective:'Topic assessment',revision:'Revision',manual:'Manual',pending:'Pending review',approved:'Approved',rejected:'Rejected',ready:'Ready',submitted:'Submitted',generating:'Generating',cancelled:'Cancelled',correct:'Correct',incorrect:'Incorrect',unanswered:'Unanswered',success:'Validated',partial:'Partial batch',failure:'Failed',unrated:'Unrated',easy:'Easy',medium:'Medium',hard:'Hard',questions:'Questions',plan:'Study plan',overview:'AI overview',analysis:'AI analysis'};
 const label=x=>labels[x]||x||'—';
 const number=n=>Number.isFinite(n)?n.toLocaleString():'—';
 const date=v=>v?new Date(v).toLocaleString():'—';
@@ -89,13 +89,16 @@ export default function LearningData(){
  const {data:programmes}=useLoad('/academic/programmes');
  const availableSubjects=[...new Set([...subjects,...(programmes||[]).flatMap(programme=>programme.subjects)])].sort();
  const {user}=useAuth();
- const [tab,setTab]=useState(()=>new URLSearchParams(location.search).get('tab')==='usage'?'usage':'growth'),[form,setForm]=useState({}),[filters,setFilters]=useState({}),[offset,setOffset]=useState(0),[version,setVersion]=useState(0),[data,setData]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[editor,setEditor]=useState(null),[manual,setManual]=useState(false),[promoting,setPromoting]=useState(false);
+ const [tab,setTab]=useState(()=>{
+   const view=new URLSearchParams(location.search).get('tab');
+   return ['usage','ai-events'].includes(view)?view:'growth';
+ }),[form,setForm]=useState({}),[filters,setFilters]=useState({}),[offset,setOffset]=useState(0),[version,setVersion]=useState(0),[data,setData]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[editor,setEditor]=useState(null),[manual,setManual]=useState(false),[promoting,setPromoting]=useState(false);
  const admin=user?.role==='admin';
  const path=useMemo(()=>["growth","usage","learning","outcomes"].includes(tab)?ROOT+"/"+tab:`${ROOT}/${tab==='summary'?'summary':tab==='questions'?'questions':tab==='dataset'?'dataset':'ai-events'}?${queryString({...filters,...(tab==='summary'?{}:{offset,limit:PAGE})})}`,[tab,filters,offset]);
  useEffect(()=>{if(!admin)return;let active=true;setLoading(true);setError('');setData(null);api(path).then(result=>{if(active)setData(result)}).catch(e=>{if(active)setError(errorText(e))}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[path,version,admin]);
  const changeTab=next=>{
    const url=new URL(location.href);
-   if(next==='usage')url.searchParams.set('tab','usage');
+   if(['usage','ai-events'].includes(next))url.searchParams.set('tab',next);
    else url.searchParams.delete('tab');
    history.replaceState(history.state,'',url);
    setTab(next);setForm({});setFilters({});setOffset(0);setEditor(null);setManual(false);setData(null);};
@@ -106,11 +109,12 @@ export default function LearningData(){
  const rows=data?.results||[];
  return <div className="space-y-5 learning-data"><div className="data-section-header"><div><NavLink to="/admin" className="data-back"><ArrowLeft size={15}/>Content admin</NavLink><p className="data-eyebrow mt-3">APEX · ADMIN</p><h1 className="text-3xl font-bold mt-1">Learning data</h1><p className="muted mt-1">Student activity and learning outcomes</p></div><button className="data-secondary" onClick={refresh} disabled={loading}><RefreshCw size={17}/>Refresh</button></div>
  <div className="data-tabs" role="group" aria-label="Data engine views">{[['growth','Growth',ChartNoAxesCombined],['usage','Visits & logins',Clock],['learning','Study activity',ClipboardList],['outcomes','Learning outcomes',ChartNoAxesCombined],['summary','Overview',ChartNoAxesCombined],['questions','Question explorer',ClipboardList],['dataset','Reviewed dataset',Database],['ai-events','AI requests',BrainCircuit]].map(([id,title,Icon])=><button key={id} aria-pressed={tab===id} className={tab===id?'selected':''} onClick={()=>id!==tab&&changeTab(id)}><Icon size={17}/>{title}</button>)}</div>
+ {tab==='ai-events'&&<Reliability key={version}/>}
  {tab!=='growth'&&tab!=='usage'&&tab!=='learning'&&tab!=='outcomes'&&<form className="panel data-filters" onSubmit={e=>{e.preventDefault();setOffset(0);setFilters({...form,search:form.search?.trim()||undefined});setEditor(null);setManual(false)}}><div className="data-filter-grid">
  {(tab==='questions'||tab==='dataset')&&<><Field label="Search"><input className="field" placeholder="Question, topic or tag" maxLength={120} value={form.search||''} onChange={e=>setForm(f=>({...f,search:e.target.value}))}/></Field><Filter label="Subject" name="subject" values={availableSubjects} form={form} setForm={setForm}/><Filter label="Source" name="source" values={tab==='dataset'?['daily','objective','revision','manual']:['daily','objective','revision']} form={form} setForm={setForm}/><Filter label="Difficulty" name="difficulty" values={tab==='dataset'?['easy','medium','hard']:['unrated','easy','medium','hard']} form={form} setForm={setForm}/></>}
  {tab==='dataset'&&<Field label="Review status"><select className="field" value={form.status||'approved'} onChange={e=>setForm(f=>({...f,status:e.target.value}))}><option value="approved">Approved only</option><option value="pending">Pending copies</option><option value="rejected">Rejected copies</option><option value="all">All curated copies</option></select></Field>}
  {tab==='questions'&&<><Filter label="Review status" name="review" values={['pending','approved','rejected']} form={form} setForm={setForm}/><Filter label="Assessment status" name="state" values={['ready','submitted','generating','cancelled']} form={form} setForm={setForm}/><Filter label="Outcome" name="outcome" values={['correct','incorrect','unanswered']} form={form} setForm={setForm}/></>}
- {tab==='ai-events'&&<><Filter label="Provider" name="provider" values={['groq','cloudflare']} form={form} setForm={setForm}/><Filter label="Feature" name="feature" values={['analysis','overview','plan','questions']} form={form} setForm={setForm}/><Filter label="Outcome" name="outcome" values={['success','partial','failure']} form={form} setForm={setForm}/></>}
+ {tab==='ai-events'&&<><Filter label="Provider" name="provider" values={['groq','cloudflare','openai','xai','cohere']} form={form} setForm={setForm}/><Filter label="Feature" name="feature" values={['analysis','overview','plan','questions','topicHelp']} form={form} setForm={setForm}/><Filter label="Outcome" name="outcome" values={['success','partial','failure']} form={form} setForm={setForm}/></>}
  {tab!=='dataset'&&<><Field label="From (UTC)"><input className="field" type="date" value={form.from||''} onChange={e=>setForm(f=>({...f,from:e.target.value}))}/></Field><Field label="To (UTC)"><input className="field" type="date" value={form.to||''} onChange={e=>setForm(f=>({...f,to:e.target.value}))}/></Field></>}
  </div><div className="flex gap-2 mt-3"><button className="btn" disabled={loading}><Search size={16}/>Apply filters</button><button type="button" className="data-secondary" onClick={()=>{setForm({});setFilters({});setOffset(0);setEditor(null);setManual(false)}}>Clear</button></div></form>}
  {tab==='summary'&&<p className="muted text-sm">Date filters use record creation dates, except reviews use review dates; profiles, progress and the existing bank are current totals.</p>}
@@ -119,7 +123,7 @@ export default function LearningData(){
  {tab==='ai-events'&&<p className="muted text-sm">Operational metadata is retained for 90 days. Logs exclude prompts, responses, credentials and student IDs. Token counts may be missing.</p>}
  {editor&&<Editor key={editor.key} row={editor} onClose={()=>setEditor(null)} onSaved={saved}/>}{manual&&<Editor key="manual" manual onClose={()=>setManual(false)} onSaved={saved}/>}
  {error&&<div className="panel data-error" role="alert">{error} <button className="data-secondary ml-2" onClick={refresh}>Retry</button></div>}
- {loading?<ApexLoader message="Loading learning data"/>:data&&tab==='outcomes'?<Outcomes data={data}/>:data&&tab==='learning'?<Learning data={data}/>:data&&tab==='usage'?<Usage data={data}/>:data&&tab==='growth'?<Growth key={version} data={data}/>:data&&tab==='summary'?<Summary data={data}/>:data&&tab==='ai-events'?<section className="panel"><Table headers={['Time','Provider / model','Feature','Outcome','Requests','Duration','Reported tokens','Diagnostic']} rows={rows.map(r=>[date(r.createdAt),<span>{r.provider}<small className="block muted">{r.model}</small></span>,label(r.feature),<Tag value={r.outcome}/>,number(r.requests),`${r.durationMs} ms`,`${number(r.inputTokens)} / ${number(r.outputTokens)}`,r.errorCode||r.validationReason||'—'])}/><Pager {...{pagination:data.pagination,offset,setOffset,busy:loading}}/></section>:data&&<div className="space-y-3">{!rows.length&&<div className="panel muted">No results match these filters.</div>}{rows.map(r=><QuestionCard key={r.key} row={r} dataset={tab==='dataset'} onReview={row=>{setEditor(row);setManual(false);window.scrollTo({top:0,behavior:'smooth'})}} onPromote={promote}/>)}<Pager {...{pagination:data.pagination,offset,setOffset,busy:loading}}/></div>}
+ {loading?<ApexLoader message="Loading learning data"/>:data&&tab==='outcomes'?<Outcomes data={data}/>:data&&tab==='learning'?<Learning data={data}/>:data&&tab==='usage'?<Usage data={data}/>:data&&tab==='growth'?<Growth key={version} data={data}/>:data&&tab==='summary'?<Summary data={data}/>:data&&tab==='ai-events'?<section className="panel"><Table headers={['Time','Provider / model','Feature','Outcome','HTTP requests','Duration','Reported tokens','Diagnostic']} rows={rows.map(r=>[date(r.createdAt),<span>{r.provider}<small className="block muted">{r.model}</small></span>,label(r.feature),<Tag value={r.outcome}/>,number(r.requests),`${r.durationMs} ms`,`${number(r.inputTokens)} / ${number(r.outputTokens)}`,r.errorCode||r.validationReason||'—'])}/><Pager {...{pagination:data.pagination,offset,setOffset,busy:loading}}/></section>:data&&<div className="space-y-3">{!rows.length&&<div className="panel muted">No results match these filters.</div>}{rows.map(r=><QuestionCard key={r.key} row={r} dataset={tab==='dataset'} onReview={row=>{setEditor(row);setManual(false);window.scrollTo({top:0,behavior:'smooth'})}} onPromote={promote}/>)}<Pager {...{pagination:data.pagination,offset,setOffset,busy:loading}}/></div>}
  </div>
 }
 
@@ -406,4 +410,45 @@ function Outcomes({data}){
       </details>
     </section>
   </div>;
+}
+
+function Reliability(){
+  const {data,loading,error,refresh}=useLoad(ROOT+'/reliability');
+  if(loading)return <p role="status">Loading AI results…</p>;
+  if(error||!data)return <p role="alert">AI totals unavailable. <button className="underline" onClick={refresh}>Retry</button></p>;
+  const {totals:t,features,providers,days}=data;
+  const seconds=n=>n<1000?Math.round(n)+' ms':(n/1000).toFixed(1)+' s';
+  return <>
+    <section className="panel space-y-3">
+      <p className="data-eyebrow">{data.from} to {data.through} · Lagos time · Today so far</p>
+      <h2 className="heading">How often did AI return a complete result?</h2>
+      {t?<>
+        <div className="trend-header">
+          <strong className="text-3xl">{percent(t.success,t.total)}</strong>
+          <span>{number(t.success)} of {number(t.total)} recorded calls</span>
+        </div>
+        <Bars items={[[ 'Complete',t.success],['Partial question batch',t.partial],['Failed',t.failure]]} max={t.total}/>
+        <p>{t.backup?<><strong>{t.recovered} of {t.backup}</strong> calls that tried another provider got a complete result.</>:'No calls tried a second provider.'} {t.noAttempt>0&&<>{t.noAttempt} failed before a provider could be tried.</>}</p>
+        <h3 className="font-semibold">Daily completion rate</h3>
+        <Lines title="AI completion rate" percent rows={days.map(d=>({
+          date:d.date,value:d.total?100*d.success/d.total:null,detail:d.total?d.success+' of '+d.total+' complete':'No recorded calls'
+        }))}/>
+        <p className="text-sm muted">Each AI call counts once, including retries. One student action can trigger several calls. A complete result passed validation. This does not measure answer accuracy or delivery to a student.</p>
+        <p>Median response time · <strong>{seconds(t.times[0])}</strong>. About 95% finished within <strong>{seconds(t.times[1])}</strong>, including retries and failures.</p>
+        <Table headers={['Feature','Calls','Complete','Partial','Failed']} rows={features.map(f=>[label(f._id),f.total,f.success,f.partial,f.failure])}/>
+      </>:<p>No final results recorded in this period. Older provider attempts cannot tell us how a call ended.</p>}
+      {data.missed>0&&<p role="alert">{data.missed} call records missed since this server restarted.</p>}
+    </section>
+    <section className="panel space-y-3">
+      <h2 className="heading">Provider attempts</h2>
+      <p className="muted text-sm">Each provider tried counts separately. A provider can retry once within an attempt. These logs include older attempts without a final call record.</p>
+      <Table headers={['Provider','Attempts','HTTP requests','Complete','Partial','Failed','Rate limited','Invalid output','Median time','Reported tokens']} rows={providers.map(p=>[
+        label(p._id),p.total,p.requests,p.success,p.partial,p.failure,p.limited,p.invalid,seconds(p.times[0]),
+        p.measured?number(p.tokens)+' ('+p.measured+' of '+p.total+' attempts)':'Unavailable'
+      ])} empty="No provider attempts recorded in this period."/>
+      <p className="text-sm muted">Rate limits and invalid output describe the last response of each attempt. Token totals include only responses reporting both input and output. Actual cost is unavailable.</p>
+    </section>
+    <h2 className="heading">Attempt history</h2>
+    <p className="text-sm muted">Filters below apply only to the history. The charts above always cover the latest seven calendar days.</p>
+  </>;
 }

@@ -81,13 +81,26 @@ function validateResult(result,validate){
 }
 
 // State is local to each server process, never persisted with credentials or prompts.
-export function createAIRouter({env=process.env,fetcher=globalThis.fetch,now=Date.now,logger=console,recordEvent=async()=>{}}={}){
+export function createAIRouter({env=process.env,fetcher=globalThis.fetch,now=Date.now,logger=console,recordCall=()=>{},recordEvent=async()=>{}}={}){
  const state=new Map(),reported=new Set();
  const record=async event=>{try{await recordEvent(event);}catch{logger.warn?.("AI telemetry unavailable",{feature:event.feature,provider:event.provider});}};
  const safeCount=value=>Number.isSafeInteger(value)&&value>=0?value:undefined;
  const getState=p=>{const id=`${p.name}:${p.model}`;if(!state.has(id))state.set(id,{active:0,until:0,failures:0});return state.get(id);};
  async function complete(feature,maxTokens,messages,validate){
   if(!schemas[feature])throw new Error('Unknown AI feature');
+  const started=now();
+  const call={feature,attempts:0,outcome:'failure'};
+  try{
+   return await route(feature,maxTokens,messages,validate,call);
+  }finally{
+   // Never retain messages, identifiers, errors or responses.
+   try{
+    const saved=recordCall({...call,durationMs:Math.max(0,now()-started)});
+    Promise.resolve(saved).catch(()=>{});
+   }catch{/* Reporting must not change the result or mask a provider error. */}
+  }
+ }
+ async function route(feature,maxTokens,messages,validate,call){
   const order=env['AI_PROVIDER_ORDER_'+feature.toUpperCase()];
   const providers=configuredProviders(order?{...env,AI_PROVIDER_ORDER:order}:env);
   if(!reported.has(feature)){
@@ -111,14 +124,14 @@ export function createAIRouter({env=process.env,fetcher=globalThis.fetch,now=Dat
   const perCall=feature==='questions'?positive(env.AI_QUESTION_TIMEOUT_MS,12000,500,60000):positive(env.AI_REQUEST_TIMEOUT_MS,15000,500,60000);
   const maxActive=positive(env.AI_PROVIDER_CONCURRENCY,2,1,8);
   const deadline=now()+budget;
-  const delays=[];let attempted=0;let nonRateFailure=false;let invalidFailure=false;let bestPartial;
+  const delays=[];let nonRateFailure=false;let invalidFailure=false;let bestPartial;
   for(const p of eligible){
    const s=getState(p);
    if(s.until>now()){logger.info?.('AI skip '+p.name+' cooldown');if(s.rateLimited)delays.push(Math.ceil((s.until-now())/1000));else nonRateFailure=true;continue;}
    if(s.active>=maxActive){logger.info?.("AI skip "+p.name+" busy");delays.push(3);continue;}
    if(deadline-now()<500){logger.info?.('AI skip '+p.name+' deadline');break;}
    logger.info?.('AI attempt '+p.name+' '+feature);
-   attempted++;s.active++;
+   call.attempts++;s.active++;
    const start=now();
    let requests=1;
    const event=(outcome,extra={})=>record({feature,provider:p.name,model:String(p.model).slice(0,160),outcome,durationMs:Math.max(0,now()-start),requests,...extra});
@@ -156,6 +169,7 @@ export function createAIRouter({env=process.env,fetcher=globalThis.fetch,now=Dat
     }
     s.failures=0;s.until=0;s.rateLimited=false;
     logger.info?.('AI provider success',{feature,provider:p.name,model:p.model,elapsedMs:now()-start});
+    call.outcome='success';
     return valid.result;
    }catch(e){
     const status=e.status??e.statusCode;
@@ -174,12 +188,14 @@ export function createAIRouter({env=process.env,fetcher=globalThis.fetch,now=Dat
     }
    }finally{s.active--;}
   }
-  if(bestPartial)return bestPartial.result;
+  if(bestPartial){call.outcome='partial';return bestPartial.result;}
   if(!nonRateFailure&&delays.length){const error=operational('AI providers are busy or rate limited. Please retry shortly.',429,'AI_RATE_LIMITED');error.retryAfterSeconds=Math.max(1,Math.min(...delays));throw error;}
   if(invalidFailure)throw operational('AI providers could not produce a valid response. Please retry.',502,'AI_INVALID_RESPONSE');
-  throw operational(attempted?'AI providers are temporarily unavailable. Please retry.':'AI provider request timed out. Please retry.',503,'AI_PROVIDER_UNAVAILABLE');
+  throw operational(call.attempts?'AI providers are temporarily unavailable. Please retry.':'AI provider request timed out. Please retry.',503,'AI_PROVIDER_UNAVAILABLE');
  }
  return {complete};
 }
-const router=createAIRouter({recordEvent:async event=>{const {recordAIEvent}=await import("./learningData/telemetry.js");await recordAIEvent(event);}});
+const router=createAIRouter({
+ recordCall:async row=>{const {recordCall}=await import('./learningData/telemetry.js');recordCall(row);},
+ recordEvent:async event=>{const {recordAIEvent}=await import("./learningData/telemetry.js");await recordAIEvent(event);}});
 export const completeAI=(feature,maxTokens,messages,validate)=>router.complete(feature,maxTokens,messages,validate);
