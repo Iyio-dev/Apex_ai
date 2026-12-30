@@ -237,3 +237,6 @@ One router call can produce multiple provider attempts. Keep the final outcome i
 ### Profile-only activity sharing
 
 Signup no longer sends campaign, platform or sharing fields. Older clients can submit their previous valid payload without enabling sharing. Older signup sources remain labelled in admin reports. Prior account choices and public landing-page preferences are unchanged.
+
+### Growth reporting
+The admin student-activity endpoint replaces the ranking with aggregate counts. The empty students array supports older clients. The rolling windows include today in Lagos and compare against previous complete calendar periods. Missing login history suppresses comparisons. No new tracking or changes to optional sharing.

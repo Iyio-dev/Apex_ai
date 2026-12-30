@@ -244,3 +244,6 @@ Traced AI routing, provider attempts, admin filters and optional signup activity
 ### 2026-12-30 — registration privacy
 
 Phase 3A is live. On fix/profile-only-activity-sharing, removed the registration checkbox, kept profile controls, updated the privacy notice and marked historical attribution. Verified real local registration, request fields, mobile and desktop widths, profile opt-in and erasure across reloads. Valid legacy payloads cannot enable sharing. Passed 194 server, 3 client and 40 MongoDB checks plus the production build. Awaiting review. Older installed Android builds may still show the old checkbox until updated.
+
+### Simplified student growth
+Replaced the growth dashboard and removed names from the reporting API and signup explanation. Verified 196 server tests, four client tests and production build. MongoDB integration assertions updated but not run locally. Live figures unverified. Based on PR #51, independent of pending system health work.

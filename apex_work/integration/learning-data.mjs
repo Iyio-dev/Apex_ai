@@ -147,10 +147,13 @@ test('learning data engine on isolated local MongoDB',async t=>{
   assert.deepEqual(report.submissions,{daily:1,practice:1});
   const response=await engine('/student-activity');
   assert.match(response.headers.get('cache-control'),/no-store/);
-  const ranked=await payload(response);
-  assert.deepEqual(ranked.students,[{name:learner.name,days:1,total:2,last:ranked.through}]);
+  const totals=await payload(response);
+  assert.deepEqual(totals.students,[]);
+  assert.equal(totals.ranges[7].current.active,1);
+  assert.equal(totals.ranges[7].current.completed,2);
+  assert.ok(!JSON.stringify(totals).includes(String(learner._id)));
   await User.deleteOne({_id:learner._id});
-  assert.deepEqual((await payload(await engine('/student-activity'))).students,[]);
+  assert.deepEqual((await payload(await engine('/student-activity'))).registered,0);
   const empty=await payload(await engine('/growth'));
   assert.equal(empty.registered,0);
   assert.deepEqual(empty.submissions,{daily:0,practice:0});

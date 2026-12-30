@@ -104,7 +104,7 @@ export function Login({ register = false }) {
         {register && <details className="mt-4 text-sm muted">
           <summary className="cursor-pointer">Privacy · Activity sharing is off by default</summary>
           <p className="mt-2">APEX counts page loads and successful logins without adding your name or account ID to those totals. You can choose to share more in Academic profile.</p>
-          <p className="mt-2">Your account and saved assessments are used for progress and reporting. Admins can see the names and submission counts of the most active students.</p>
+          <p className="mt-2">Your account and saved assessments are used for progress and reporting. Growth reports show totals without student names.</p>
         </details>}
         <p className="text-sm text-center mt-6">
           {register ? "Already registered?" : "New to APEX?"}{" "}

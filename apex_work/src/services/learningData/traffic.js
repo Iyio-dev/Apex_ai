@@ -26,15 +26,15 @@ export async function incrementTraffic(field,now=new Date()){
     return false;
   }
 }
-export async function trafficReport(now=new Date()){
+export async function trafficReport(now=new Date(),length=28){
   const end=lagosDay(now);
-  const first=lagosDay(+now-27*DAY);
+  const first=lagosDay(+now-(length-1)*DAY);
   const docs=await Traffic.find({$or:[{_id:'start'},{_id:{$gte:first,$lte:end}}]}).lean().maxTimeMS(3000);
   const startedAt=docs.find(d=>d._id==='start')?.startedAt;
   if(!startedAt||startedAt>now)return null;
   const start=lagosDay(startedAt);
-  const days=Array.from({length:28},(_,i)=>{
-    const day=lagosDay(+now-(27-i)*DAY);
+  const days=Array.from({length},(_,i)=>{
+    const day=lagosDay(+now-(length-1-i)*DAY);
     if(day<start)return {day};
     const row=docs.find(d=>d._id===day);
     return {day,partial:day===start,students:row?.students??0,staff:row?.staff??0,loads:row?.loads??0};

@@ -787,3 +787,6 @@ Show completed AI calls, retries, partial results, failures, timings and token c
 ### Profile-only activity sharing (implemented on review branch)
 
 Remove signup analytics selection, keep account sharing off until enabled in Academic profile, preserve daily totals and explain tracking plainly at signup. Retain existing account choices.
+
+### Simplify growth (implemented on review branch)
+Show Today, 7 days and 30 days with aggregate counts, comparisons and one chart. Remove names and recommendations.

@@ -222,3 +222,6 @@ Learning data → AI requests shows seven days of completion rates, partial resu
 ### Registration privacy
 
 New accounts start with activity sharing off. Registration displays an expandable privacy notice. Academic profile controls opt-in and erasure of optional account events. Daily counters and saved academic records continue independently.
+
+### Simplified student growth
+Growth now opens with registered students and four selectable totals for Today, 7 days or 30 days. Active means a unique student submitting daily or practice work in the period. Student logins include repeats. The named ranking and separate growth detail tabs are retired. Admin tools remain available separately.
