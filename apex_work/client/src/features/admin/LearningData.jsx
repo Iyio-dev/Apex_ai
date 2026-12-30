@@ -94,7 +94,7 @@ export default function LearningData(){
    return ['ai-events'].includes(view)?view:'growth';
  }),[form,setForm]=useState({}),[filters,setFilters]=useState({}),[offset,setOffset]=useState(0),[version,setVersion]=useState(0),[data,setData]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[editor,setEditor]=useState(null),[manual,setManual]=useState(false),[promoting,setPromoting]=useState(false);
  const [size,setSize]=useState(7);
- const [metric,select]=useState('active');
+ const [metric,select]=useState('loads');
  const admin=user?.role==='admin';
  const path=useMemo(()=>tab==='growth'?ROOT+'/student-activity':`${ROOT}/${tab==='summary'?'summary':tab==='questions'?'questions':tab==='dataset'?'dataset':'ai-events'}?${queryString({...filters,...(tab==='summary'?{}:{offset,limit:PAGE})})}`,[tab,filters,offset]);
  useEffect(()=>{if(!admin)return;let active=true;setLoading(true);setError('');setData(null);api(path).then(result=>{if(active)setData(result)}).catch(e=>{if(active)setError(errorText(e))}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[path,version,admin]);

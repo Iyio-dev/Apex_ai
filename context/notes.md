@@ -240,3 +240,6 @@ Signup no longer sends campaign, platform or sharing fields. Older clients can s
 
 ### Growth reporting
 The admin student-activity endpoint replaces the ranking with aggregate counts. The empty students array supports older clients. The rolling windows include today in Lagos and compare against previous complete calendar periods. Missing login history suppresses comparisons. No new tracking or changes to optional sharing.
+
+### Separate traffic and assessment totals
+Use the anonymous loads counter alongside distinct saved submission accounts. Do not treat page opens as unique visitors or add login totals to traffic. Show partial traffic totals without percentage comparisons before full coverage.
