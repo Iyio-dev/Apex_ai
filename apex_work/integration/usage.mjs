@@ -54,6 +54,7 @@ test('optional usage in a disposable local database',async t=>{
   });
   const registered=await call('/auth/register',{...credentials,name:'Student'});
   assert.equal(registered.status,201);
+  assert.equal((await registered.json()).user.usageEnabled,false);
   const user=await User.findOne({email:credentials.email});
   await t.test('default off, login versus restoration, and concurrent workspace visits',async()=>{
     assert.equal((await call(report,null,user)).status,403);
@@ -80,18 +81,22 @@ test('optional usage in a disposable local database',async t=>{
     await recordAccount(active,'login',randomUUID());
     assert.equal(await UsageEvent.countDocuments({user:user._id}),0);
   });
-  await t.test('signup attribution is optional and sign-out is a separate event',async()=>{
+  await t.test('legacy signup payload cannot enable sharing and profile opt-in does not backfill',async()=>{
     const body={name:'New student',email:'new@example.invalid',password:randomUUID()};
     assert.equal((await call('/auth/register',{...body,usage:{}})).status,400);
     const response=await call('/auth/register',{...body,usage:{allowed:true,tags:{campaign:'jamb',source:'school',platform:'pwa'}}});
     assert.equal(response.status,201);
     const actor=await User.findOne({email:body.email});
+    assert.equal((await response.json()).user.usageEnabled,false);
+    assert.equal(actor.usageSince,undefined);
+    await call('/usage/workspace',{},actor);
+    assert.equal((await call('/usage/consent',{enabled:true},actor,'PUT')).status,200);
     assert.equal((await call('/auth/logout',{},actor)).status,200);
-    await waitFor('registered',1);await waitFor('logout',1);
-    const saved=await UsageEvent.findOne({kind:'registered'});
-    assert.equal(saved.campaign,'jamb');
-    assert.equal(saved.source,'school');
-    assert.equal(saved.platform,'pwa');
+    await waitFor('logout',1);
+    assert.equal(await UsageEvent.countDocuments({user:actor._id}),1);
+    assert.equal(await UsageEvent.countDocuments({kind:'registered'}),0);
+    const growth=(await (await call('/admin/learning-data/growth',null,admin)).json()).data;
+    assert.equal(growth.registered,2);
     assert.equal(await UsageEvent.countDocuments({kind:'login',user:actor._id}),0);
   });
   await t.test('count successful logins once across opt-in changes, never registrations or restored sessions',async()=>{

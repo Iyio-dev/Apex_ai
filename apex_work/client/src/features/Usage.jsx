@@ -16,12 +16,6 @@ export function tags(){
 function preferences(){
   try{return JSON.parse(localStorage.getItem(KEY))||{};}catch{return {};}
 }
-export function signupTags(){
-  const last=preferences();
-  const current=tags();
-  if(!last.enabled || Date.now()-last.at>=HALF_HOUR || !last.tags)return current;
-  return {source:allowed(last.tags.source,['whatsapp','linkedin','school','friend']),campaign:allowed(last.tags.campaign,['jamb','waec','jupeb']),platform:current.platform};
-}
 const inFlight=new Set();
 function send(kind,visit,labels){
   const request=api('/usage/public',{method:'POST',body:{kind,visit,tags:labels,allowed:true}}).catch(()=>{});
@@ -85,7 +79,7 @@ export function VisitChoice(){
   </details>;
 }
 
-export const usageNotice='APEX counts successful logins by day without account details. Optional. Share when you sign in, sign out, open your workspace or save your profile. We link these events to your account for up to 90 days and show admins grouped totals. You can turn this off and erase these events in Academic profile.';
+const usageNotice='If you turn this on, APEX links sign-ins, sign-outs, workspace visits and profile saves to your account for up to 90 days. Admins see grouped totals for these events. Turning sharing off erases these events.';
 
 export function AccountChoice(){
   const {user,setUser}=useAuth();

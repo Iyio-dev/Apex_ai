@@ -231,13 +231,13 @@ function Usage({data}){
       <section className="panel space-y-3">
         <h2 className="heading">Shared activity over 28 days</h2>
         <p>{t.workspace?.repeat||0} of {t.workspace?.students||0} students opened the workspace more than once. Multiple visits can happen on one day.</p>
-        <Table headers={['Action','Students','Times']} rows={Object.entries({registered:'Joined',login:'Signed in',logout:'Signed out',workspace:'Opened workspace',profile:'Created profile',edit:'Edited profile'}).map(([key,name])=>[name,t[key]?.students||0,events(key)])}/>
+        <Table headers={['Action','Students','Times']} rows={Object.entries({registered:'Legacy shared signups',login:'Signed in',logout:'Signed out',workspace:'Opened workspace',profile:'Created profile',edit:'Edited profile'}).map(([key,name])=>[name,t[key]?.students||0,events(key)])}/>
       </section>
       <section className="panel space-y-3">
         <h2 className="heading">Shared visits over 28 days</h2>
         <p>{events('visit')} public visits · {events('download')} visits with an Android download click</p>
-        <p className="muted text-sm">Public visits use a separate browser choice. Clicks cannot confirm installs. Only groups with at least five events appear. Visits and signups are counted independently.</p>
-        <Table headers={['Group','Label','Action','Count']} rows={breakdowns.map(x=>[x.field,x.name,x.kind==='visit'?'Visits':'Signups',x.events])} empty="No groups have enough events yet."/>
+        <p className="muted text-sm">Public visits use a separate browser choice. Clicks cannot confirm installs. Only groups with at least five events appear. Signup sources cover older opt-in records only. Growth shows all registrations.</p>
+        <Table headers={['Group','Label','Action','Count']} rows={breakdowns.map(x=>[x.field,x.name,x.kind==='visit'?'Visits':'Legacy signups',x.events])} empty="No groups have enough events yet."/>
       </section>
     </>}
   </div>;
@@ -369,7 +369,7 @@ function EventGroups({data}){
     <Table headers={['Date','Tool','Action','Outcome','Programme','Students','Events']} rows={data.events.map(x=>[x.day,featureNames[x.feature],x.action==='submissionFailed'?'Submission failed':x.action,outcome(x.action),programmes[x.programme]||'Unknown',x.students,x.events])} empty="No daily groups qualify yet."/>
     {data.more&&<p>Showing the latest 100 groups.</p>}
     <h3 className="font-semibold">Signup sources</h3>
-    <p className="text-sm muted">Separate signup permission applies. These totals exclude anonymous visits.</p>
+    <p className="text-sm muted">Only earlier signups with explicit sharing appear here. New registrations no longer collect source labels.</p>
     <Table headers={['Source','Campaign','Platform','Students']} rows={data.registrations.map(x=>[x.source,x.campaign,x.platform,x.students])} empty="No signup groups qualify yet."/>
   </>;
 }
