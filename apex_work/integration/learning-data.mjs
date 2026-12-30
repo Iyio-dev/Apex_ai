@@ -136,6 +136,22 @@ test('learning data engine on isolated local MongoDB',async t=>{
   assert.equal((await payload(await engine('/ai-events?provider=openai&feature=topicHelp'))).pagination.total,1);
   assert.ok(!JSON.stringify(report).includes('synthetic'));
  });
+ await t.test('admin-only system health reports only grouped responses and flushes once',async()=>{
+  const path='/system-health';
+  assert.equal((await call(null,'/admin/learning-data'+path)).status,401);
+  for(const actor of [learner,editor])assert.equal((await engine(path,actor)).status,403);
+  const before=await payload(await engine(path));
+  await call(learner,'/academic/profile');
+  await call(null,'/academic/profile');
+  await call(learner,'/auth/me');
+  const report=await payload(await engine(path));
+  assert.equal(report.total.total,before.total.total+2);
+  assert.equal(report.total.rejected,before.total.rejected+1);
+  assert.ok(Number.isFinite(report.ping));
+  assert.equal(report.days.length,7);
+  assert.ok(!JSON.stringify(report).includes(learner.id));
+  assert.deepEqual((await payload(await engine(path))).total,report.total);
+ });
  await t.test('growth ignores orphaned, staff, future and pre-registration submissions',async()=>{
   const orphan = new mongoose.Types.ObjectId();
   const records = [

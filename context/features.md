@@ -222,3 +222,7 @@ Learning data → AI requests shows seven days of completion rates, partial resu
 ### Registration privacy
 
 New accounts start with activity sharing off. Registration displays an expandable privacy notice. Academic profile controls opt-in and erasure of optional account events. Daily counters and saved academic records continue independently.
+
+### Phase 3B — system health
+
+The admin System health tab charts completed responses, server errors, rate limits and responses taking at least three seconds over seven Lagos dates. It shows average server processing time by area and a database ping at refresh.

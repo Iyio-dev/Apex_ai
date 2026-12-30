@@ -237,3 +237,7 @@ One router call can produce multiple provider attempts. Keep the final outcome i
 ### Profile-only activity sharing
 
 Signup no longer sends campaign, platform or sharing fields. Older clients can submit their previous valid payload without enabling sharing. Older signup sources remain labelled in admin reports. Prior account choices and public landing-page preferences are unchanged.
+
+### System health decisions
+
+Aggregate counts by area and day without storing request paths, identities or payloads. Exclude session probes, reporting and usage collection. No external monitors or client crash capture. See founder-dashboard.md for coverage and retention.

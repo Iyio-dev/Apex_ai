@@ -1,3 +1,4 @@
+import {observeAPI} from './services/learningData/systemHealth.js';
 import express from "express";
 import mongoose from "mongoose";
 import AppError from "./utils/AppError.js";
@@ -17,6 +18,7 @@ import errorMiddleware from "./middleware/errorMiddleware.js";
 const app = express();
 app.disable('x-powered-by');
 app.use(requestId);
+app.use("/api/v1",observeAPI);
 // Personal responses and errors should never be stored by a browser or proxy.
 app.use("/api/v1", (req, res, next) => {
   res.set("Cache-Control", "private, no-store");

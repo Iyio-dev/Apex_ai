@@ -1,3 +1,4 @@
+import {flushHealth} from './services/learningData/systemHealth.js';
 import {startTraffic} from './services/learningData/traffic.js';
 import {clearStaleLearning} from './services/learningData/learningEvents.js';
 import "dotenv/config";
@@ -16,6 +17,7 @@ const startServer = async () => {
 
     validateProductionConfig(process.env);
     await connectDB();
+    setInterval(flushHealth,15000).unref();
     async function initializeTraffic(){
       try{await startTraffic();}
       catch{
