@@ -233,3 +233,7 @@ The analytics-only Phase 2F branch is based on merged PR #48. Leave the earlier 
 ### AI call accounting
 
 One router call can produce multiple provider attempts. Keep the final outcome in a separate 90-day collection with feature, outcome, attempt count, duration and time. Never infer historical outcomes from old attempts. Account activity sharing remains optional. See founder-dashboard.md.
+
+### Profile-only activity sharing
+
+Signup no longer sends campaign, platform or sharing fields. Older clients can submit their previous valid payload without enabling sharing. Older signup sources remain labelled in admin reports. Prior account choices and public landing-page preferences are unchanged.

@@ -58,12 +58,10 @@ export const register = asyncHandler(async (req, res) => {
     email,
     password: hashedPassword,
     bio,
-    ...(req.body.usage ? {usageSince:new Date()} : {}),
   });
   const token = generateToken(user);
 
   setSession(res, token);
-  if(req.body.usage) enqueueUsage(()=>recordAccount(user,"registered",String(user._id),req.body.usage.tags));
   res.status(201).json({
     success: true,
     message: "Account created successfully.",

@@ -20,7 +20,8 @@ export const registerSchema = z.object({
     .max(128, "Password cannot exceed 128 characters")
     .refine(value => Buffer.byteLength(value, "utf8") <= 72, "Password must fit within 72 UTF-8 bytes"),
 
-  usage: z.object({allowed:z.literal(true),tags:attribution}).strict().optional(),
+  // Accept older app versions without allowing signup to enable tracking.
+  usage: z.object({allowed:z.literal(true),tags:attribution}).strict().optional().transform(()=>undefined),
   bio: z.string().trim().max(300, "Bio cannot exceed 300 characters").optional(),
 });
 

@@ -240,3 +240,7 @@ PR #48 is live. Checked the anonymous production counter read-only. Traced Growt
 ### 2026-12-30 — Phase 3A
 
 Traced AI routing, provider attempts, admin filters and optional signup activity. Tested fallback, same-provider repair, partial batches, unavailable providers, admin access, missing token coverage and legacy logs. Passed 194 server tests, 3 client tests, 40 isolated integration checks and the client build. Chromium verified a synthetic 50% completion rate, provider filter, refresh and navigation at 360 and 1280 px. Account consent and production are unchanged. Awaiting review on feature/ai-reliability.
+
+### 2026-12-30 — registration privacy
+
+Phase 3A is live. On fix/profile-only-activity-sharing, removed the registration checkbox, kept profile controls, updated the privacy notice and marked historical attribution. Verified real local registration, request fields, mobile and desktop widths, profile opt-in and erasure across reloads. Valid legacy payloads cannot enable sharing. Passed 194 server, 3 client and 40 MongoDB checks plus the production build. Awaiting review. Older installed Android builds may still show the old checkbox until updated.

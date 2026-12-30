@@ -783,3 +783,7 @@ Continue the analytics-only dashboard. Compare weekly submission frequency, new 
 ### Phase 3A — AI reliability (implemented on review branch)
 
 Show completed AI calls, retries, partial results, failures, timings and token coverage without student identifiers or advice. Retain optional account activity consent.
+
+### Profile-only activity sharing (implemented on review branch)
+
+Remove signup analytics selection, keep account sharing off until enabled in Academic profile, preserve daily totals and explain tracking plainly at signup. Retain existing account choices.

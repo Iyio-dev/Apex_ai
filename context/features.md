@@ -218,3 +218,7 @@ Growth compares students practising on one day versus multiple days and shows ho
 ### Phase 3A — AI reliability
 
 Learning data → AI requests shows seven days of completion rates, partial results, failed calls, recoveries, response time, provider performance and token coverage. History filters now include all five providers and topic help.
+
+### Registration privacy
+
+New accounts start with activity sharing off. Registration displays an expandable privacy notice. Academic profile controls opt-in and erasure of optional account events. Daily counters and saved academic records continue independently.
