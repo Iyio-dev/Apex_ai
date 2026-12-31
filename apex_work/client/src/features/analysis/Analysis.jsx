@@ -1,3 +1,4 @@
+import { ProfileMessage } from '../../components/ui/ProfileMessage';
 import {ChatRating} from '../LearningSharing';
 import { QuestionText } from '../../components/ui/QuestionText';
 import {overviewPrompts} from "../interview";
@@ -65,7 +66,7 @@ export function Analysis(){
      {step<questions.length-1?<button className="btn" type="button" disabled={(question.id==='availableTime'&&invalidSlot)||(answers[question.id]||'').trim().length<5} onClick={()=>setStep(s=>s+1)}>Next <ArrowRight size={16}/></button>:<button className="btn" type="button" disabled={busy||wait>0||questions.some(q=>(answers[q.id]||'').trim().length<5)} onClick={generate}><BrainCircuit size={16}/> {busy?'Generating…':wait>0?`Retry in ${wait}s`:retry?'Retry overview':'Generate my overview'}</button>}
     </div>
    </div>}
-   {error && <p role="alert" className="workspace-error">{error} {retry && "Your answers are still here."}</p>}
+   {error && <p role="alert" className="workspace-error"><ProfileMessage message={error} /> {retry && "Your answers are still here."}</p>}
    {busy && <p role="status">Preparing your new overview…</p>}
   </section>
   {overview&&<section className="mt-5 space-y-4" aria-label="Your academic overview">

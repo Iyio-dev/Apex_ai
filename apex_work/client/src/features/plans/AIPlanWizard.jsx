@@ -1,3 +1,5 @@
+import { Link as ProfileLink } from 'react-router-dom';
+import { ProfileMessage } from '../../components/ui/ProfileMessage';
 import {interviewProfile,plannerPrompts} from "../interview";
 import { ApexLoader } from "../../components/ui/ApexLoader";
 import React,{useEffect,useState} from "react";
@@ -52,12 +54,12 @@ export function AIPlanWizard({onCreated}){
  return <section className="panel p-5 md:p-7 mb-6 space-y-5" aria-label="Personal study planner">
  <div className="flex gap-3 items-center"><BrainCircuit className="text-sky-600 shrink-0"/><div><p className="text-xs font-bold uppercase text-sky-600">Guided setup</p><h2 className="font-extrabold text-xl">What fits your week?</h2><p className="muted text-sm">Your subjects and study hours come from your profile.</p></div></div>
  <div className="flex gap-2">{["Goal","Topics","Schedule"].map((s,i)=><div key={s} className={`flex-1 rounded-xl p-2 text-xs text-center ${i===step?"bg-sky-200 text-sky-900":"bg-sky-50 text-slate-500"}`}>{s}</div>)}</div>
- {context && !context.topics?.length && <div role="alert" className="rounded-xl border border-amber-300 p-3 text-sm"><strong>No topics found.</strong> Check your programme and subjects in Academic profile. If they’re correct, the syllabus may not be available yet.</div>}
+ {context && !context.topics?.length && <div role="alert" className="rounded-xl border border-amber-300 p-3 text-sm"><strong>No topics found.</strong> Check your programme and subjects in <ProfileLink to="/profile" className="underline font-bold">Academic profile</ProfileLink>. If they’re correct, the syllabus may not be available yet.</div>}
 {context&&<p className="muted text-sm">{context.programme||"Your programme"} · {context.topics?.length||0} syllabus topics available {context.weaknesses?.length?`· Known weak areas: ${context.weaknesses.join(", ")}`:""}</p>}
- {error&&<p role="alert" className="text-rose-600">{error}</p>}
+ {error&&<p role="alert" className="text-rose-600"><ProfileMessage message={error} /></p>}
  {step===0&&<div className="space-y-4">
  <p className="muted text-sm">Choose an example to replace your answers. You can edit it afterwards.</p>
- {budget<15 && <p role="alert">Update your weekly study hours in Academic profile to allow at least 15 minutes.</p>}
+ {budget<15 && <p role="alert">Update your weekly study hours in <ProfileLink to="/profile" className="underline font-bold">Academic profile</ProfileLink> to allow at least 15 minutes.</p>}
  <div className="flex flex-wrap gap-2">
    {templates.map(template=><button key={template.goal} type="button" className="btn-secondary whitespace-normal"
      disabled={!context?.topics?.length||budget<15} onClick={()=>example(template)}>

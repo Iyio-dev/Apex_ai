@@ -1,3 +1,4 @@
+import { ProfileMessage } from '../../components/ui/ProfileMessage';
 import {ChatRating} from '../LearningSharing';
 import { QuestionText } from '../../components/ui/QuestionText';
 import React,{useEffect,useState} from "react";
@@ -38,7 +39,7 @@ export function useEvidence(){
 
 export function EvidenceNotice({e}){
  if(e.loading)return <p role="status" className="muted">Loading learning progress…</p>;
- if(e.error)return <div role="alert" className="workspace-error">Learning progress unavailable. {e.error} <button className="underline" onClick={e.retry}>Retry</button></div>;
+ if(e.error)return <div role="alert" className="workspace-error">Learning progress unavailable. <ProfileMessage message={e.error} /> <button className="underline" onClick={e.retry}>Retry</button></div>;
  return null;
 }
 
@@ -100,7 +101,7 @@ function TopicHelp({topic}){
    <button type="button" className="btn-secondary" disabled={busy} onClick={()=>ask("beginning")}>Start from the beginning</button>
   </div>
   {busy&&<p role="status">Preparing an explanation…</p>}
-  {error&&<p role="alert">{error}</p>}
+  {error&&<p role="alert"><ProfileMessage message={error} /></p>}
   {reply&&<div className="whitespace-pre-wrap"><p><QuestionText>{reply.explanation}</QuestionText></p><strong>Try it yourself · ungraded</strong><p><QuestionText>{reply.check}</QuestionText></p><ChatRating key={reply.feedbackId} response={reply.feedbackId}/></div>}
  </details>
 }

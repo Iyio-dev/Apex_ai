@@ -100,8 +100,8 @@ export function App() {
   return (
     <Auth.Provider value={{ user, setUser, logout }}>
       <PwaStatusNotice />
-      <ToastHost />
       <BrowserRouter>
+        <ToastHost />
         <Routes>
           <Route path="/welcome" element={<Landing />} />
           <Route path="/" element={user ? <Shell /> : <Landing />} />
@@ -111,7 +111,7 @@ export function App() {
           />
           <Route
             path="/register"
-            element={user ? <Navigate to="/" /> : <Login register />}
+            element={user ? <Navigate to="/profile" replace /> : <Login register />}
           />
           <Route
             path="/*"

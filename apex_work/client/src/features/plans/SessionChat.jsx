@@ -1,3 +1,4 @@
+import { ProfileMessage } from '../../components/ui/ProfileMessage';
 import {ChatRating} from '../LearningSharing';
 import { QuestionText } from '../../components/ui/QuestionText';
 import React, { useState } from "react";
@@ -71,7 +72,7 @@ export function SessionChat({ planId, activityId }) {
         <button className="btn" disabled={busy || !draft.trim()}>{busy ? "Thinking…" : "Send"}</button>
         {!!turns.length && <button type="button" className="btn-secondary" disabled={busy} onClick={() => save([])}>Clear chat</button>}
       </div>
-      {error && <p role="alert" className="workspace-error">{error}</p>}
+      {error && <p role="alert" className="workspace-error"><ProfileMessage message={error} /></p>}
       <p className="muted text-sm">This tab keeps the last 12 exchanges. Check important answers against your notes.</p>
     </form>
   </details>;

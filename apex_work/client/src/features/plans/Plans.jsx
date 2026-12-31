@@ -1,3 +1,5 @@
+import { Link as ProfileLink } from 'react-router-dom';
+import { ProfileMessage } from '../../components/ui/ProfileMessage';
 import {useInteraction} from '../LearningSharing';
 import { QuestionText } from '../../components/ui/QuestionText';
 import { SessionChat } from "./SessionChat";
@@ -88,7 +90,7 @@ export function Plans() {
         <div className="panel">
           <p className="font-semibold">No study plans yet</p>
           <p className="muted mt-2">
-            Choose your subjects in Academic profile, then create your first plan.
+            Choose your subjects in <ProfileLink to="/profile" className="underline font-bold">Academic profile</ProfileLink>, then create your first plan.
           </p>
         </div>
       ) : (
@@ -237,7 +239,7 @@ function Recovery({activity,planId,refresh}) {
       </select></label>
       <button className="btn" disabled={busy} onClick={()=>request(true)}>Confirm move</button>
     </div>}
-    {error && <p role="alert">{error}</p>}
+    {error && <p role="alert"><ProfileMessage message={error} /></p>}
   </details>;
 }
 

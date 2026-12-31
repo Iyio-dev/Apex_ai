@@ -1,3 +1,4 @@
+import { ProfileMessage } from '../../components/ui/ProfileMessage';
 import {RevisionReminders} from "./RevisionReminders";
 import React, { useEffect, useState } from "react";
 import { Bell, Clock3 } from "lucide-react";
@@ -210,7 +211,7 @@ export function ReminderSettings() {
           <button type="button" className="btn-secondary" disabled={!native || busy} onClick={sendTest}>Send test notification</button>
         </div>
         {message && <p role="status" className="text-sm">{message}</p>}
-        {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
+        {error && <p role="alert" className="text-sm text-rose-600"><ProfileMessage message={error} /></p>}
       </form>
       <RevisionReminders/>
     </section>

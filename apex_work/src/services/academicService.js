@@ -17,7 +17,7 @@ import AppError from "../utils/AppError.js";
 import validateObjectId from "../utils/validateObjectId.js";
 import { paginateQuery } from "../utils/paginateQuery.js";
 import { recoveryDates } from "./recovery.js";
-import { dateKey, inputDateKey, addCalendarDays, calendarDate } from "../utils/date.js";
+import { getAppTimeZone, dateKey, inputDateKey, addCalendarDays, calendarDate } from "../utils/date.js";
 import { assessmentTotal, buildLearningStatistics } from "./learningStatistics.js";
 const bad = (message, status = 400) => { throw new AppError(message, status) };
 const owned = async (Model, user, id) => { validateObjectId(id); const doc = await Model.findOne({ _id: id, user }); if (!doc) bad("We couldn’t find that item.", 404); return doc };
@@ -195,6 +195,16 @@ export const stats = async (user, selectedProfile) => {
   programme: p ? profileProgramme(p) : null
  };
 };
+export async function studyReminders(user) {
+ const day = dayKey();
+ const [record, assessment] = await Promise.all([
+  AcademicProfile.findOne({ user }).select("programme").lean(),
+  Assessment.exists({ user, day })
+ ]);
+ const needsProfile = !record || !profileProgramme(record);
+ return { needsProfile, dailyUnopened: !needsProfile && !assessment, day, timeZone: getAppTimeZone() };
+}
+
 export const dashboard = async user => {
  const today = dayKey();
  const scope=await studentScope(user);
