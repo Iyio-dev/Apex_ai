@@ -31,7 +31,7 @@ export function Login({ register = false }) {
         body: register ? form : { email: form.email, password: form.password },
       });
       setUser(r.user);
-      nav("/");
+      nav(register ? "/profile" : "/", { replace: true });
     } catch (e) {
       setError(errorText(e));
     } finally {

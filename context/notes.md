@@ -243,3 +243,7 @@ The admin student-activity endpoint replaces the ranking with aggregate counts. 
 
 ### Separate traffic and assessment totals
 Use the anonymous loads counter alongside distinct saved submission accounts. Do not treat page opens as unique visitors or add login totals to traffic. Show partial traffic totals without percentage comparisons before full coverage.
+
+## Study reminder state
+
+GET /academic/reminders checks the signed-in student's programme and whether a daily record exists for the application date. Existing legacy profiles use the usual programme mapping. A daily record is created when questions are opened, so no new tracking, question generation or submission is needed for the check. A previous selection's record still reserves that day. The client refreshes after save, daily load, app resume, reconnect and day change. Deploy the API alongside the client.

@@ -59,5 +59,7 @@ r.get("/practice/latest",handle(req=>latestPracticeScores(u(req))));
 r.get("/practice/scores",handle(req=>practiceScores(u(req),{...paging(req),topicId:req.query.topicId,planId:req.query.planId,activityId:req.query.activityId,mode:req.query.mode})));
 r.get("/practice/history/:planId",handle(req=>practiceHistory(u(req),req.params.planId)));
 r.get("/activity",handle(req=>listActivity(u(req),{...paging(req),category:req.query.category})));
-r.get("/statistics",handle(req=>s.stats(u(req))));r.get("/dashboard",handle(req=>s.dashboard(u(req))));
+r.get("/statistics",handle(req=>s.stats(u(req))));
+r.get("/reminders",handle(req=>s.studyReminders(u(req))));
+r.get("/dashboard",handle(req=>s.dashboard(u(req))));
 export default r;

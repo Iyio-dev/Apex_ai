@@ -1,3 +1,4 @@
+import { ProfileMessage } from "../../components/ui/ProfileMessage";
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CalendarDays, ClipboardCheck } from 'lucide-react';
@@ -34,7 +35,7 @@ export function Progress() {
     <>
       <Header title="Your learning progress" subtitle="Review completed sessions, logged study time and assessment results." />
       {error && <div className="workspace-error" role="alert">
-        {error} <button onClick={refresh} className="underline font-semibold">Try again</button>
+        <ProfileMessage message={error} /> <button onClick={refresh} className="underline font-semibold">Try again</button>
       </div>}
       {loading ? <ApexLoader message="Loading your progress" /> : data && (
         <div className="dashboard-flow">

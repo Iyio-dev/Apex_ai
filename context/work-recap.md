@@ -250,3 +250,7 @@ Replaced the growth dashboard and removed names from the reporting API and signu
 
 ### Traffic and participation follow-up
 Added Page opens and renamed Active students to Students who submitted in the growth dashboard. Checked existing aggregate traffic and submission data. Passed 196 server tests, 4 client tests and production build.
+
+## Profile onboarding and daily indicators
+
+Implemented registration routing, linked profile errors, dashboard setup guidance and cross-device daily status. Verified 197 server tests, four client tests and the production build. Local Chromium with mocked responses covered registration, returning login, missing-profile navigation, save, history, daily opening and simulated Lagos midnight at mobile and desktop widths. Live database and production rollout remain unverified.

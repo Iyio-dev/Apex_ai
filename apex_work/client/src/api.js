@@ -54,6 +54,10 @@ export async function api(path, { method = "GET", body } = {}) {
       retryAfterSeconds: payload.retryAfterSeconds ?? Number(response.headers.get("Retry-After")),
     });
   }
+  if ((path === "/academic/profile" && method === "PUT") ||
+      (path === "/academic/assessments/daily" && method === "GET")) {
+    window.dispatchEvent(new Event("apex:study-change"));
+  }
   if(method!=="GET" && (path.endsWith("/submit") || path==="/academic/assessments/daily" || path==="/academic/profile")){
     window.dispatchEvent(new Event("apex:revision-sync"));
   }

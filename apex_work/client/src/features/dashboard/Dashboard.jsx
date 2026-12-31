@@ -1,3 +1,5 @@
+import { ReminderDot } from '../../components/ui/ReminderDot';
+import { ProfileMessage } from '../../components/ui/ProfileMessage';
 import { QuestionText } from '../../components/ui/QuestionText';
 import {useEvidence,EvidenceNotice,EvidenceList} from "../evidence/LearningEvidence";
 import { AndroidDownload } from '../../components/ui/AndroidDownload';
@@ -21,7 +23,7 @@ function OverviewCarousel({overview}){
 
 const unfinished = activity => !activity.continued && (!activity.status || activity.status === 'scheduled' || activity.status === 'partial');
 
-export function Dashboard() {
+export function Dashboard({ reminders }) {
   const evidence = useEvidence();
   const { user } = useAuth();
   const { data, error, loading, refresh } = useLoad('/academic/dashboard');
@@ -32,13 +34,13 @@ export function Dashboard() {
   const schedule = data?.todaysActivities ?? [];
   const remaining = schedule.filter(unfinished);
   const visibleSessions = [...remaining, ...schedule.filter(activity => !unfinished(activity))].slice(0, 5);
-  const hasProfile = data?.progress?.programme !== null;
+  const hasProfile = reminders ? !reminders.needsProfile : data?.progress?.programme !== null;
   const dailyAction = daily?.blockedUntilTomorrow
     ? { to: '/assessment?tab=daily', label: 'View daily history' }
     : { to: '/assessment', label: daily?.submitted ? 'Review today’s answers' : daily ? 'Open daily assessment' : 'Start daily assessment' };
 
   let next = { to: '/plans', label: 'Open study plans' };
-  if (data && !hasProfile) next = { to: '/profile', label: 'Set up your academic profile' };
+  if (!hasProfile) next = { to: '/profile', label: 'Set up your academic profile' };
   else if (remaining.length) next = { to: '/plans', label: 'Go to study plans' };
   else if (data && !daily?.submitted && !daily?.blockedUntilTomorrow) next = dailyAction;
   else if (data && !data.currentPlan) next = { to: '/plans', label: 'Create a study plan' };
@@ -50,12 +52,12 @@ export function Dashboard() {
           <p className="welcome-date"><CalendarDays size={16} aria-hidden="true" /> {new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</p>
           <h2>Welcome, {user?.name?.trim().split(/\s+/)[0] || 'learner'}.</h2>
           <p>{error ? 'You can still open your study tools.' : !hasProfile ? 'Choose your programme and subjects to get started.' : remaining.length ? <QuestionText>{remaining[0].title}</QuestionText> : 'No unfinished sessions on today’s schedule.'}</p>
-          <Link className="welcome-action" to={next.to}>{next.label} <ArrowRight size={18} /></Link>
+          <Link className="welcome-action" to={next.to}>{!hasProfile && <ReminderDot label="Setup required" />} {next.label} <ArrowRight size={18} /></Link>
         </div>
       </section>
 
       {error && <div className="workspace-error" role="alert">
-        <p>{error}</p>
+        <p><ProfileMessage message={error} /></p>
         <button className="workspace-link" onClick={refresh}><RefreshCw size={15} /> Retry dashboard</button>
       </div>}
 
@@ -87,7 +89,7 @@ export function Dashboard() {
           <section className="panel study-panel">
             <div className="study-panel-heading">
               <span className="activity-symbol activity-assessment"><ClipboardCheck size={21} aria-hidden="true" /></span>
-              <h3>Daily assessment</h3>
+              <h3>Daily assessment {reminders?.dailyUnopened && <ReminderDot label="Unopened today" />}</h3>
             </div>
             <div className="daily-state">
               <strong>{daily?.blockedUntilTomorrow ? 'Available tomorrow' : daily?.submitted ? (daily.total ? `${daily.score}/${daily.total} correct` : 'Completed') : daily ? 'Questions ready' : 'Not started'}</strong>
