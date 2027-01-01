@@ -797,3 +797,7 @@ Show signed-out and signed-in page opens alongside distinct assessment submitter
 ## Profile onboarding and daily reminders
 
 Complete on the feature branch. Route registrations to profile setup, link missing-profile errors to setup, offer dashboard access and flag missing profiles and unvisited daily assessments in red.
+
+## Professional study interface
+
+Complete on feature branch. Refresh the dashboard, daily assessment and results in light and dark themes. Preserve profile reminders, study actions, real scores and review. Exclude gamification.
