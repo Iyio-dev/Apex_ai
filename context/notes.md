@@ -247,3 +247,7 @@ Use the anonymous loads counter alongside distinct saved submission accounts. Do
 ## Study reminder state
 
 GET /academic/reminders checks the signed-in student's programme and whether a daily record exists for the application date. Existing legacy profiles use the usual programme mapping. A daily record is created when questions are opened, so no new tracking, question generation or submission is needed for the check. A previous selection's record still reserves that day. The client refreshes after save, daily load, app resume, reconnect and day change. Deploy the API alongside the client.
+
+## Professional study interface
+
+No XP, streaks or new API fields. The dashboard response has no question topics before opening practice. Link through the syllabus for topic selection. Preserve daily GET reminder behavior and one atomic ordered POST. Styles are scoped to the dashboard and assessment routes.

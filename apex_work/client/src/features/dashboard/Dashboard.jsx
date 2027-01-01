@@ -5,7 +5,7 @@ import {useEvidence,EvidenceNotice,EvidenceList} from "../evidence/LearningEvide
 import { AndroidDownload } from '../../components/ui/AndroidDownload';
 import React, {useEffect,useState} from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, ArrowRight, Target, ChevronLeft, ChevronRight, Pause, Play, CalendarDays, BrainCircuit, ClipboardCheck, RefreshCw, UserRound } from 'lucide-react';
+import { BookOpen, ArrowRight, Target, ChevronLeft, ChevronRight, Pause, Play, CalendarDays, BrainCircuit, RefreshCw, UserRound } from 'lucide-react';
 import { useLoad } from '../../hooks/useLoad';
 import { useAuth } from '../../context/AuthContext';
 import { ProgressCards } from '../progress/ProgressCards';
@@ -39,22 +39,22 @@ export function Dashboard({ reminders }) {
     ? { to: '/assessment?tab=daily', label: 'View daily history' }
     : { to: '/assessment', label: daily?.submitted ? 'Review today’s answers' : daily ? 'Open daily assessment' : 'Start daily assessment' };
 
-  let next = { to: '/plans', label: 'Open study plans' };
-  if (!hasProfile) next = { to: '/profile', label: 'Set up your academic profile' };
-  else if (remaining.length) next = { to: '/plans', label: 'Go to study plans' };
-  else if (data && !daily?.submitted && !daily?.blockedUntilTomorrow) next = dailyAction;
-  else if (data && !data.currentPlan) next = { to: '/plans', label: 'Create a study plan' };
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
+  const programme = { oau_jupeb: 'OAU JUPEB', general_jupeb: 'JUPEB', jamb_waec: 'JAMB / WAEC' }[data?.progress?.programme];
 
   return (
     <div className="dashboard-flow student-dashboard">
-      <section className="welcome-hero">
-        <div>
-          <p className="welcome-date"><CalendarDays size={16} aria-hidden="true" /> {new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</p>
-          <h2>Welcome, {user?.name?.trim().split(/\s+/)[0] || 'learner'}.</h2>
-          <p>{error ? 'You can still open your study tools.' : !hasProfile ? 'Choose your programme and subjects to get started.' : remaining.length ? <QuestionText>{remaining[0].title}</QuestionText> : 'No unfinished sessions on today’s schedule.'}</p>
-          <Link className="welcome-action" to={next.to}>{!hasProfile && <ReminderDot label="Setup required" />} {next.label} <ArrowRight size={18} /></Link>
-        </div>
-      </section>
+      <header className="study-intro">
+        <h2>Good {greeting}, {user?.name?.trim().split(/\s+/)[0] || 'learner'}</h2>
+        <p className="muted">{hasProfile && programme}</p>
+      </header>
+      {!hasProfile && <section className="study-focus">
+        <h3>Choose your programme and subjects</h3>
+        <Link className="study-action" to="/profile">
+          <ReminderDot label="Setup required" /> Set up your academic profile <ArrowRight size={18} />
+        </Link>
+      </section>}
 
       {error && <div className="workspace-error" role="alert">
         <p><ProfileMessage message={error} /></p>
@@ -63,13 +63,18 @@ export function Dashboard({ reminders }) {
 
       {data && hasProfile && <>
         <div className="dashboard-columns today-panels">
-          <section className="panel study-panel">
-            <div className="study-panel-heading">
-              <span className="activity-symbol"><CalendarDays size={21} aria-hidden="true" /></span>
-              <div>
-                <h3>Today’s study sessions</h3>
-                {schedule.length > 0 && <p className="muted">{remaining.length} remaining · {schedule.length} on the schedule</p>}
-              </div>
+          <section className="study-focus">
+            <p className="study-label">Daily assessment <ReminderDot label={reminders?.dailyUnopened && 'Unopened today'} /></p>
+            <h3>{daily?.blockedUntilTomorrow ? 'Available tomorrow' : daily?.submitted
+              ? (daily.total ? `${daily.score}/${daily.total} correct` : 'Completed')
+              : daily?.total ? `${daily.total} question${daily.total === 1 ? '' : 's'} ready` : 'Today’s practice'}</h3>
+            <p>{daily?.blockedUntilTomorrow ? 'Your next assessment will use your updated programme and subjects.' : daily?.submitted ? 'Review your answers and explanations.' : 'Practise topics from your selected subjects.'}</p>
+            <Link to={dailyAction.to} className="study-action">{dailyAction.label} <ArrowRight size={17}/></Link>
+          </section>
+          <section className="today-plan">
+            <div className="dashboard-section-title">
+              <h3>Study plan</h3>
+              <Link to="/plans" className="workspace-link">{data.currentPlan ? 'View all' : 'Create plan'} <ArrowRight size={16}/></Link>
             </div>
             {visibleSessions.length ? <ul className="schedule-list">
               {visibleSessions.map(activity => (
@@ -83,21 +88,12 @@ export function Dashboard({ reminders }) {
                 </li>
               ))}
             </ul> : <p className="muted my-4">No sessions scheduled for today.</p>}
-            <Link to="/plans" className="workspace-link mt-3">View study plans <ArrowRight size={16} /></Link>
-          </section>
-
-          <section className="panel study-panel">
-            <div className="study-panel-heading">
-              <span className="activity-symbol activity-assessment"><ClipboardCheck size={21} aria-hidden="true" /></span>
-              <h3>Daily assessment {reminders?.dailyUnopened && <ReminderDot label="Unopened today" />}</h3>
-            </div>
-            <div className="daily-state">
-              <strong>{daily?.blockedUntilTomorrow ? 'Available tomorrow' : daily?.submitted ? (daily.total ? `${daily.score}/${daily.total} correct` : 'Completed') : daily ? 'Questions ready' : 'Not started'}</strong>
-              <p>{daily?.blockedUntilTomorrow ? 'Your next assessment will use your updated programme and subjects.' : daily?.submitted ? 'Review your answers and explanations.' : 'Practise topics from your selected subjects.'}</p>
-            </div>
-            <Link to={dailyAction.to} className="workspace-link mt-3">{dailyAction.label} <ArrowRight size={16} /></Link>
           </section>
         </div>
+        <nav className="study-shortcuts" aria-label="Practice tools">
+          <Link to="/syllabus">Choose a topic to practise <ChevronRight size={18}/></Link>
+          <Link to="/assessment?tab=daily">Daily assessment history <ChevronRight size={18}/></Link>
+        </nav>
 
         <section className="study-snapshot">
           <div className="dashboard-section-title">

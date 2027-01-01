@@ -254,3 +254,7 @@ Added Page opens and renamed Active students to Students who submitted in the gr
 ## Profile onboarding and daily indicators
 
 Implemented registration routing, linked profile errors, dashboard setup guidance and cross-device daily status. Verified 197 server tests, four client tests and the production build. Local Chromium with mocked responses covered registration, returning login, missing-profile navigation, save, history, daily opening and simulated Lagos midnight at mobile and desktop widths. Live database and production rollout remain unverified.
+
+## Professional study interface
+
+Dashboard, daily assessment and results implemented on design/professional-study-flow. Client build and four tests passed. Chromium with mocked APIs at 360, 390 and 1366px verified profile setup link, answer navigation, submission payload, mistake review and archived score-only records. Live database, Android and production untested.

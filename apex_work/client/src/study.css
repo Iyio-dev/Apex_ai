@@ -1,0 +1,114 @@
+/* Scoped to the student dashboard and assessment routes. */
+.workspace-shell.study-shell {
+  --ws-blue: #114dd4;
+  --ws-soft: #e8f2ff;
+  --ws-muted: #485b74;
+  --ws-border: #d5dfeb;
+  --action-text: white;
+  --success: #007452;
+  --danger: #b22c1a;
+  background: #f5f8fc;
+  color: #101e37;
+}
+html.dark .workspace-shell.study-shell {
+  --ws-blue: #7bd1ff;
+  --ws-soft: #152e49;
+  --ws-muted: #b3c6dc;
+  --ws-border: #304157;
+  --ws-surface: #101d2d;
+  --action-text: #051423;
+  --success: #83eac9;
+  --danger: #ff9a8a;
+  background: #091322;
+  color: #eff6ff;
+}
+.study-shell.workspace-shell :is(.workspace-topbar,.workspace-bottom,.workspace-sidebar,.panel,.metric-card) {
+  background: var(--ws-surface);
+  color: inherit;
+  border-color: var(--ws-border);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.study-shell.workspace-shell :is(.panel,.metric-card,.overview-highlight) { border-radius: 12px }
+.study-shell .workspace-content { max-width: 1180px }
+.study-shell .student-dashboard { gap: 24px }
+.study-intro h2 { font-size: clamp(1.55rem,3vw,2rem); letter-spacing: -.035em; font-weight: 700; overflow-wrap: anywhere }
+.study-intro p { margin-top: 3px }
+.study-shell .today-panels { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: start }
+.study-focus {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(18px,3vw,32px);
+  background: var(--ws-soft);
+  border-radius: 12px;
+}
+.study-focus::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 38%;
+  z-index: -1;
+  color: var(--ws-blue);
+  opacity: .22;
+  background: repeating-radial-gradient(ellipse at 145% 90%,transparent 0 11px,currentColor 12px,transparent 13px);
+  mask-image: linear-gradient(to left,black,transparent);
+}
+.study-label { color: var(--ws-blue); text-transform: uppercase; font-size: .8rem; letter-spacing: .045em; font-weight: 700 }
+.study-focus h3 { font-weight: 700; font-size: 1.45rem; margin: 6px 0; letter-spacing: -.025em }
+.study-action {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-weight: 650;
+  background: var(--ws-blue);
+  color: var(--action-text);
+}
+.study-action:hover { filter: brightness(.93) }
+.study-focus .study-action { margin-top: 22px }
+.today-plan { min-width: 0 }
+.today-plan h3,.study-sheet h3 { font-size: 1.17rem; font-weight: 700 }
+.today-plan .schedule-row { flex-wrap: wrap; border-top: 1px solid var(--ws-border); border-bottom: 0 }
+.study-shortcuts { display: grid; border-block: 1px solid var(--ws-border) }
+.study-shortcuts a { display: flex; align-items: center; justify-content: space-between; font-weight: 600; padding: 15px 0 }
+.study-shortcuts a+a { border-top: 1px solid var(--ws-border) }
+.study-shortcuts a:hover { color: var(--ws-blue) }
+.assessment-page { max-width: 780px; margin: auto }
+.study-shell .assessment-page .activity-filters { background: none; padding: 0; gap: 4px }
+.study-shell .assessment-page .activity-filters button { border: 0; border-radius: 6px; color: var(--ws-muted); background: none; padding: 10px; box-shadow: none }
+.study-shell .assessment-page .activity-filters button.selected { background: var(--ws-soft); color: var(--ws-blue) }
+.study-sheet { background: var(--ws-surface); padding: clamp(16px,3vw,32px); border-radius: 12px; overflow-wrap: anywhere }
+.study-sheet h2 { font-weight: 700; font-size: 1.35rem; letter-spacing: -.02em; scroll-margin-top: 100px }
+.study-sheet progress { display: block; width: 100%; height: 6px; margin: 18px 0 28px; accent-color: var(--ws-blue); border: none; border-radius: 5px; overflow: hidden }
+.study-sheet progress::-webkit-progress-bar { background: var(--ws-border) }
+.study-sheet progress::-webkit-progress-value { background: var(--ws-blue) }
+.study-sheet fieldset { min-width: 0 }
+.study-sheet legend { font-size: 1.15rem; font-weight: 600; line-height: 1.55; margin-bottom: 24px; width: 100% }
+.study-choice { display: flex; align-items: center; gap: 14px; border-top: 1px solid var(--ws-border); padding: 16px 12px; cursor: pointer }
+.study-choice input { width: 18px; height: 18px; flex: none; accent-color: var(--ws-blue) }
+.study-choice:has(:checked),.study-choice:hover { background: var(--ws-soft); border-radius: 7px }
+.study-controls { display: flex; align-items: center; gap: 16px; margin-top: 32px; flex-wrap: wrap }
+.study-controls .study-action { flex: 1 }
+.study-score { color: var(--ws-blue); font-size: 3rem; letter-spacing: -.04em }
+.study-answer { border-block-start: 1px solid var(--ws-border) }
+.study-answer summary { display: grid; grid-template-columns: auto minmax(0,1fr) auto auto; align-items: center; gap: 10px; padding: 16px 0; cursor: pointer; font-size: .93rem }
+.study-answer[open] summary > svg { transform: rotate(180deg) }
+.study-answer :is(.right,.wrong) { display: flex; gap: 4px; align-items: center; font-size: .84rem; font-weight: 600; color: var(--success) }
+.study-answer .wrong { color: var(--danger) }
+@media (min-width: 840px) {
+  .study-shell .today-panels { grid-template-columns: minmax(0,1fr) minmax(0,1fr) }
+  .study-shortcuts { grid-template-columns: 1fr 1fr; gap: 24px }
+  .study-shortcuts a+a { border-top: 0 }
+}
+@media (max-width: 640px) {
+  .workspace-shell.study-shell { background: var(--ws-surface) }
+  .assessment-page > div > .study-sheet { padding: 10px 2px }
+  .study-shell .assessment-page .activity-filters button { padding: 10px 7px; font-size: .82rem }
+}
+.workspace-shell.study-shell::before { display: none }
+@media (max-width: 640px) {
+  html.dark .workspace-shell.study-shell { background: var(--ws-surface) }
+}

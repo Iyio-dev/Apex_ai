@@ -232,3 +232,7 @@ Page opens and Students who submitted lead the five cards. Guests and signed-in 
 ## Academic profile onboarding
 
 Registration opens Academic profile. Returning students see a red setup indicator on the dashboard action, avatar and navigation until a profile is saved. Profile errors link to setup. Once setup is complete, a red indicator on the dashboard and desktop and mobile navigation marks today's unopened assessment. Opening today's questions clears it. Viewing history alone leaves it visible.
+
+## Professional study interface
+
+The dashboard leads with daily practice and today’s plan. Students answer one daily question at a time, revisit choices before submitting, then expand solutions or filter missed answers. Score-only history remains available. Both themes use the same controls.

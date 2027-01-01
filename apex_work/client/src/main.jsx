@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import "./index.css";
 import "./workspace.css";
+import './study.css';
 import { ThemeProvider } from "./context/ThemeContext";
 import { registerPwaServiceWorker } from "./pwa";
 
